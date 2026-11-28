@@ -134,6 +134,15 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 .kelime-ornek small{display:block;color:var(--soluk)}
 .kelime-ornek .kn{margin-top:.4rem;font-weight:700}
 #kelime{max-width:680px;margin:0 auto}
+.pratik-btn{width:100%;margin-top:.6rem;padding:.8rem;font-size:1.15rem;font-weight:900;letter-spacing:.04em;background:#2a9d5c;color:#fff;border-color:#2a9d5c;box-shadow:0 4px 0 #1d6e40}
+.pratik-btn small{font-weight:700;opacity:.85;font-size:.75em;margin-left:.3rem;letter-spacing:0}
+.ust-bar{display:flex;align-items:center;gap:.5rem;margin:.3rem 0 .6rem}
+.ust-bar b{flex:1;text-align:center;font-size:1rem}
+.ust-bar .btn{flex:none;font-size:.88rem;padding:.45rem .7rem}
+.sv-ilerleme{display:flex;gap:.4rem;margin:-.2rem 0 .7rem}
+.sv-ilerleme div{flex:1;background:var(--kart);border:1px solid var(--cizgi);border-radius:10px;padding:.3rem .4rem;font-size:.78rem;text-align:center}
+.sv-ilerleme i{display:block;height:5px;border-radius:3px;background:var(--cizgi);margin-top:.25rem;overflow:hidden}
+.sv-ilerleme i span{display:block;height:100%}
 .bos{text-align:center;color:var(--soluk);padding:1.5rem .5rem}
 
 /* ilerleme */
@@ -191,6 +200,7 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 
 /* kısa ekranlar: cümle kartı daralsın, plakaya yer kalsın */
 @media (max-height:700px){
+  .pratik-btn{padding:.55rem;margin-top:.45rem;font-size:1rem}
   .cumle{padding:.6rem .8rem}
   .ipucu{font-size:.8rem;padding:.35rem .6rem;margin-top:.4rem}
   .dugmeler{margin-top:.5rem}
@@ -251,7 +261,7 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
     <li><span class="k">1</span><div>Üstten bir <b>plaka</b> seç: Fiil, Sıfat, İsim ya da Soru.</div></li>
     <li><span class="m">2</span><div>◀ ▶ ile ya da <b>Çubuklar</b>dan bir kelime çubuğu seç.</div></li>
     <li><span class="s">3</span><div>Plakada bir <b>satıra dokun</b>: çubuk oraya kayar, cümle altta çıkar.</div></li>
-    <li><span class="k">4</span><div>🔊 ile dinle, sesli tekrar et. <b>Alıştırma</b> sekmesinde kendini test et!</div></li>
+    <li><span class="k">4</span><div>🔊 ile dinle, sesli tekrar et. Sonra <b>🎯 PRATİK YAP</b> ile kendini test et!</div></li>
   </ol>
   <div class="sure" id="bilgiSure"></div>
 </div></div>
@@ -279,10 +289,12 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
         <button class="btn" id="dinleTr">🔊 Türkçe</button>
         <button class="btn" id="zar" aria-label="Rastgele cümle">🎲</button>
       </div>
+      <button class="btn pratik-btn" id="pratikYap">🎯 PRATİK YAP <small>5.029 cümle</small></button>
     </div>
   </section>
 
   <section id="alistirma" class="gizli">
+    <div class="ust-bar"><button class="btn" data-git="kutu">◀ Plakalar</button><b>🎯 Pratik</b><button class="btn" data-git="ilerleme">📈 İlerlemem</button></div>
     <div class="mod">
       <button class="btn aktif" data-mod="tr">Türkçe → İngilizce</button>
       <button class="btn" data-mod="en">İngilizce → Türkçe</button>
@@ -309,6 +321,7 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
     </div>
     <button class="btn tekrar-btn" id="kYanlisBtn">🔁 Yanlış yaptığım kelimeler <span id="kYanlisSay">0</span></button>
     <div class="puan"><div><b id="kOgren">0</b>öğrenildi</div><div><b id="kVade">0</b>bugün tekrar</div></div>
+    <div class="sv-ilerleme" id="kSvIlerleme"></div>
     <div class="soru-kart">
       <div class="kelime-uyari gizli" id="kUyari">⚠️ Bunu daha önce yanlış yapmıştın</div>
       <div class="etiket"><span class="sv" id="kSeviye"></span> Bu kelimenin İngilizcesi hangisi? <span class="nokta" id="kIlerleme"></span></div>
@@ -319,9 +332,10 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
     <div class="dugmeler"><button class="btn" id="kDinle">🔊 Dinle</button><button class="btn ana gizli" id="kSonraki" style="flex:1">Sonraki ▶</button></div>
   </section>
   <section id="ilerleme" class="gizli">
+    <div class="ust-bar"><button class="btn" data-git="alistirma">◀ Pratiğe dön</button><b>📈 Gramermatik ilerlemem</b><button class="btn" data-git="kutu">Plakalar</button></div>
     <div class="ozet">
       <div class="halka" id="halka"><b id="genelYuzde">%0</b><small>öğrenildi</small></div>
-      <div class="ozet-yazi"><b id="ogrenSay">0</b> / <span id="toplamSay"></span> cümle<br><small>Alıştırmada doğru bildiğin her cümle burada sayılır.</small></div>
+      <div class="ozet-yazi"><b id="ogrenSay">0</b> / <span id="toplamSay"></span> cümle<br><small>Pratikte doğru bildiğin her cümle burada sayılır.</small></div>
     </div>
     <h3>Plakalar</h3>
     <div id="cubuklar"></div>
@@ -342,10 +356,8 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
   <button class="btn ana" id="kOnemliKapat" style="width:100%;margin-top:1rem;padding:.8rem;font-weight:900">Anladım, başlayalım</button>
 </div></div>
 <nav class="alt">
-  <button class="aktif" data-sayfa="kutu"><i>🧰</i>Kutu</button>
-  <button data-sayfa="alistirma"><i>🎯</i>Alıştırma</button>
-  <button data-sayfa="kelime"><i>📚</i>Kelime</button>
-  <button data-sayfa="ilerleme"><i>📈</i>İlerleme</button>
+  <button class="aktif" data-sayfa="kutu"><i>🧰</i>Gramermatik</button>
+  <button data-sayfa="kelime"><i>📚</i>Orta-Üst Seviye</button>
 </nav>
 
 <div class="perde" id="perde"><div class="liste">

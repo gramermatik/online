@@ -265,14 +265,20 @@ function ilerlemeCiz(){
 }
 
 // --- sayfalar ---
-document.querySelectorAll("nav.alt button").forEach(b=>b.onclick=()=>{
-  const s = b.dataset.sayfa;
-  document.querySelectorAll("nav.alt button").forEach(x=>x.classList.toggle("aktif",x===b));
+// Sayfalar: Gramermatik sekmesi = plakalar (kutu) + pratik (alistirma) + ilerleme; Orta-Üst Seviye = kelime
+function sayfaAc(s){
+  const sekme = s === "kelime" ? "kelime" : "kutu";
+  document.querySelectorAll("nav.alt button").forEach(x=>x.classList.toggle("aktif", x.dataset.sayfa===sekme));
   ["kutu","alistirma","kelime","ilerleme"].forEach(id=>$(id).classList.toggle("gizli", id!==s));
   if(s==="alistirma" && !soruV) yeniSoru();
   if(s==="ilerleme") ilerlemeCiz();
   if(s==="kelime" && window.kelimeSayfasi) kelimeSayfasi();
-});
+  if(s==="kutu") sigdir();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("nav.alt button").forEach(b=>b.onclick=()=>sayfaAc(b.dataset.sayfa));
+document.querySelectorAll("[data-git]").forEach(b=>b.onclick=()=>sayfaAc(b.dataset.git));
+$("pratikYap").onclick = () => sayfaAc("alistirma");
 kaydet();
 
 // --- nasıl çalışır penceresi: 5 sn sonra kendiliğinden kapanır ---

@@ -48,6 +48,11 @@
     $("kOgren").textContent = `${bil} / ${p.length}`;
     $("kVade").textContent = vade;
     $("kYanlisSay").textContent = yanlisListesi().length;
+    const renk = { B1: "#2a9d5c", B2: "#e09f1f", C1: "var(--kirmizi)" };
+    $("kSvIlerleme").innerHTML = ["B1","B2","C1"].map(sv => {
+      const liste = KELIMELER.filter(x => x.sv === sv), b = liste.filter(x => ogrenildi(x.en)).length;
+      return `<div><b>${sv}</b> ${b} / ${liste.length}<i><span style="width:${b / liste.length * 100}%;background:${renk[sv]}"></span></i></div>`;
+    }).join("");
   }
 
   function yeniKelime(){
