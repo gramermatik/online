@@ -75,7 +75,7 @@
     if (!c) {
       soru = null; $("cUyari").classList.add("gizli"); $("cIfade").textContent = ""; $("cIlerleme").textContent = "";
       $("cMetin").textContent = "🎉 Tekrar edilecek yanlış cümlen yok!";
-      g.disabled = true; $("cKontrol").disabled = true; $("cpIpucuBtn").classList.add("gizli"); $("cpIpucu").innerHTML = "";
+      g.disabled = true; $("cKontrol").disabled = true; $("cpIpucuBtn").classList.add("gizli"); $("cpIpucu").innerHTML = ""; $("cGoster").classList.add("gizli");
       return;
     }
     soru = { c };
@@ -118,6 +118,7 @@
     $("cGoster").classList.add("gizli"); $("cpIpucuBtn").classList.add("gizli"); $("cSonraki").classList.remove("gizli");
     soyle(gosterilen, "en-US");
     ustCiz();
+    $("cSonraki").focus(); // Enter ile sonraki cümleye geçilsin
   }
 
   $("cForm").onsubmit = e => {
