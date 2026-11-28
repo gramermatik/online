@@ -148,15 +148,76 @@ function harfFarki(a, b){
   return onceki[b.length];
 }
 
+// Küçük yazım hatası mı? Kelime kelime bakılır: yalnız 4+ harfli kelimelerde tek harf farkı sayılır.
+// Dilbilgisi hataları (talk/talks, shoe/shoes, walk/walked, he/she, a/an...) yazım hatası SAYILMAZ.
+const EK_HARF = /^(s|d|es|ed|ing|n't|ly)$/;
+function kucukYazimHatasi(dogru, yazilan, enCok){
+  const d = dogru.split(" "), y = yazilan.split(" ");
+  if (d.length !== y.length) return false;
+  let fark = 0;
+  for (let i = 0; i < d.length; i++) {
+    if (d[i] === y[i]) continue;
+    const a = d[i], b = y[i];
+    if (a.length < 4 || b.length < 4 || harfFarki(a, b) !== 1) return false;
+    const [kisa, uzun] = a.length <= b.length ? [a, b] : [b, a];
+    if (uzun.startsWith(kisa) && EK_HARF.test(uzun.slice(kisa.length))) return false; // ek eksik/fazla: dilbilgisi hatası
+    if (a.slice(0, -1) === b.slice(0, -1) && /[sd]/.test(a.slice(-1) + b.slice(-1))) return false; // son harf s/d değişmiş
+    if (++fark > (enCok || 1)) return false;
+  }
+  return fark > 0;
+}
+
+// --- Esnek değerlendirme: günlük konuşmada anlamı değiştirmeyen farklar tamamen DOĞRU sayılır ---
+// until = till = by · so = that's why = therefore · did + fiil = fiilin 2. hali · he = she (Türkçede "o")
+// am/is/are going to = will
+const V2_TERS = Object.fromEntries(Object.entries(V2_DUZENSIZ).map(([a, b]) => [b, a]));
+function esnet(s){
+  return (" " + s + " ")
+    .replace(/ (that is|thats|this is) why /g, " so ").replace(/ therefore /g, " so ")
+    .replace(/ (till|by) /g, " until ")
+    .replace(/ (am|is|are|was|were) going to /g, " will ")
+    .replace(/ did (?!not )([a-z]+)/g, (m, f) => " " + v2(f))
+    .replace(/ she /g, " he ").replace(/ (her|his) /g, " him ").replace(/ herself /g, " himself ")
+    .replace(/ (she|he) /g, " he ")
+    .replace(/\s+/g, " ").trim();
+}
+
+// --- Küçük dilbilgisi farkı: cümle genel olarak doğru kurulmuşsa DOĞRU sayılır, sadece nazik bir not gösterilir ---
+// Örnek: She talk a lot (talks) · These shoe are small (shoes) · He have left (has) · the eksik/fazla
+const GRUP = [["is", "are", "am", "be"], ["was", "were"], ["do", "does", "did"], ["have", "has", "had"], ["this", "these"], ["that", "those"], ["much", "many"]];
+const grubu = w => GRUP.findIndex(g => g.includes(w));
+// aynı kelimenin ekli/eksiz hâli mi? (talk/talks, shoe/shoes, walk/walked, go/goes, study/studies, make/making)
+function ekFarki(a, b){
+  const [k, u] = a.length <= b.length ? [a, b] : [b, a];
+  if (k.length < 2) return false;
+  if (u.startsWith(k) && /^(s|es|d|ed|ing)$/.test(u.slice(k.length))) return true;
+  if (k.endsWith("y") && (u === k.slice(0, -1) + "ies" || u === k.slice(0, -1) + "ied")) return true;
+  if (k.endsWith("e") && u === k.slice(0, -1) + "ing") return true;
+  return false;
+}
+function kucukGramerFarki(dogru, yazilan){
+  const d = dogru.split(" ").filter(w => w !== "the"), y = yazilan.split(" ").filter(w => w !== "the");
+  if (d.length !== y.length) return false;
+  let fark = 0;
+  for (let i = 0; i < d.length; i++) {
+    if (d[i] === y[i]) continue;
+    const g = grubu(d[i]);
+    const kucuk = (g >= 0 && g === grubu(y[i])) || ekFarki(d[i], y[i]);
+    if (!kucuk || ++fark > (d.length >= 8 ? 2 : 1)) return false;
+  }
+  return fark > 0 || d.length !== dogru.split(" ").length || y.length !== yazilan.split(" ").length;
+}
+
 // Sonuç: { durum: "dogru" | "yazim" | "yanlis", eslesen, liste }
 function cevapKontrol(a, yazilan){
-  const liste = kabulListesi(a), y = sadelestir(yazilan);
-  for (const c of liste) if (sadelestir(c) === y) return { durum: "dogru", eslesen: c, liste };
+  const liste = kabulListesi(a), y = esnet(sadelestir(yazilan));
+  for (const c of liste) if (esnet(sadelestir(c)) === y) return { durum: "dogru", eslesen: c, liste };
   // tek harflik yazım hatası (kelime yapısı aynı kalmak şartıyla) doğru sayılır ama gösterilir
   for (const c of liste) {
-    const s = sadelestir(c);
-    if (s.length >= 8 && s.split(" ").length === y.split(" ").length && harfFarki(s, y) === 1) return { durum: "yazim", eslesen: c, liste };
+    const s = esnet(sadelestir(c));
+    if (kucukYazimHatasi(s, y, 1)) return { durum: "yazim", eslesen: c, liste };
   }
+  for (const c of liste) if (kucukGramerFarki(esnet(sadelestir(c)), y)) return { durum: "kucuk", eslesen: c, liste };
   return { durum: "yanlis", eslesen: null, liste };
 }
 

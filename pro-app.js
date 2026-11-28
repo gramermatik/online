@@ -29,14 +29,15 @@
     let s = String(metin || "").replace(/[İIı]/g, "i").toLowerCase().replace(/[’‘`´]/g, "'");
     for (const [r, y] of EK_KISALTMA) s = s.replace(r, y);
     const s2 = s.includes("'S") ? [s.replace(/'S/g, "is"), s.replace(/'S/g, "has")] : [s];
-    return s2.map(x => sadelestir(x).split(" ").map(k => ES[k] || k).join(" ").replace(/\bnon stop\b/g, "nonstop"));
+    return s2.map(x => sadelestir(x).split(" ").map(k => ES[k] || k).join(" ").replace(/\bnon stop\b/g, "nonstop")).map(esnet);
   }
   function karsilastir(c, yazilan){
     const y = bicimler(yazilan);
     for (const k of c.kabul) if (bicimler(k).some(b => y.includes(b))) return { durum: "dogru", eslesen: k };
     for (const k of c.kabul) for (const b of bicimler(k)) for (const x of y) {
-      if (b.length >= 8 && b.split(" ").length === x.split(" ").length && harfFarki(b, x) <= (b.length >= 30 ? 2 : 1)) return { durum: "yazim", eslesen: k };
+      if (kucukYazimHatasi(b, x, b.length >= 30 ? 2 : 1)) return { durum: "yazim", eslesen: k };
     }
+    for (const k of c.kabul) for (const b of bicimler(k)) for (const x of y) if (kucukGramerFarki(b, x)) return { durum: "kucuk", eslesen: k };
     return { durum: "yanlis", eslesen: null };
   }
   window.proCumleKontrol = (en, yazilan) => karsilastir(liste.find(c => c.en === en), yazilan);
@@ -111,7 +112,7 @@
     $("cIlerleme").textContent = noktalar(s.d);
     const gosterilen = ok ? sonuc.eslesen : c.en;
     const digerleri = c.kabul.filter(k => k !== gosterilen).slice(0, 3);
-    const baslik = sonuc.durum === "dogru" ? "✅ Doğru!" : sonuc.durum === "yazim" ? "✅ Doğru, küçük bir yazım hatası var. Doğrusu:" : (yazilan ? "❌ Doğru cevap:" : "💡 Cevap:");
+    const baslik = sonuc.durum === "dogru" ? "✅ Doğru!" : sonuc.durum === "yazim" ? "✅ Doğru, küçük bir yazım hatası var. Doğrusu:" : sonuc.durum === "kucuk" ? "✅ Doğru! Cümleyi başarıyla kurdun. Küçük bir not, en doğru hâli şöyle:" : (yazilan ? "❌ Doğru cevap:" : "💡 Cevap:");
     $("cSonuc").innerHTML = `<div class="ipucu kelime-ornek"><div class="kn">${baslik}</div><div class="orn">“${gosterilen}”</div>`
       + (digerleri.length ? `<div class="diger">Bunlar da doğru: ${digerleri.map(k => `<i>${k}</i>`).join(" · ")}</div>` : "")
       + `<div class="kn">${not}</div></div>`;

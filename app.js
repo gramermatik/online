@@ -244,6 +244,7 @@ function yazKontrol(){
   let html;
   if(s.durum === "dogru") html = `<b>✅ Doğru!</b>`;
   else if(s.durum === "yazim") html = `<b>✅ Doğru, küçük bir yazım hatası var:</b>${kacis(noktala(s.eslesen, soruV.dogru.en))}`;
+  else if(s.durum === "kucuk") html = `<b>✅ Doğru! Cümleyi başarıyla kurdun. Küçük bir not, en doğru hâli şöyle:</b>${kacis(noktala(s.eslesen, soruV.dogru.en))}`;
   else html = `<b>❌ Doğrusu:</b>${kacis(soruV.dogru.en)}`;
   const kalan = s.durum === "yanlis" ? digerleri.filter(c => c !== soruV.dogru.en) : digerleri;
   if(kalan.length) html += `<div style="margin-top:.4rem;font-size:.92rem">Bunlar da doğru:</div><ul>${kalan.map(c=>`<li>${kacis(c)}</li>`).join("")}</ul>`;
