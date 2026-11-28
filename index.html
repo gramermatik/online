@@ -231,7 +231,12 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 .parca.kullanildi{visibility:hidden}
 .c-form{display:flex;gap:.5rem;margin:.7rem 0}
 .c-form input{flex:1;min-width:0;font:inherit;font-size:1.05rem;padding:.75rem .9rem;border-radius:12px;border:2px solid var(--cizgi);background:var(--kart);color:var(--yazi)}
-.c-form input.dogru{border-color:#2a9d5c}
+.c-form input.dogru,.c-form textarea.dogru{border-color:#2a9d5c}
+.c-form textarea{flex:1;min-width:0;font:inherit;font-size:1rem;line-height:1.4;padding:.7rem .9rem;border-radius:12px;border:2px solid var(--cizgi);background:var(--kart);color:var(--yazi);resize:vertical}
+.c-form textarea.yanlis{border-color:var(--kirmizi)}
+.ileri-form{flex-direction:column}
+.ileri-form .btn{align-self:stretch;padding:.75rem}
+.uzun-metin{font-size:1.15rem!important;line-height:1.4}
 .c-form input.yanlis{border-color:var(--kirmizi)}
 .puan-not{display:block;white-space:normal;line-height:1.3;font-size:.72rem;color:var(--soluk);margin-top:.15rem;font-weight:400}
 .diger{margin-top:.35rem;font-size:.82rem;color:var(--soluk)}
@@ -382,7 +387,7 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
     <div class="pro-izgara">
       <button class="pro-kart" data-pro="kelime"><i>📚</i><b>Kelime Ezberle</b><small>B1-B2-C1 seviyesinde 2.505 kelime</small></button>
       <button class="pro-kart" data-pro="cpratik"><i>💬</i><b>Cümle Pratiği</b><small>Bağlaç ve zarflarla günlük cümleler kur</small></button>
-      <button class="pro-kart yakin" data-pro="yakinda"><em>YAKINDA</em><i>🔥</i><b>İleri Seviye Cümle Pratiği</b><small>Bağlaçları bir arada kullan</small></button>
+      <button class="pro-kart" data-pro="ileri"><i>🔥</i><b>İleri Seviye Cümle Pratiği</b><small>Bağlaçlarla birbirine bağlanan uzun cümleler</small></button>
       <button class="pro-kart yakin" data-pro="yakinda"><em>YAKINDA</em><i>🧮</i><b>Formüllerle Zamanları Hallet</b><small>12 zaman, formül kartları ve test</small></button>
       <button class="pro-kart yakin" data-pro="yakinda"><em>YAKINDA</em><i>🗣️</i><b>İngilizce Konuşturan Kalıplar</b><small>I'd rather, I'm used to ve daha fazlası</small></button>
       <button class="pro-kart yakin" data-pro="yakinda"><em>YAKINDA</em><i>🏙️</i><b>Konu Konu Günlük Cümleler</b><small>Restoran, alışveriş, havaalanı, otel…</small></button>
@@ -404,6 +409,21 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
     <button class="btn ipucu-btn" type="button" id="cpIpucuBtn"></button><div id="cpIpucu" class="ipucu-kutu"></div>
     <div id="cSonuc"></div>
     <div class="dugmeler"><button class="btn" id="cDinle">🔊 Dinle</button><button class="btn" id="cGoster">💡 Cevabı göster</button><button class="btn ana gizli" id="cSonraki" style="flex:1">Sonraki ▶</button></div>
+  </section>
+  <section id="ileri" class="gizli">
+    <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>🔥 İleri Seviye</b><span style="width:4.5rem"></span></div>
+    <button class="btn tekrar-btn" id="iYanlisBtn">🔁 Yanlış yaptığım cümleler <span id="iYanlisSay">0</span></button>
+    <div class="puan"><div><b id="iVade">0</b>tekrar zamanı gelen cümle<small class="puan-not">Doğru yazdığın cümleler 1 gün ve 3 gün sonra tekrar sorulur.</small></div></div>
+    <div class="soru-kart">
+      <div class="kelime-uyari gizli" id="iUyari">⚠️ Bunu daha önce yanlış yapmıştın</div>
+      <div class="ifade" id="iIfade"></div>
+      <div class="etiket">Bu cümlelerin İngilizcesini yaz. <span class="nokta" id="iIlerleme"></span></div>
+      <div class="metin uzun-metin" id="iMetin"></div>
+    </div>
+    <form id="iForm" class="c-form ileri-form" autocomplete="off"><textarea id="iGir" rows="3" placeholder="İngilizcesini yaz…" autocapitalize="off" spellcheck="false"></textarea><button class="btn ana" id="iKontrol">Kontrol et</button></form>
+    <button class="btn ipucu-btn" type="button" id="ipIpucuBtn"></button><div id="ipIpucu" class="ipucu-kutu"></div>
+    <div id="iSonuc"></div>
+    <div class="dugmeler"><button class="btn" id="iDinle">🔊 Dinle</button><button class="btn" id="iGoster">💡 Cevabı göster</button><button class="btn ana gizli" id="iSonraki" style="flex:1">Sonraki ▶</button></div>
   </section>
   <section id="kelime" class="gizli">
     <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>📚 Kelime Ezberle</b><span style="width:4.5rem"></span></div>
@@ -500,6 +520,7 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 <script src="cevaplar.js"></script>
 <script src="kelimeler.js"></script>
 <script src="pro-cumleler.js"></script>
+<script src="ileri-cumleler.js"></script>
 <script src="kod.js"></script>
 <script src="bulut.js"></script>
 <script src="ekle.js"></script>

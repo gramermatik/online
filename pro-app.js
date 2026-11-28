@@ -1,18 +1,11 @@
-// --- Pro Plus: bölüm menüsü ve Cümle Pratiği (yazarak cevap) ---
-// Kayıt: gm_cumle = { "İngilizce cümle": { d: doğru (0-3), n: sonraki tekrar, w: 1 = son cevap yanlış, y: toplam yanlış } }
+// --- Pro Plus: bölüm menüsü, Cümle Pratiği ve İleri Seviye Cümle Pratiği (yazarak cevap) ---
+// Kayıt: gm_cumle / gm_ileri = { "İngilizce cümle": { d: doğru (0-3), n: sonraki tekrar, w: 1 = son cevap yanlış, y: toplam yanlış } }
 // Bir cümle 3 kez, farklı zamanlarda (bugün / +1 gün / +3 gün) doğru yazılınca tamamlanır.
-// Aynı anlama gelen her çeviri kabul edilir: PRO_ALT listesi + kısaltmalar + eş anlamlı kelimeler + tek harflik yazım hatası.
+// Aynı anlama gelen her çeviri kabul edilir: alternatif listesi + kısaltmalar + eş anlamlılar + esnek gramer (cevaplar.js).
 (function(){
   const GUN = 864e5, ARALIK = [0, GUN, 3 * GUN], HEDEF = 3;
-  const ALT = typeof PRO_ALT !== "undefined" ? PRO_ALT : {};
-  const liste = PRO_CUMLE.map(([ifTr, ifEn, tr, en]) => ({ ifTr, ifEn, tr, en, kabul: [en, ...(ALT[en] || [])] }));
-  let kayit = depo.al("cumle", {}), mod = "normal", soru = null;
-  const sakla = () => depo.koy("cumle", kayit);
-  const tamam = c => kayit[c.en] && kayit[c.en].d >= HEDEF;
-  const vadeli = c => { const s = kayit[c.en]; return s && !s.w && s.d > 0 && s.d < HEDEF && s.n <= Date.now(); };
-  const yanlislar = () => liste.filter(c => kayit[c.en] && kayit[c.en].w);
 
-  // --- cevap karşılaştırma ---
+  // --- cevap karşılaştırma (iki sayfa ortak) ---
   const EK_KISALTMA = [
     [/\b(he|she|it|that|what|who|where|how|there|here)'s\b/g, "$1 'S"],
     [/\b(we|they|you|who|what)'re\b/g, "$1 are"],
@@ -24,23 +17,43 @@
   const ES = { movie: "film", movies: "films", vacation: "holiday", sick: "ill", elevator: "lift", theater: "theatre", favourite: "favorite",
     traveling: "travelling", license: "licence", canceled: "cancelled", bathroom: "toilet", restroom: "toilet", mom: "mother", mum: "mother",
     okay: "ok", alright: "all right", whether: "if", gift: "present", kids: "children", till: "until", learnt: "learned", recognised: "recognized", realise: "realize", apologise: "apologize", nonstop: "non stop",
+    although: "though", "even though": "though", however: "but", moreover: "besides", furthermore: "besides", nevertheless: "but",
     "1": "one", "2": "two", "3": "three", "4": "four", "5": "five", "6": "six", "7": "seven", "8": "eight", "9": "nine", "10": "ten", "11": "eleven", "12": "twelve", "100": "a hundred" };
   function bicimler(metin){
     let s = String(metin || "").replace(/[İIı]/g, "i").toLowerCase().replace(/[’‘`´]/g, "'");
     for (const [r, y] of EK_KISALTMA) s = s.replace(r, y);
     const s2 = s.includes("'S") ? [s.replace(/'S/g, "is"), s.replace(/'S/g, "has")] : [s];
-    return s2.map(x => sadelestir(x).split(" ").map(k => ES[k] || k).join(" ").replace(/\bnon stop\b/g, "nonstop")).map(esnet);
+    return s2.map(x => sadelestir(x).split(" ").map(k => ES[k] || k).join(" ").replace(/\bnon stop\b/g, "nonstop").replace(/\beven though\b/g, "though")).map(esnet);
   }
-  function karsilastir(c, yazilan){
+  // kelime düzeyinde benzerlik (uzun cümleler için): 1 = aynı
+  function benzerlik(a, b){
+    const x = a.split(" "), y = b.split(" ");
+    let onceki = Array.from({ length: y.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= x.length; i++) {
+      const simdi = [i];
+      for (let j = 1; j <= y.length; j++) simdi[j] = Math.min(onceki[j] + 1, simdi[j - 1] + 1, onceki[j - 1] + (x[i - 1] === y[j - 1] ? 0 : (ekFarki(x[i - 1], y[j - 1]) ? .3 : 1)));
+      onceki = simdi;
+    }
+    return 1 - onceki[y.length] / Math.max(x.length, y.length);
+  }
+  const olumsuz = s => (s.match(/\b(not|never|no|nobody|nothing|none|neither|nor)\b/g) || []).length;
+  // İleri seviyede bağlaçlar sayfanın konusu: doğru cevaptaki bağlaçlar yazılan cevapta da olmalı
+  const BAGLAC = ["because", "though", "despite", "but", "so", "if", "unless", "when", "whenever", "while", "otherwise", "until", "since", "either", "neither", "nor", "whether", "after", "before", "as soon as", "as long as", "in case", "as if", "by the time", "then", "even", "instead"];
+  const kelimeVar = (s, b) => (" " + s + " ").includes(" " + b + " ");
+  const baglacTamam = (dogru, yazilan) => BAGLAC.every(b => !kelimeVar(dogru, b) || kelimeVar(yazilan, b));
+  function karsilastir(c, yazilan, uzun){
     const y = bicimler(yazilan);
     for (const k of c.kabul) if (bicimler(k).some(b => y.includes(b))) return { durum: "dogru", eslesen: k };
     for (const k of c.kabul) for (const b of bicimler(k)) for (const x of y) {
       if (kucukYazimHatasi(b, x, b.length >= 30 ? 2 : 1)) return { durum: "yazim", eslesen: k };
     }
     for (const k of c.kabul) for (const b of bicimler(k)) for (const x of y) if (kucukGramerFarki(b, x)) return { durum: "kucuk", eslesen: k };
+    // İleri seviye: uzun cümlenin büyük kısmı doğru kurulmuşsa (anlam tersine dönmeden) doğru say, not göster
+    if (uzun) for (const k of c.kabul) for (const b of bicimler(k)) for (const x of y) {
+      if (b.split(" ").length >= 8 && olumsuz(b) === olumsuz(x) && baglacTamam(b, x) && benzerlik(b, x) >= .75) return { durum: "kucuk", eslesen: k };
+    }
     return { durum: "yanlis", eslesen: null };
   }
-  window.proCumleKontrol = (en, yazilan) => karsilastir(liste.find(c => c.en === en), yazilan);
 
   // --- menü ---
   document.querySelectorAll("[data-pro]").forEach(b => b.onclick = () => {
@@ -48,91 +61,117 @@
     sayfaAc(b.dataset.pro);
   });
 
-  function sec(){
-    if (mod === "yanlis") { const y = yanlislar(); return y.length ? y[rastgele(y.length)] : null; }
-    const v = liste.filter(vadeli), y = yanlislar(), yeni = liste.filter(c => !kayit[c.en]), r = Math.random();
-    if (v.length && r < .5) return v[rastgele(v.length)];
-    if (y.length && r < .75) return y[rastgele(y.length)];
-    if (yeni.length) return yeni[0]; // yeni cümleler sırayla gelir: aynı ifadenin cümleleri art arda çalışılır
-    if (v.length) return v[rastgele(v.length)];
-    if (y.length) return y[rastgele(y.length)];
-    const kalan = liste.filter(c => !tamam(c));
-    const h = kalan.length ? kalan : liste;
-    return h[rastgele(h.length)];
-  }
-
   const noktalar = d => "●".repeat(Math.min(d, HEDEF)) + "○".repeat(Math.max(0, HEDEF - d));
-  function ustCiz(){
-    $("cVade").textContent = liste.filter(vadeli).length;
-    $("cYanlisSay").textContent = yanlislar().length;
-  }
-  const bitti = () => !$("cSonraki").classList.contains("gizli");
 
-  function yeni(){
-    ustCiz();
-    $("cSonuc").innerHTML = ""; $("cSonraki").classList.add("gizli"); $("cGoster").classList.remove("gizli");
-    const g = $("cGir"); g.value = ""; g.className = ""; g.disabled = false; $("cKontrol").disabled = false;
-    const c = sec();
-    if (!c) {
-      soru = null; $("cUyari").classList.add("gizli"); $("cIfade").textContent = ""; $("cIlerleme").textContent = "";
-      $("cMetin").textContent = "🎉 Tekrar edilecek yanlış cümlen yok!";
-      g.disabled = true; $("cKontrol").disabled = true; $("cpIpucuBtn").classList.add("gizli"); $("cpIpucu").innerHTML = ""; $("cGoster").classList.add("gizli");
-      return;
+  // Bir pratik sayfası kurar. p: id ön eki ("c" = Cümle Pratiği, "i" = İleri Seviye)
+  function pratikKur({ p, veri, alt, anahtar, ipucuSayisi, uzun }){
+    const $$ = k => $(k === "IpucuBtn" ? p + "pIpucuBtn" : k === "Ipucu" ? p + "pIpucu" : p + k);
+    const liste = veri.map(([ifTr, ifEn, tr, en]) => ({ ifTr, ifEn, tr, en, kabul: [en, ...(alt[en] || [])] }));
+    let kayit = depo.al(anahtar, {}), mod = "normal", soru = null;
+    const sakla = () => depo.koy(anahtar, kayit);
+    const tamam = c => kayit[c.en] && kayit[c.en].d >= HEDEF;
+    const vadeli = c => { const s = kayit[c.en]; return s && !s.w && s.d > 0 && s.d < HEDEF && s.n <= Date.now(); };
+    const yanlislar = () => liste.filter(c => kayit[c.en] && kayit[c.en].w);
+
+    function sec(){
+      if (mod === "yanlis") { const y = yanlislar(); return y.length ? y[rastgele(y.length)] : null; }
+      const v = liste.filter(vadeli), y = yanlislar(), yeni = liste.filter(c => !kayit[c.en]), r = Math.random();
+      if (v.length && r < .5) return v[rastgele(v.length)];
+      if (y.length && r < .75) return y[rastgele(y.length)];
+      if (yeni.length) return yeni[0]; // yeni cümleler sırayla gelir
+      if (v.length) return v[rastgele(v.length)];
+      if (y.length) return y[rastgele(y.length)];
+      const kalan = liste.filter(c => !tamam(c));
+      const h = kalan.length ? kalan : liste;
+      return h[rastgele(h.length)];
     }
-    soru = { c };
-    const kel = c.en.replace(/[.?!]$/, "").split(" ").length;
-    ipucuKur($("cpIpucu"), $("cpIpucuBtn"), [
-      `<span class="iskelet">${iskelet(c.en, 0)}</span> <span class="soluk">(${kel} kelime)</span>`,
-      `<span class="iskelet">${iskelet(c.en, Math.ceil(kel / 2))}</span>`,
-    ]);
-    $("cpIpucuBtn").classList.remove("gizli");
-    const s = kayit[c.en];
-    $("cIfade").textContent = `${c.ifTr} = ${c.ifEn}`;
-    $("cMetin").textContent = c.tr;
-    $("cIlerleme").textContent = s ? noktalar(s.d) : "";
-    $("cUyari").classList.toggle("gizli", !(s && s.y > 0));
-    if (matchMedia("(pointer:fine)").matches) g.focus();
-  }
-
-  function sonuclandir(sonuc, yazilan){
-    const c = soru.c, ok = sonuc.durum !== "yanlis", simdi = Date.now();
-    const s = kayit[c.en] || (kayit[c.en] = { d: 0, n: 0, w: 0, y: 0 });
-    let not;
-    if (ok) {
-      if (s.w) { s.w = 0; s.d = 1; s.n = simdi + GUN; not = "Yanlışlar listenden çıktı. 1 gün sonra tekrar sorulacak."; }
-      else if (s.n <= simdi) { s.d++; if (s.d >= HEDEF) not = "🏆 Harika! Bu cümleyi 3 kez doğru yazdın."; else { s.n = simdi + ARALIK[s.d]; not = s.d === 1 ? "1 gün sonra tekrar sorulacak." : "3 gün sonra tekrar sorulacak."; } }
-      else not = "Bugün zaten doğru yazdın; sayaç bir sonraki tekrarda artar.";
-    } else {
-      s.d = 0; s.w = 1; s.y++; s.n = simdi;
-      not = "Yanlışlar listene eklendi.";
-      if (navigator.vibrate) navigator.vibrate(120);
+    function ustCiz(){
+      $$("Vade").textContent = liste.filter(vadeli).length;
+      $$("YanlisSay").textContent = yanlislar().length;
     }
-    sakla();
-    const g = $("cGir"); g.className = ok ? "dogru" : "yanlis"; g.disabled = true; $("cKontrol").disabled = true;
-    $("cIlerleme").textContent = noktalar(s.d);
-    const gosterilen = ok ? sonuc.eslesen : c.en;
-    const digerleri = c.kabul.filter(k => k !== gosterilen).slice(0, 3);
-    const baslik = sonuc.durum === "dogru" ? "✅ Doğru!" : sonuc.durum === "yazim" ? "✅ Doğru, küçük bir yazım hatası var. Doğrusu:" : sonuc.durum === "kucuk" ? "✅ Doğru! Cümleyi başarıyla kurdun. Küçük bir not, en doğru hâli şöyle:" : (yazilan ? "❌ Doğru cevap:" : "💡 Cevap:");
-    $("cSonuc").innerHTML = `<div class="ipucu kelime-ornek"><div class="kn">${baslik}</div><div class="orn">“${gosterilen}”</div>`
-      + (digerleri.length ? `<div class="diger">Bunlar da doğru: ${digerleri.map(k => `<i>${k}</i>`).join(" · ")}</div>` : "")
-      + `<div class="kn">${not}</div></div>`;
-    $("cGoster").classList.add("gizli"); $("cpIpucuBtn").classList.add("gizli"); $("cSonraki").classList.remove("gizli");
-    soyle(gosterilen, "en-US");
-    ustCiz();
-    $("cSonraki").focus(); // Enter ile sonraki cümleye geçilsin
+    const bitti = () => !$$("Sonraki").classList.contains("gizli");
+
+    function yeni(){
+      ustCiz();
+      $$("Sonuc").innerHTML = ""; $$("Sonraki").classList.add("gizli"); $$("Goster").classList.remove("gizli");
+      const g = $$("Gir"); g.value = ""; g.className = ""; g.disabled = false; $$("Kontrol").disabled = false;
+      const c = sec();
+      if (!c) {
+        soru = null; $$("Uyari").classList.add("gizli"); $$("Ifade").textContent = ""; $$("Ilerleme").textContent = "";
+        $$("Metin").textContent = "🎉 Tekrar edilecek yanlış cümlen yok!";
+        g.disabled = true; $$("Kontrol").disabled = true; $$("IpucuBtn").classList.add("gizli"); $$("Ipucu").innerHTML = ""; $$("Goster").classList.add("gizli");
+        return;
+      }
+      soru = { c };
+      const kel = c.en.replace(/[.?!]$/, "").split(" ").length;
+      const ipuclari = ipucuSayisi === 1
+        ? [`<span class="iskelet">${iskelet(c.en, 0)}</span> <span class="soluk">(${kel} kelime)</span>`]
+        : [`<span class="iskelet">${iskelet(c.en, 0)}</span> <span class="soluk">(${kel} kelime)</span>`, `<span class="iskelet">${iskelet(c.en, Math.ceil(kel / 2))}</span>`];
+      ipucuKur($$("Ipucu"), $$("IpucuBtn"), ipuclari);
+      $$("IpucuBtn").classList.remove("gizli");
+      const s = kayit[c.en];
+      $$("Ifade").textContent = `${c.ifTr} = ${c.ifEn}`;
+      $$("Metin").textContent = c.tr;
+      $$("Ilerleme").textContent = s ? noktalar(s.d) : "";
+      $$("Uyari").classList.toggle("gizli", !(s && s.y > 0));
+      if (matchMedia("(pointer:fine)").matches) g.focus();
+    }
+
+    function sonuclandir(sonuc, yazilan){
+      const c = soru.c, ok = sonuc.durum !== "yanlis", simdi = Date.now();
+      const s = kayit[c.en] || (kayit[c.en] = { d: 0, n: 0, w: 0, y: 0 });
+      let not;
+      if (ok) {
+        if (s.w) { s.w = 0; s.d = 1; s.n = simdi + GUN; not = "Yanlışlar listenden çıktı. 1 gün sonra tekrar sorulacak."; }
+        else if (s.n <= simdi) { s.d++; if (s.d >= HEDEF) not = "🏆 Harika! Bu cümleyi 3 kez doğru yazdın."; else { s.n = simdi + ARALIK[s.d]; not = s.d === 1 ? "1 gün sonra tekrar sorulacak." : "3 gün sonra tekrar sorulacak."; } }
+        else not = "Bugün zaten doğru yazdın; sayaç bir sonraki tekrarda artar.";
+      } else {
+        s.d = 0; s.w = 1; s.y++; s.n = simdi;
+        not = "Yanlışlar listene eklendi.";
+        if (navigator.vibrate) navigator.vibrate(120);
+      }
+      sakla();
+      const g = $$("Gir"); g.className = ok ? "dogru" : "yanlis"; g.disabled = true; $$("Kontrol").disabled = true;
+      $$("Ilerleme").textContent = noktalar(s.d);
+      const gosterilen = ok ? sonuc.eslesen : c.en;
+      const digerleri = c.kabul.filter(k => k !== gosterilen).slice(0, 3);
+      const baslik = sonuc.durum === "dogru" ? "✅ Doğru!" : sonuc.durum === "yazim" ? "✅ Doğru, küçük bir yazım hatası var. Doğrusu:" : sonuc.durum === "kucuk" ? "✅ Doğru! Cümleyi başarıyla kurdun. Küçük bir not, en doğru hâli şöyle:" : (yazilan ? "❌ Doğru cevap:" : "💡 Cevap:");
+      $$("Sonuc").innerHTML = `<div class="ipucu kelime-ornek"><div class="kn">${baslik}</div><div class="orn">“${gosterilen}”</div>`
+        + (digerleri.length ? `<div class="diger">Bunlar da doğru: ${digerleri.map(k => `<i>${k}</i>`).join(" · ")}</div>` : "")
+        + `<div class="kn">${not}</div></div>`;
+      $$("Goster").classList.add("gizli"); $$("IpucuBtn").classList.add("gizli"); $$("Sonraki").classList.remove("gizli");
+      soyle(gosterilen, "en-US");
+      ustCiz();
+      $$("Sonraki").focus(); // Enter ile sonraki cümleye geçilsin
+    }
+
+    $$("Form").onsubmit = e => {
+      e.preventDefault();
+      if (!soru || bitti()) return;
+      const y = $$("Gir").value.trim();
+      if (!y) { $$("Gir").focus(); return; }
+      sonuclandir(karsilastir(soru.c, y, uzun), y);
+    };
+    // çok satırlı kutuda Enter = gönder
+    if ($$("Gir").tagName === "TEXTAREA") $$("Gir").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $$("Form").requestSubmit(); } });
+    $$("Goster").onclick = () => { if (soru && !bitti()) sonuclandir({ durum: "yanlis" }, ""); };
+    $$("Sonraki").onclick = yeni;
+    $$("Dinle").onclick = () => { if (soru) bitti() ? soyle(soru.c.en, "en-US") : soyle(soru.c.tr, "tr-TR"); };
+    $$("YanlisBtn").onclick = () => { mod = mod === "yanlis" ? "normal" : "yanlis"; $$("YanlisBtn").classList.toggle("aktif", mod === "yanlis"); yeni(); };
+
+    return {
+      ac: () => { if (!soru) yeni(); else ustCiz(); },
+      kontrol: (en, yazilan) => karsilastir(liste.find(c => c.en === en), yazilan, uzun),
+    };
   }
 
-  $("cForm").onsubmit = e => {
-    e.preventDefault();
-    if (!soru || bitti()) return;
-    const y = $("cGir").value.trim();
-    if (!y) { $("cGir").focus(); return; }
-    sonuclandir(karsilastir(soru.c, y), y);
-  };
-  $("cGoster").onclick = () => { if (soru && !bitti()) sonuclandir({ durum: "yanlis" }, ""); };
-  $("cSonraki").onclick = yeni;
-  $("cDinle").onclick = () => { if (soru) bitti() ? soyle(soru.c.en, "en-US") : soyle(soru.c.tr, "tr-TR"); };
-  $("cYanlisBtn").onclick = () => { mod = mod === "yanlis" ? "normal" : "yanlis"; $("cYanlisBtn").classList.toggle("aktif", mod === "yanlis"); yeni(); };
+  const cumle = pratikKur({ p: "c", veri: PRO_CUMLE, alt: typeof PRO_ALT !== "undefined" ? PRO_ALT : {}, anahtar: "cumle", ipucuSayisi: 2, uzun: false });
+  window.cumleSayfasi = cumle.ac;
+  window.proCumleKontrol = cumle.kontrol;
 
-  window.cumleSayfasi = () => { if (!soru) yeni(); else ustCiz(); };
+  if (typeof ILERI_CUMLE !== "undefined") {
+    const ileri = pratikKur({ p: "i", veri: ILERI_CUMLE, alt: typeof ILERI_ALT !== "undefined" ? ILERI_ALT : {}, anahtar: "ileri", ipucuSayisi: 1, uzun: true });
+    window.ileriSayfasi = ileri.ac;
+    window.ileriKontrol = ileri.kontrol;
+  }
 })();
