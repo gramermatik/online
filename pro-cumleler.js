@@ -635,3 +635,2140 @@ const PRO_CUMLE = [
   ["-dığında çoktan", "by the time", "Oraya vardığımızda tren çoktan gitmişti.", "By the time we arrived, the train had already left."],
   ["-dığında çoktan", "by the time", "Uyandığımda herkes çoktan çıkmıştı.", "By the time I woke up, everyone had already left."]
 ];
+
+// Aynı anlama gelen diğer doğru çeviriler (İngilizce cümle → kabul edilen diğer cevaplar)
+const PRO_ALT = {
+"I wonder why she didn't call.": [
+"I wonder why he didn't call.",
+"I wonder why she hasn't called.",
+"I wonder why he hasn't called."
+],
+"I wonder where I put my keys.": [
+"I wonder where I have put my keys."
+],
+"I called him but he didn't answer.": [
+"I called her but she didn't answer.",
+"I called him but he did not pick up.",
+"I called her but she did not pick up."
+],
+"It is expensive but very nice.": [
+"It is expensive but very beautiful.",
+"It is expensive but really nice."
+],
+"I urgently need a doctor.": [
+"I need a doctor urgently."
+],
+"This work needs to be finished urgently.": [
+"This job needs to be finished urgently.",
+"This work must be finished urgently.",
+"This job must be finished urgently."
+],
+"This bag belongs to me.": [
+"This bag is mine."
+],
+"Who does this house belong to?": [
+"Whose house is this?",
+"To whom does this house belong?"
+],
+"I don't feel like I belong here.": [
+"I don't feel that I belong here.",
+"I don't feel I belong here."
+],
+"What are you doing this evening?": [
+"What are you doing in the evening?",
+"What are you doing tonight?",
+"What will you do this evening?"
+],
+"Our plan was good. However, the weather was very bad.": [
+"Our plan was good, but the weather was very bad."
+],
+"I understand you. However, I don't agree.": [
+"I understand you, but I don't agree.",
+"I understand you. However, I do not agree with you.",
+"I understand you. However, I don't agree with you."
+],
+"My message went instantly.": [
+"My message was sent instantly.",
+"My message was delivered instantly."
+],
+"I recognized him instantly.": [
+"I recognised him instantly.",
+"I recognized her instantly.",
+"I instantly recognized him.",
+"I instantly recognized her."
+],
+"The lights suddenly went out.": [
+"Suddenly the lights went out.",
+"The lights went out suddenly."
+],
+"Suddenly it started to rain.": [
+"Suddenly it started raining.",
+"It suddenly started to rain.",
+"It suddenly started raining.",
+"Suddenly it began to rain."
+],
+"The car stopped suddenly.": [
+"The car suddenly stopped.",
+"Suddenly the car stopped."
+],
+"She doesn't love me anymore.": [
+"He doesn't love me anymore.",
+"She doesn't love me any more."
+],
+"I don't smoke anymore.": [
+"I don't smoke any more.",
+"I no longer smoke."
+],
+"I don't live there anymore.": [
+"I don't live there any more.",
+"I no longer live there."
+],
+"He is never late.": [
+"She is never late."
+],
+"Actually, I am a teacher.": [
+"In fact, I am a teacher."
+],
+"Actually, the film wasn't that bad.": [
+"Actually, the film wasn't so bad.",
+"Actually, the movie wasn't that bad."
+],
+"Actually, I wanted to call you.": [
+"Actually, I wanted to phone you."
+],
+"That is exactly what I think.": [
+"I think exactly that.",
+"Exactly, that is what I think."
+],
+"Do exactly as I said.": [
+"Do exactly what I said.",
+"Do it exactly as I said.",
+"Do exactly as I told you."
+],
+"I slept very little today.": [
+"I slept too little today."
+],
+"Put a little sugar in my tea.": [
+"Put some sugar in my tea."
+],
+"We are going on holiday next month.": [
+"We will go on holiday next month.",
+"We are going on vacation next month."
+],
+"I worked a lot this month.": [
+"I have worked a lot this month."
+],
+"I just came home.": [
+"I have just come home.",
+"I just got home.",
+"I have just got home.",
+"I came home a moment ago."
+],
+"She left just now.": [
+"He left just now.",
+"She just left.",
+"He just left.",
+"She has just left.",
+"He has just left."
+],
+"I called you just now.": [
+"I just called you.",
+"I have just called you."
+],
+"I started a new job at the beginning of the year.": [
+"At the beginning of the year, I started a new job."
+],
+"I fell asleep at the beginning of the film.": [
+"I fell asleep at the beginning of the movie.",
+"I slept at the beginning of the film."
+],
+"Sometimes I want to be alone.": [
+"I sometimes want to be alone.",
+"Sometimes I would like to be alone."
+],
+"I sometimes go to work by bike.": [
+"Sometimes I go to work by bike.",
+"Sometimes I go to work by bicycle.",
+"I sometimes go to work by bicycle.",
+"I sometimes cycle to work."
+],
+"He is sometimes very angry.": [
+"She is sometimes very angry.",
+"Sometimes he is very angry.",
+"Sometimes she is very angry.",
+"He sometimes gets very angry.",
+"She sometimes gets very angry."
+],
+"Some of them came early.": [
+"Some came early."
+],
+"I read the books, some of them were very good.": [
+"I read the books and some of them were very good.",
+"I have read the books, some of them were very good."
+],
+"Let's see what will happen.": [
+"Let's see what happens."
+],
+"Let's see who will win.": [
+"Let's see who wins."
+],
+"I think he is right.": [
+"I think she is right."
+],
+"I think this idea is great.": [
+"In my opinion, this idea is great.",
+"I think that this idea is great."
+],
+"I think we should leave early.": [
+"I think we should go early.",
+"I think that we should leave early."
+],
+"Let's have dinner together.": [
+"Let's eat dinner together.",
+"Let us have dinner together."
+],
+"If we work together, it will finish faster.": [
+"If we work together, we will finish faster.",
+"If we work together, it will be finished faster."
+],
+"He doesn't even know my name.": [
+"She doesn't even know my name."
+],
+"She didn't even thank me.": [
+"He didn't even thank me.",
+"She did not even say thank you."
+],
+"I am coming soon.": [
+"I will come soon.",
+"I will be there soon."
+],
+"The film will start soon.": [
+"The movie will start soon.",
+"The film is starting soon.",
+"The movie is starting soon."
+],
+"I will call you soon.": [
+"I will call you in a minute.",
+"I'll call you shortly."
+],
+"I am a little tired.": [
+"I am a bit tired."
+],
+"Can I drink a little water?": [
+"Can I have a little water?",
+"Can I drink some water?",
+"Can I have some water?",
+"May I have a little water?"
+],
+"I speak a little English.": [
+"I can speak a little English."
+],
+"Wait a little more.": [
+"Wait a bit more.",
+"Wait a little longer.",
+"Wait a bit longer."
+],
+"Would you like a little more tea?": [
+"Do you want a little more tea?",
+"Would you like some more tea?",
+"Do you want some more tea?"
+],
+"I need to study a little more.": [
+"I have to study a little more.",
+"I need to work a little more.",
+"I have to work a little more."
+],
+"Also buy some bread.": [
+"Also buy bread.",
+"Buy some bread too.",
+"Buy bread too.",
+"Buy some bread as well."
+],
+"I also want to tell you something.": [
+"I want to tell you something too.",
+"I want to tell you something else.",
+"I also want to say something to you."
+],
+"Don't do this again.": [
+"Don't do it again.",
+"Don't do that again.",
+"Never do this again."
+],
+"Can you say it one more time?": [
+"Can you say it again?",
+"Could you say it again?",
+"Could you say it one more time?"
+],
+"I never saw him again.": [
+"I never saw her again.",
+"I didn't see him again.",
+"I didn't see her again."
+],
+"I will pay next time.": [
+"Next time I will pay.",
+"I'll pay next time."
+],
+"Be more careful next time.": [
+"Next time be more careful."
+],
+"Invite me too next time.": [
+"Next time invite me too.",
+"Invite me as well next time.",
+"Call me too next time."
+],
+"She came first in the competition.": [
+"He came first in the competition.",
+"She was first in the competition.",
+"He was first in the competition.",
+"She won first place in the competition."
+],
+"I want to go home as soon as possible.": [
+"I want to go home asap."
+],
+"We must solve this problem as soon as possible.": [
+"We have to solve this problem as soon as possible.",
+"We need to solve this problem as soon as possible."
+],
+"Get well as soon as possible.": [
+"Get well soon."
+],
+"Is there something to eat?": [
+"Is there anything to eat?",
+"Is there something for eating?"
+],
+"Did something happen?": [
+"Has something happened?",
+"Did anything happen?",
+"Has anything happened?"
+],
+"We went to the cinema together.": [
+"We went to the movies together."
+],
+"They live together.": [
+"They are living together."
+],
+"We do everything together.": [
+"We are doing everything together."
+],
+"They never talk to each other.": [
+"They don't talk to each other at all.",
+"They never speak to each other."
+],
+"We love each other very much.": [
+"We love each other so much.",
+"We love each other a lot."
+],
+"I know that you are right.": [
+"I know you are right."
+],
+"I know that you can do this.": [
+"I know you can do this.",
+"I know that you can do it.",
+"I know you can do it."
+],
+"I know that he lied.": [
+"I know he lied.",
+"I know that she lied.",
+"I know she lied.",
+"I know that he told a lie."
+],
+"Don't talk like this!": [
+"Don't talk like that!",
+"Don't speak like this!",
+"Don't speak like that!"
+],
+"Does it always happen like this?": [
+"Is it always like this?",
+"Does it always happen like that?"
+],
+"You should do it like this.": [
+"You must do it like this.",
+"You need to do it like this.",
+"You have to do it like this."
+],
+"I got up early this morning.": [
+"I woke up early this morning."
+],
+"From now on, I will study harder.": [
+"From now on, I will study more.",
+"From now on, I will work harder.",
+"From now on, I am going to study harder."
+],
+"From now on, I won't smoke.": [
+"From now on, I will not smoke.",
+"I won't smoke from now on.",
+"From now on, I am not going to smoke."
+],
+"I am waiting here.": [
+"I will wait here.",
+"I'll be waiting here."
+],
+"Smoking is forbidden here.": [
+"Smoking is not allowed here.",
+"It is forbidden to smoke here.",
+"You can't smoke here."
+],
+"By the way, how is your mother?": [
+"By the way, how is your mom?",
+"By the way, how's your mum?"
+],
+"I cooked, meanwhile he set the table.": [
+"I cooked, meanwhile she set the table.",
+"I cooked and meanwhile he set the table.",
+"I cooked and meanwhile she set the table."
+],
+"I was ill, so I didn't come.": [
+"I was sick, so I didn't come.",
+"I was ill, that's why I didn't come.",
+"I was sick, that's why I didn't come."
+],
+"I was late, so I missed the bus.": [
+"I was late, that's why I missed the bus."
+],
+"I said that I would come tomorrow.": [
+"I said I would come tomorrow.",
+"I said that I will come tomorrow."
+],
+"I said that this job was hard.": [
+"I said this job was hard.",
+"I said that this job is hard.",
+"I said that this work was hard."
+],
+"I didn't come because I was ill.": [
+"I didn't come because I was sick."
+],
+"I am happy because I am on holiday.": [
+"I am happy because I am on vacation."
+],
+"I went to bed early because I was very tired.": [
+"I slept early because I was very tired."
+],
+"I mostly work at home.": [
+"I mostly work from home.",
+"Mostly I work at home."
+],
+"I mostly eat eggs for breakfast.": [
+"Mostly I eat eggs for breakfast."
+],
+"I got dressed quickly and left.": [
+"I dressed quickly and left.",
+"I got dressed quickly and went out."
+],
+"He finished his homework quickly.": [
+"She finished her homework quickly.",
+"He quickly finished his homework.",
+"She quickly finished her homework."
+],
+"These shoes are too small.": [
+"This shoe is too small."
+],
+"The tea is too hot, I can't drink it.": [
+"The tea is too hot, I cannot drink it.",
+"The tea is too hot to drink."
+],
+"He is a very clever child.": [
+"He is a very smart child.",
+"She is a very clever child.",
+"She is a very smart child.",
+"He is a very clever kid."
+],
+"I missed you so much.": [
+"I missed you a lot.",
+"I have missed you so much.",
+"I missed you very much."
+],
+"I love this song so much.": [
+"I love this song very much.",
+"I really love this song."
+],
+"We walked a lot yesterday.": [
+"Yesterday we walked a lot."
+],
+"She talks a lot.": [
+"He talks a lot."
+],
+"Why are you so serious?": [
+"Why are you this serious?"
+],
+"I have watched this film before.": [
+"I watched this film before.",
+"I have seen this film before.",
+"I have watched this movie before.",
+"I have seen this movie before."
+],
+"Have you ever been to Paris before?": [
+"Have you been to Paris before?",
+"Did you ever go to Paris before?"
+],
+"I have never seen her before.": [
+"I have never seen him before.",
+"I never saw her before.",
+"I never saw him before."
+],
+"Let's talk later.": [
+"We can talk later."
+],
+"Later, I changed my mind.": [
+"Then I changed my mind.",
+"I changed my mind later."
+],
+"Can you wait five minutes?": [
+"Could you wait five minutes?",
+"Can you wait for five minutes?",
+"Could you wait for five minutes?"
+],
+"The bus leaves in ten minutes.": [
+"The bus departs in ten minutes.",
+"The bus will leave in ten minutes."
+],
+"One minute, please.": [
+"Just a minute, please.",
+"Wait a minute, please."
+],
+"I am coming from Istanbul.": [
+"I come from Istanbul.",
+"I'm from Istanbul."
+],
+"This letter came from my mother.": [
+"This letter is from my mother.",
+"This letter came from my mom."
+],
+"I walked home from school.": [
+"I walked from school to home."
+],
+"We went for a walk after dinner.": [
+"We took a walk after dinner.",
+"We went for a walk after the meal."
+],
+"I go to the gym after work.": [
+"I go to the gym after I finish work."
+],
+"Call me after the lesson.": [
+"Call me after class.",
+"Call me after the class."
+],
+"I have lived here since 2015.": [
+"I have been living here since 2015."
+],
+"I haven't eaten anything since the morning.": [
+"I haven't eaten anything since morning.",
+"I have not eaten anything since this morning."
+],
+"I have known him since my childhood.": [
+"I have known him since I was a child.",
+"I have known her since my childhood.",
+"I have known her since I was a child."
+],
+"The lights are off, so they aren't at home.": [
+"The lights are off, so they are not home.",
+"The lights are off, it means they aren't at home."
+],
+"It means you didn't listen to me.": [
+"So you didn't listen to me.",
+"That means you didn't listen to me."
+],
+"She isn't answering, so she is busy.": [
+"She isn't answering the phone, so she is busy.",
+"He isn't answering, so he is busy."
+],
+"The doctor said that you should rest.": [
+"The doctor said you should rest.",
+"The doctor said that you must rest."
+],
+"My mother said that I shouldn't be late.": [
+"My mother said I shouldn't be late.",
+"My mother said don't be late.",
+"My mom said that I shouldn't be late."
+],
+"I took a taxi so that I wouldn't be late.": [
+"I took a taxi so I wouldn't be late.",
+"I took a taxi in order not to be late.",
+"I took a taxi not to be late."
+],
+"He promised me that he would come tomorrow.": [
+"He promised me he would come tomorrow.",
+"She promised me that she would come tomorrow."
+],
+"I took an umbrella because I thought it would rain.": [
+"I took an umbrella in case it rained.",
+"I took an umbrella because it was going to rain."
+],
+"This pen is broken, give me the other one.": [
+"This pen doesn't work, give me the other one.",
+"This pen is broken, give me another one."
+],
+"Where are the others?": [
+"Where are the other ones?"
+],
+"I have two brothers, one is a doctor, the other is a teacher.": [
+"I have two siblings, one is a doctor, the other is a teacher.",
+"I have two sisters, one is a doctor, the other is a teacher."
+],
+"When I come home, I will call you.": [
+"I will call you when I come home.",
+"When I get home, I will call you.",
+"I will call you when I get home."
+],
+"When I was a child, I was very shy.": [
+"I was very shy when I was a child."
+],
+"Rest when you get tired.": [
+"Rest when you are tired.",
+"When you get tired, rest.",
+"When you are tired, rest."
+],
+"You can stay as long as you want.": [
+"You can stay as long as you like."
+],
+"Eat as much as you want.": [
+"Eat as much as you like."
+],
+"The baby cried nonstop.": [
+"The baby cried non-stop.",
+"The baby cried without stopping.",
+"The baby didn't stop crying."
+],
+"I worked nonstop all day.": [
+"I worked non-stop all day.",
+"I worked all day without stopping."
+],
+"She talks nonstop.": [
+"She talks non-stop.",
+"She talks without stopping.",
+"He talks nonstop.",
+"She never stops talking."
+],
+"I couldn't sleep well last night.": [
+"I couldn't sleep well yesterday night."
+],
+"I do sports regularly.": [
+"I exercise regularly.",
+"I do sport regularly."
+],
+"You should read books regularly.": [
+"You should read regularly."
+],
+"At least send a message.": [
+"At least send me a message.",
+"At least text me."
+],
+"I walk at least one hour every day.": [
+"I walk for at least one hour every day.",
+"Every day I walk at least one hour."
+],
+"We finally arrived home.": [
+"We finally got home.",
+"Finally we arrived home.",
+"Finally we got home.",
+"In the end we arrived home."
+],
+"I finally found a job.": [
+"Finally I found a job.",
+"In the end I found a job.",
+"I finally found the job."
+],
+"He finally told the truth.": [
+"She finally told the truth.",
+"Finally he told the truth.",
+"In the end he told the truth."
+],
+"This is the best restaurant in this city.": [
+"This is the best restaurant in the city."
+],
+"The best thing is to go now.": [
+"It is best to go now.",
+"The best thing is to leave now.",
+"It is best to leave now."
+],
+"This was the worst day of my life.": [
+"It was the worst day of my life."
+],
+"The worst is over.": [
+"The worst is behind us."
+],
+"The worst thing is that I lost my phone too.": [
+"Worst of all, I lost my phone too.",
+"The worst thing is I lost my phone too."
+],
+"I said this at the beginning of the meeting.": [
+"I said it at the beginning of the meeting.",
+"I said that at the beginning of the meeting."
+],
+"What do you like most?": [
+"What do you like the most?",
+"What do you love most?"
+],
+"I missed my mother most.": [
+"I missed my mother the most.",
+"I missed my mom most.",
+"I missed my mom the most."
+],
+"Which song do you listen to most?": [
+"Which song do you listen to the most?"
+],
+"We used to live on this street.": [
+"We used to live in this street."
+],
+"We used to go to the sea every summer.": [
+"We used to go to the seaside every summer."
+],
+"If it rains, we will stay at home.": [
+"If it rains, we will stay home.",
+"We will stay at home if it rains."
+],
+"If you want, I will help you.": [
+"If you want, I can help you.",
+"I will help you if you want."
+],
+"If I had time, I would come.": [
+"If I had had time, I would have come.",
+"I would come if I had time."
+],
+"I work until five o'clock.": [
+"I work until five.",
+"I work till five o'clock."
+],
+"Wait until I come.": [
+"Wait until I arrive.",
+"Wait till I come."
+],
+"I am here until Monday.": [
+"I will be here until Monday."
+],
+"According to the news, it will snow tomorrow.": [
+"According to the news, it is going to snow tomorrow."
+],
+"In my opinion, this is not true.": [
+"According to me, this is not true.",
+"I think this is not true.",
+"I don't think this is true."
+],
+"According to the doctor, I should drink a lot of water.": [
+"According to the doctor, I must drink a lot of water.",
+"According to the doctor, I should drink lots of water."
+],
+"It depends on the weather.": [
+"That depends on the weather.",
+"This depends on the weather."
+],
+"I realize that I made a mistake.": [
+"I realize I made a mistake.",
+"I realise that I made a mistake.",
+"I am aware that I made a mistake."
+],
+"I realize that it is late.": [
+"I realize it is late.",
+"I realise that it is late.",
+"I am aware that it is late."
+],
+"I realize that this is difficult.": [
+"I realize this is difficult.",
+"I realise that this is difficult.",
+"I know that this is difficult."
+],
+"It doesn't matter when you come.": [
+"Whenever you come, it doesn't matter."
+],
+"He studied a lot but he couldn't pass the exam.": [
+"He studied a lot but he couldn't pass the test.",
+"He studied a lot but he failed the exam.",
+"She studied a lot but she couldn't pass the exam."
+],
+"I want to go but I don't have money.": [
+"I want to go but I don't have any money.",
+"I want to go but I have no money."
+],
+"The house is small but very comfortable.": [
+"The house is small but very cozy."
+],
+"I guess it will rain.": [
+"I guess it is going to rain."
+],
+"I guess we are lost.": [
+"I guess we got lost.",
+"I guess we have got lost."
+],
+"You paid last time.": [
+"Last time you paid."
+],
+"Last time we came here, it was closed.": [
+"When we came here last time, it was closed.",
+"The last time we came here, it was closed."
+],
+"What did we talk about last time?": [
+"What had we talked about last time?"
+],
+"I was in Ankara last week.": [
+"Last week I was in Ankara."
+],
+"We bought a new car last week.": [
+"Last week we bought a new car."
+],
+"I was very ill last week.": [
+"I was very sick last week.",
+"Last week I was very ill."
+],
+"I saw Ali the other day.": [
+"The other day I saw Ali."
+],
+"Something very funny happened the other day.": [
+"The other day something very funny happened."
+],
+"I usually get up at seven.": [
+"I usually wake up at seven."
+],
+"We usually stay at home at weekends.": [
+"We usually stay home at weekends.",
+"We usually stay at home on weekends.",
+"We usually stay home on weekends."
+],
+"I went to bed late at night.": [
+"I slept late at night.",
+"I went to bed late last night."
+],
+"Shall we go out tonight?": [
+"Should we go out tonight?",
+"Let's go out tonight?",
+"Shall we go out this evening?"
+],
+"It gets very cold at night.": [
+"It is very cold at night."
+],
+"You are late again!": [
+"You are late again."
+],
+"It is very late, I must go.": [
+"It is very late, I have to go.",
+"It is very late, I need to go.",
+"It got very late, I must go."
+],
+"I worked until late yesterday.": [
+"Yesterday I worked until late.",
+"I worked late yesterday."
+],
+"I started learning English last year.": [
+"I started to learn English last year.",
+"I began learning English last year."
+],
+"I was very busy last month.": [
+"Last month I was very busy."
+],
+"There is no need to thank me.": [
+"No need to thank me.",
+"You don't need to thank me."
+],
+"There is no need to worry.": [
+"No need to worry.",
+"You don't need to worry."
+],
+"There is no need to hurry.": [
+"No need to hurry.",
+"You don't need to hurry."
+],
+"He talks like his father.": [
+"She talks like her father.",
+"He speaks like his father."
+],
+"I am happy to have a friend like you.": [
+"I am glad to have a friend like you.",
+"I am happy because I have a friend like you."
+],
+"This is like a dream.": [
+"It is like a dream."
+],
+"The weather is getting colder and colder.": [
+"It is getting colder and colder.",
+"The weather is getting colder."
+],
+"Your English is getting better and better.": [
+"Your English is getting better.",
+"Your English is improving more and more."
+],
+"The city is getting more and more crowded.": [
+"The city is getting more crowded."
+],
+"Nobody knows what will happen in the future.": [
+"No one knows what will happen in the future."
+],
+"I have an exam next week.": [
+"I have a test next week."
+],
+"We are going on holiday next week.": [
+"We are going on vacation next week.",
+"We will go on holiday next week."
+],
+"I learned it by watching him.": [
+"I learnt it by watching him.",
+"I learned it by watching her.",
+"I learned it by seeing him."
+],
+"I found the way by looking at the map.": [
+"I found the way by checking the map."
+],
+"Today is a beautiful day.": [
+"It is a beautiful day today.",
+"Today is a nice day."
+],
+"I read a book every day.": [
+"I read books every day.",
+"Every day I read a book."
+],
+"He even bought me a present.": [
+"He even bought me a gift.",
+"She even bought me a present.",
+"She even bought me a gift."
+],
+"I am very tired, I could even sleep standing up.": [
+"I am so tired, I could even sleep standing up."
+],
+"Everybody came, even Ayşe.": [
+"Everyone came, even Ayşe."
+],
+"I am still waiting for you.": [
+"I'm still waiting for you."
+],
+"Are you still sleeping?": [
+"Are you still asleep?"
+],
+"I am still angry with him.": [
+"I am still angry at him.",
+"I am still mad at him.",
+"I am still angry with her."
+],
+"You always say the same thing.": [
+"You are always saying the same thing."
+],
+"She always smiles.": [
+"He always smiles."
+],
+"I am always thinking of you.": [
+"I always think of you.",
+"I am always thinking about you.",
+"I always think about you."
+],
+"I am always with you.": [
+"I am always by your side.",
+"I am always there for you."
+],
+"Always tell the truth.": [
+"Tell the truth always."
+],
+"Is everyone here?": [
+"Is everybody here?"
+],
+"Everyone loves her.": [
+"Everybody loves her.",
+"Everyone loves him."
+],
+"Everyone was tired.": [
+"Everybody was tired."
+],
+"Is everything OK?": [
+"Is everything okay?",
+"Is everything all right?",
+"Is everything alright?",
+"Is everything fine?"
+],
+"Thanks for everything.": [
+"Thank you for everything."
+],
+"I forgot everything.": [
+"I have forgotten everything."
+],
+"I looked for you everywhere.": [
+"I searched for you everywhere.",
+"I have looked for you everywhere."
+],
+"Everywhere is very crowded.": [
+"It is very crowded everywhere."
+],
+"Snow covered everywhere.": [
+"The snow covered everywhere.",
+"Snow covered everything."
+],
+"You make the same mistake every time.": [
+"You make the same mistake each time.",
+"Every time you make the same mistake."
+],
+"Every time I see her, she smiles.": [
+"She smiles every time I see her.",
+"Whenever I see her, she smiles."
+],
+"He is late each time.": [
+"He is late every time.",
+"She is late every time."
+],
+"Come here right now!": [
+"Come here immediately!",
+"Come here now!"
+],
+"I will call you immediately.": [
+"I will call you right now.",
+"I will call you right away."
+],
+"He fell asleep immediately.": [
+"She fell asleep immediately.",
+"He fell asleep right away.",
+"He slept immediately."
+],
+"She was late as usual.": [
+"He was late as usual.",
+"As usual, she was late.",
+"As usual, he was late."
+],
+"You look very beautiful as usual.": [
+"You are very beautiful as usual.",
+"As usual, you look very beautiful."
+],
+"We drank coffee as usual.": [
+"As usual, we drank coffee.",
+"We had coffee as usual."
+],
+"Anyway, it is not important.": [
+"Anyway, it doesn't matter."
+],
+"I haven't finished yet.": [
+"I have not finished yet."
+],
+"Haven't you decided yet?": [
+"Have you not decided yet?",
+"Didn't you decide yet?"
+],
+"He hasn't come yet.": [
+"She hasn't come yet.",
+"He has not come yet.",
+"He hasn't arrived yet."
+],
+"I work every day except Sunday.": [
+"I work every day except Sundays.",
+"I work every day except for Sunday."
+],
+"Everyone came except Ali.": [
+"Everybody came except Ali.",
+"Everyone came except for Ali."
+],
+"I eat everything except fish.": [
+"I eat everything except for fish."
+],
+"Did you eat all of them?": [
+"Have you eaten all of them?",
+"Did you eat them all?"
+],
+"I read all of the books.": [
+"I read all the books.",
+"I have read all of the books.",
+"I have read all the books."
+],
+"I don't know any of them.": [
+"I know none of them."
+],
+"None of the questions were difficult.": [
+"None of the questions was difficult."
+],
+"I do sports for my health.": [
+"I do sport for my health.",
+"I exercise for my health."
+],
+"Thank you for your help.": [
+"Thanks for your help."
+],
+"The keys are in the bag.": [
+"The keys are inside the bag."
+],
+"I will be back in an hour.": [
+"I will come back in an hour.",
+"I will return in an hour.",
+"I will be back within an hour."
+],
+"What is in the box?": [
+"What is inside the box?",
+"What's in the box?"
+],
+"I hope the weather will be nice tomorrow.": [
+"I hope the weather is nice tomorrow.",
+"Hopefully the weather will be nice tomorrow."
+],
+"I hope you pass the exam.": [
+"I hope you will pass the exam.",
+"Hopefully you will pass the exam."
+],
+"I hope we see each other soon.": [
+"I hope we will see each other soon.",
+"I hope to see you soon.",
+"Hopefully we will see each other soon."
+],
+"I came second in the competition.": [
+"I was second in the competition."
+],
+"I didn't understand the second question.": [
+"I did not understand the second question."
+],
+"Both of them are doctors.": [
+"They are both doctors.",
+"Both are doctors."
+],
+"I love both of them very much.": [
+"I love them both very much.",
+"I love both of them so much."
+],
+"Both of them spoke at the same time.": [
+"They both spoke at the same time.",
+"Both of them talked at the same time."
+],
+"First, wash your hands.": [
+"First wash your hands.",
+"Firstly, wash your hands."
+],
+"First, introduce yourself.": [
+"Firstly, introduce yourself.",
+"First introduce yourself."
+],
+"First, let's make a plan.": [
+"Firstly, let's make a plan.",
+"First let's make a plan."
+],
+"I went to the cinema with my friend.": [
+"I went to the movies with my friend."
+],
+"Do you drink tea with sugar?": [
+"Do you drink your tea with sugar?",
+"Do you have tea with sugar?"
+],
+"Who are you talking with?": [
+"Who are you talking to?",
+"Who are you speaking with?",
+"Who are you speaking to?"
+],
+"Call me when you get home.": [
+"Call me when you arrive home.",
+"When you get home, call me."
+],
+"I was very happy when I saw her.": [
+"I was very happy when I saw him.",
+"When I saw her, I was very happy."
+],
+"We will go out as soon as the rain stops.": [
+"We will go out when the rain stops.",
+"As soon as the rain stops, we will go out."
+],
+"While I was cooking, he watched TV.": [
+"While I was cooking, he was watching TV.",
+"He watched TV while I was cooking.",
+"While I was cooking, she watched TV."
+],
+"Don't talk on the phone while driving.": [
+"Don't talk on the phone while you are driving.",
+"Don't speak on the phone while driving."
+],
+"I listen to music while reading.": [
+"I listen to music while I am reading.",
+"I listen to music while I read."
+],
+"I watched this film twice.": [
+"I have watched this film twice.",
+"I watched this movie twice.",
+"I have seen this film twice."
+],
+"I called you twice.": [
+"I have called you twice."
+],
+"We are playing against Germany tomorrow.": [
+"We will play against Germany tomorrow.",
+"Tomorrow we are playing against Germany."
+],
+"I wish you were here.": [
+"I wish you had been here."
+],
+"I wish I had more time.": [
+"I wish I had more free time."
+],
+"I wish I hadn't said that.": [
+"I wish I had not said that.",
+"I wish I didn't say that."
+],
+"Who is at the door?": [
+"Who is that at the door?"
+],
+"Who do you think will win?": [
+"In your opinion, who will win?"
+],
+"Whose car will we go in?": [
+"Whose car are we going in?",
+"Whose car will we go with?",
+"Whose car are we taking?"
+],
+"Who did you write this letter to?": [
+"To whom did you write this letter?",
+"Who have you written this letter to?"
+],
+"I don't know who to ask.": [
+"I don't know whom to ask.",
+"I don't know who I should ask."
+],
+"Who did you give the present to?": [
+"Who did you give the gift to?",
+"To whom did you give the present?"
+],
+"You are definitely right.": [
+"You are absolutely right.",
+"Definitely, you are right."
+],
+"I will definitely come tomorrow.": [
+"I'll definitely be there tomorrow."
+],
+"I learned this myself.": [
+"I learnt this myself.",
+"I learned this by myself.",
+"I learned it by myself.",
+"I taught myself this."
+],
+"I made the cake myself.": [
+"I made the cake by myself.",
+"I baked the cake myself."
+],
+"You can do it yourself.": [
+"You can do it by yourself."
+],
+"The door opened by itself.": [
+"The door opened on its own."
+],
+"He got dressed by himself.": [
+"He dressed by himself.",
+"He got dressed himself.",
+"She got dressed by herself."
+],
+"Learning English is not easy.": [
+"It is not easy to learn English."
+],
+"This dish is very easy to make.": [
+"It is very easy to make this dish.",
+"Making this dish is very easy."
+],
+"He passed the exam easily.": [
+"She passed the exam easily.",
+"He easily passed the exam."
+],
+"We found the house easily.": [
+"We easily found the house."
+],
+"I need some money.": [
+"I need a little money.",
+"I need money."
+],
+"Do you need help?": [
+"Do you need any help?"
+],
+"I rarely watch TV.": [
+"I rarely watch television.",
+"I seldom watch TV."
+],
+"She is rarely ill.": [
+"She is rarely sick.",
+"She rarely gets ill.",
+"She rarely gets sick."
+],
+"It rarely snows here.": [
+"It seldom snows here."
+],
+"How did you do this?": [
+"How did you do it?",
+"How did you do that?"
+],
+"How can I get to the station?": [
+"How can I go to the station?",
+"How do I get to the station?"
+],
+"Where is the toilet?": [
+"Where is the bathroom?",
+"Where is the restroom?"
+],
+"Where do you live?": [
+"Where are you living?"
+],
+"Why didn't you come?": [
+"Why did you not come?"
+],
+"Why are you so late?": [
+"Why are you this late?",
+"Why were you so late?"
+],
+"I have almost finished.": [
+"I almost finished.",
+"I am almost done.",
+"I have nearly finished."
+],
+"I almost fell.": [
+"I nearly fell.",
+"I almost fell down."
+],
+"It is almost twelve o'clock.": [
+"It is nearly twelve o'clock.",
+"It is almost twelve."
+],
+"When is your birthday?": [
+"When's your birthday?"
+],
+"When do we start?": [
+"When are we starting?",
+"When will we start?"
+],
+"What do you think?": [
+"What are you thinking?"
+],
+"What happened last night?": [
+"What happened yesterday night?"
+],
+"Unfortunately, I can't come.": [
+"Unfortunately, I cannot come.",
+"Unfortunately, I am not able to come."
+],
+"Unfortunately, there are no tickets left.": [
+"Unfortunately, there aren't any tickets left.",
+"Unfortunately, there is no ticket left."
+],
+"Unfortunately, I couldn't pass the exam.": [
+"Unfortunately, I failed the exam.",
+"Unfortunately, I didn't pass the exam."
+],
+"For example, I run every day.": [
+"For instance, I run every day."
+],
+"Eat fruit, for example apples.": [
+"Eat fruit, for instance apples.",
+"Eat fruits, for example apples."
+],
+"Some animals, for example cats, sleep a lot.": [
+"Some animals, for instance cats, sleep a lot.",
+"Some animals, like cats, sleep a lot."
+],
+"I wonder where he went.": [
+"I wonder where she went."
+],
+"I wonder if she remembers me.": [
+"I wonder whether she remembers me.",
+"I wonder if he remembers me."
+],
+"You can't succeed unless you study.": [
+"You can't succeed if you don't study.",
+"You can't be successful unless you study.",
+"You won't succeed unless you study."
+],
+"Nobody will know unless you tell.": [
+"No one will know unless you tell.",
+"Nobody will know unless you tell them.",
+"Nobody will know if you don't tell."
+],
+"We will miss the train unless we hurry.": [
+"We will miss the train if we don't hurry.",
+"Unless we hurry, we will miss the train."
+],
+"I went to the market to buy bread.": [
+"I went to the market to buy some bread.",
+"I went to the supermarket to buy bread.",
+"I went to the shop to buy bread."
+],
+"She went to London to learn English.": [
+"She went to London in order to learn English.",
+"He went to London to learn English."
+],
+"I came to see you.": [
+"I came in order to see you.",
+"I came here to see you."
+],
+"You must definitely come!": [
+"You must come!",
+"Definitely come!",
+"You should definitely come!"
+],
+"There is definitely a way.": [
+"There must be a way.",
+"There is certainly a way."
+],
+"I will probably be late.": [
+"I'll probably be late.",
+"Probably I will be late."
+],
+"She is probably at home.": [
+"He is probably at home.",
+"She is probably home.",
+"Probably she is at home."
+],
+"It will probably rain tomorrow.": [
+"It is probably going to rain tomorrow.",
+"Probably it will rain tomorrow."
+],
+"I left without having breakfast.": [
+"I left without eating breakfast.",
+"I went out without having breakfast."
+],
+"He left without saying anything.": [
+"She left without saying anything.",
+"He went without saying anything."
+],
+"I can't do it without you.": [
+"I can't do this without you.",
+"I cannot do it without you."
+],
+"You can't enter without permission.": [
+"You cannot enter without permission.",
+"You can't come in without permission."
+],
+"I had breakfast, and then I went to work.": [
+"I had breakfast and then went to work.",
+"I had breakfast, after that I went to work."
+],
+"What happened after that?": [
+"What happened then?",
+"What happened next?"
+],
+"Do your homework first, and then play.": [
+"First do your homework, then play.",
+"Do your homework first, then play.",
+"First do your homework, and then play."
+],
+"One of them is my brother.": [
+"One of them is my sister."
+],
+"Choose one of them.": [
+"Pick one of them.",
+"Select one of them."
+],
+"I don't know most of them.": [
+"I do not know most of them."
+],
+"All of them are very kind.": [
+"They are all very kind.",
+"All of them are very nice."
+],
+"I invited all of them.": [
+"I invited them all."
+],
+"He said that he would come tomorrow.": [
+"He said he would come tomorrow.",
+"She said that she would come tomorrow.",
+"He said that he will come tomorrow."
+],
+"She said that she was very tired.": [
+"She said she was very tired.",
+"He said that he was very tired.",
+"She said that she is very tired."
+],
+"She said that she loved me.": [
+"She said she loved me.",
+"He said that he loved me.",
+"She said that she loves me."
+],
+"They said that the meeting was cancelled.": [
+"They said the meeting was cancelled.",
+"They said that the meeting is cancelled.",
+"They said that the meeting was canceled."
+],
+"They said that there was traffic on the road.": [
+"They said there was traffic on the road.",
+"They said that there is traffic on the road."
+],
+"Is it very far there?": [
+"Is that place very far?",
+"Is it far from here?"
+],
+"At that moment, the doorbell rang.": [
+"At that moment, someone knocked on the door.",
+"At that moment, the door rang."
+],
+"At that moment, I didn't know what to say.": [
+"At that moment, I couldn't know what to say.",
+"I didn't know what to say at that moment."
+],
+"Then see you tomorrow.": [
+"See you tomorrow then.",
+"In that case, see you tomorrow."
+],
+"If you are tired, then rest.": [
+"If you are tired, rest.",
+"If you're tired, then rest."
+],
+"I was very young then.": [
+"I was very young at that time.",
+"At that time I was very young."
+],
+"Let's meet at noon.": [
+"Let's meet at midday."
+],
+"What did you eat for lunch?": [
+"What did you have for lunch?"
+],
+"Wash your hands before eating.": [
+"Wash your hands before you eat.",
+"Wash your hands before the meal."
+],
+"Let me speak first.": [
+"Let me talk first."
+],
+"So let's start right now.": [
+"Then let's start right now.",
+"So let's start now."
+],
+"You are hungry, then eat something.": [
+"If you are hungry, eat something.",
+"You are hungry, so eat something."
+],
+"I like fruit, especially strawberries.": [
+"I love fruit, especially strawberries.",
+"I like fruits, especially strawberries."
+],
+"I chose this song especially for you.": [
+"I picked this song especially for you."
+],
+"Sorry, I am late.": [
+"Sorry I am late.",
+"Sorry for being late."
+],
+"Excuse me, what time is it?": [
+"Sorry, what time is it?",
+"Excuse me, do you have the time?"
+],
+"Sorry, what did you say?": [
+"Pardon, what did you say?",
+"Excuse me, what did you say?"
+],
+"We won three matches back to back.": [
+"We won three games back to back.",
+"We won three matches in a row.",
+"We won three games in a row."
+],
+"We watched two films back to back.": [
+"We watched two movies back to back.",
+"We watched two films in a row.",
+"We watched two movies in a row."
+],
+"The phone rang again and again.": [
+"The phone rang back to back.",
+"The phone kept ringing."
+],
+"Of course I will help you.": [
+"Of course I'll help you.",
+"Of course I can help you."
+],
+"Of course I remember you.": [
+"Of course I remember you!"
+],
+"I completely forgot.": [
+"I forgot completely.",
+"I have completely forgotten."
+],
+"I completely agree with you.": [
+"I totally agree with you.",
+"I agree with you completely."
+],
+"The house was completely empty.": [
+"The house was totally empty."
+],
+"See you again!": [
+"See you again.",
+"Hope to see you again!"
+],
+"Could you say it again, please?": [
+"Can you say it again, please?",
+"Could you repeat it, please?",
+"Can you repeat it, please?"
+],
+"I will try again tomorrow.": [
+"I'll try again tomorrow.",
+"Tomorrow I will try again."
+],
+"I saw her at the market by chance.": [
+"I saw her in the market by chance.",
+"I saw her at the supermarket by chance.",
+"By chance I saw her at the market."
+],
+"I found this book by chance.": [
+"I found the book by chance."
+],
+"We stayed at the same hotel by chance.": [
+"We stayed in the same hotel by chance."
+],
+"Congratulations on your new job.": [
+"Congratulations on your new job!"
+],
+"We went out despite the rain.": [
+"We went out in spite of the rain.",
+"Although it was raining, we went out."
+],
+"Although he was tired, he continued working.": [
+"Although he was tired, he kept working.",
+"Although he was tired, he continued to work.",
+"Despite being tired, he continued working."
+],
+"Although she studied hard, she couldn't pass the exam.": [
+"Although she studied a lot, she couldn't pass the exam.",
+"Although she studied hard, she failed the exam."
+],
+"You can work comfortably here.": [
+"You can work here comfortably."
+],
+"I slept comfortably last night.": [
+"I slept well last night."
+],
+"I can't breathe easily.": [
+"I cannot breathe easily.",
+"I can't breathe comfortably."
+],
+"I have been waiting for two hours.": [
+"I have waited for two hours.",
+"I have been waiting for 2 hours."
+],
+"Let's meet at nine o'clock.": [
+"Let's meet at nine.",
+"Let's meet at 9 o'clock.",
+"Let's meet at 9."
+],
+"I get up early in the morning.": [
+"I wake up early in the morning."
+],
+"We are leaving tomorrow morning.": [
+"We will leave tomorrow morning.",
+"We are setting off tomorrow morning."
+],
+"I only want one minute.": [
+"I just want one minute.",
+"I want just one minute.",
+"I only want a minute."
+],
+"I was only joking.": [
+"I was just joking."
+],
+"I need to go now.": [
+"I have to go now.",
+"I must go now."
+],
+"Everything is better now.": [
+"Now everything is better."
+],
+"I think I am getting ill.": [
+"I think I am getting sick.",
+"I suppose I am getting ill."
+],
+"I think we have lost our way.": [
+"I think we lost our way.",
+"I think we are lost.",
+"I suppose we have lost our way."
+],
+"I will be back after an hour.": [
+"I will come back after an hour.",
+"I will be back in an hour.",
+"I'll be back in an hour."
+],
+"Think first, then speak.": [
+"First think, then speak.",
+"Think first, then talk."
+],
+"It is finally over!": [
+"It is finally over.",
+"It's finally over!",
+"Finally it is over!",
+"It is finally finished!"
+],
+"Summer has finally come.": [
+"Summer finally came.",
+"Finally summer has come.",
+"Finally summer came."
+],
+"I finally got my driving licence.": [
+"I finally got my driver's license.",
+"I finally got my driving license."
+],
+"I have been very tired recently.": [
+"I have been very tired lately.",
+"I am very tired recently.",
+"Recently I have been very tired."
+],
+"Have you seen him recently?": [
+"Have you seen him lately?",
+"Did you see him recently?",
+"Have you seen her recently?"
+],
+"I have been reading a lot of books recently.": [
+"I have been reading a lot of books lately.",
+"Recently I have been reading a lot of books.",
+"I have read a lot of books recently."
+],
+"I often call my mother.": [
+"I often call my mom.",
+"I often phone my mother."
+],
+"It often rains here.": [
+"Here it often rains."
+],
+"Do you often come here?": [
+"Do you come here often?"
+],
+"He worked hard, and as a result he succeeded.": [
+"He worked hard, as a result he succeeded.",
+"He worked hard and as a result he was successful."
+],
+"There was traffic, and as a result we were late.": [
+"There was traffic, as a result we were late.",
+"There was a traffic jam, as a result we were late."
+],
+"As a result, everything went well.": [
+"In the end, everything went well."
+],
+"He changed his mind at the last moment.": [
+"He changed his mind at the last minute.",
+"She changed her mind at the last moment."
+],
+"We caught the train at the last moment.": [
+"We caught the train at the last minute."
+],
+"They cancelled at the last moment.": [
+"They canceled at the last moment.",
+"They cancelled at the last minute.",
+"They canceled at the last minute."
+],
+"Don't talk during the film.": [
+"Don't talk during the movie.",
+"Don't speak during the film."
+],
+"I rested a lot during the holiday.": [
+"I rested a lot during the vacation.",
+"I relaxed a lot during the holiday."
+],
+"I turned off my phone during the meeting.": [
+"I switched off my phone during the meeting.",
+"I turned my phone off during the meeting."
+],
+"That's all for now.": [
+"That is all for now."
+],
+"Everything is fine for now.": [
+"For now, everything is fine.",
+"Everything is OK for now.",
+"Everything is okay for now."
+],
+"I am staying here for now.": [
+"I will stay here for now.",
+"For now, I am staying here."
+],
+"I have never been on a plane until now.": [
+"I have never flown until now.",
+"Until now I have never been on a plane.",
+"I have never been on a plane so far."
+],
+"So far everything is fine.": [
+"Everything is fine so far.",
+"So far everything is OK.",
+"Until now everything is fine."
+],
+"Where have you been until now?": [
+"Where have you been so far?",
+"Where have you been all this time?"
+],
+"I will go even if it rains.": [
+"Even if it rains, I will go."
+],
+"You can't do it even if you want.": [
+"You can't do it even if you want to.",
+"Even if you want, you can't do it."
+],
+"I will buy it even if it is expensive.": [
+"Even if it is expensive, I will buy it."
+],
+"I haven't seen you for a long time.": [
+"I haven't seen you in a long time.",
+"I have not seen you for a long time.",
+"Long time no see."
+],
+"I have been working in this job for a long time.": [
+"I have worked in this job for a long time.",
+"I have been working at this job for a long time."
+],
+"I haven't been on holiday for a long time.": [
+"I haven't been on vacation for a long time.",
+"I haven't gone on holiday for a long time."
+],
+"I hope you like it.": [
+"I hope you will like it.",
+"Hopefully you will like it."
+],
+"I hope you get well soon.": [
+"I hope you will get well soon.",
+"I hope you feel better soon."
+],
+"I hope I won't be late.": [
+"I hope I am not late.",
+"Hopefully I won't be late."
+],
+"The house is very big, and besides it is cheap.": [
+"The house is very big, and it is also cheap.",
+"The house is very big and moreover it is cheap.",
+"The house is very big, besides it is cheap."
+],
+"He was late, and besides he didn't even apologize.": [
+"He was late and he didn't even apologize.",
+"He was late, and moreover he didn't even apologize.",
+"He was late, besides he didn't even apologise."
+],
+"This phone is fast, and it is also very light.": [
+"This phone is fast and also very light.",
+"This phone is fast, besides it is very light."
+],
+"The cat is sleeping on the bed.": [
+"The cat sleeps on the bed."
+],
+"I left the keys on the door.": [
+"I left the keys in the door."
+],
+"Is there a pharmacy near here?": [
+"Is there a pharmacy nearby?",
+"Is there a chemist near here?"
+],
+"There are a lot of flowers in the garden.": [
+"There are many flowers in the garden.",
+"There are lots of flowers in the garden."
+],
+"You can come today or tomorrow.": [
+"You can come either today or tomorrow."
+],
+"We will go by bus or by train.": [
+"We will go by bus or train."
+],
+"My brother and I go to the same school.": [
+"My sister and I go to the same school.",
+"My brother and I are going to the same school."
+],
+"I bought bread and milk.": [
+"I bought some bread and milk.",
+"I bought bread and some milk."
+],
+"She is very beautiful and clever.": [
+"She is very beautiful and smart.",
+"She is very pretty and clever."
+],
+"There is only one problem.": [
+"There is just one problem.",
+"But there is one problem."
+],
+"I live alone.": [
+"I live by myself.",
+"I am living alone."
+],
+"Leave me alone.": [
+"Leave me alone!"
+],
+"I like travelling alone.": [
+"I like traveling alone.",
+"I like to travel alone.",
+"I love travelling alone."
+],
+"What will you do tomorrow?": [
+"What are you going to do tomorrow?",
+"What are you doing tomorrow?"
+],
+"I need to get up early tomorrow.": [
+"I have to get up early tomorrow.",
+"I need to wake up early tomorrow.",
+"I have to wake up early tomorrow."
+],
+"We waited for about an hour.": [
+"We waited about an hour.",
+"We waited for nearly an hour.",
+"We waited for approximately an hour."
+],
+"About a hundred people came.": [
+"Nearly a hundred people came.",
+"Approximately a hundred people came.",
+"About 100 people came."
+],
+"It is nearly eleven o'clock.": [
+"It is almost eleven o'clock.",
+"It is about eleven o'clock.",
+"It is nearly eleven."
+],
+"I accidentally broke the glass.": [
+"I broke the glass accidentally.",
+"I broke the glass by accident."
+],
+"I accidentally deleted the message.": [
+"I deleted the message accidentally.",
+"I deleted the message by mistake."
+],
+"I accidentally took your bag.": [
+"I took your bag by mistake.",
+"I took your bag accidentally."
+],
+"Let's go to the cinema or the theatre.": [
+"Let's go to the cinema or the theater.",
+"Let's go to the cinema or to the theatre.",
+"Let's go to the movies or the theater."
+],
+"Call me or send a message.": [
+"Call me or text me.",
+"Call me or send me a message."
+],
+"What if he doesn't come?": [
+"What if she doesn't come?",
+"What if he does not come?"
+],
+"What if we get lost?": [
+"What if we lose our way?"
+],
+"Let's meet in half an hour.": [
+"Let's meet after half an hour."
+],
+"I bought half a loaf of bread.": [
+"I bought half a bread.",
+"I bought a half loaf of bread."
+],
+"I ate half of the cake.": [
+"I ate half the cake."
+],
+"This is enough.": [
+"That is enough.",
+"This much is enough.",
+"That's enough."
+],
+"We don't have enough time.": [
+"We do not have enough time.",
+"We haven't got enough time."
+],
+"Do I have enough money?": [
+"Have I got enough money?"
+],
+"I drank tea instead of coffee.": [
+"I had tea instead of coffee."
+],
+"We walked instead of taking the bus.": [
+"We walked instead of getting the bus.",
+"Instead of taking the bus, we walked."
+],
+"You go instead of me.": [
+"Go instead of me."
+],
+"I learned a lot this year.": [
+"I learnt a lot this year.",
+"I have learned a lot this year.",
+"This year I learned a lot."
+],
+"I have been studying English for three years.": [
+"I have studied English for three years.",
+"I have been learning English for three years.",
+"I have been studying English for 3 years."
+],
+"I will start university next year.": [
+"I am going to start university next year.",
+"Next year I will start university."
+],
+"The match was cancelled because of the rain.": [
+"The match was canceled because of the rain.",
+"The game was cancelled because of the rain.",
+"The match was cancelled due to the rain."
+],
+"I was late because of you.": [
+"I am late because of you."
+],
+"I missed the meeting because of the traffic.": [
+"I missed the meeting because of traffic.",
+"I missed the meeting due to the traffic."
+],
+"Hurry up, otherwise we will be late.": [
+"Hurry up, or we will be late.",
+"Hurry, otherwise we will be late.",
+"Hurry up or else we will be late."
+],
+"Wear a coat, otherwise you will be cold.": [
+"Wear a coat, or you will be cold.",
+"Put on a coat, otherwise you will be cold.",
+"Wear a coat, otherwise you will get cold."
+],
+"Study, otherwise you won't pass the exam.": [
+"Study, or you won't pass the exam.",
+"Study, otherwise you will not pass the exam.",
+"Study, otherwise you will fail the exam."
+],
+"Shall we go up?": [
+"Should we go up?",
+"Let's go up?"
+],
+"We went up in the lift.": [
+"We went up in the elevator.",
+"We went up by lift.",
+"We went up by elevator."
+],
+"I already knew.": [
+"I already knew it.",
+"I knew it already.",
+"I knew already."
+],
+"I have already eaten.": [
+"I already ate.",
+"I've already eaten."
+],
+"He has already left.": [
+"He already left.",
+"She has already left.",
+"He has already gone."
+],
+"This house is nice. On the other hand, it is very expensive.": [
+"This house is nice, but on the other hand it is very expensive.",
+"This house is beautiful. On the other hand, it is very expensive."
+],
+"Living in the city is easy. On the other hand, it is very noisy.": [
+"Living in the city is easy, but on the other hand it is very noisy.",
+"Life in the city is easy. On the other hand, it is very noisy."
+],
+"On the other hand, he is also right about some things.": [
+"On the other hand, he is right about some things too.",
+"On the other hand, there are points where he is right too."
+],
+"Besides, I am very tired today.": [
+"Also, I am very tired today.",
+"Moreover, I am very tired today."
+],
+"I also bought you a present.": [
+"I also bought you a gift.",
+"Also, I bought you a present.",
+"I bought you a present too.",
+"I bought you a present as well."
+],
+"She is a very good teacher, and she is also very patient.": [
+"She is a very good teacher and also very patient.",
+"She is a very good teacher, besides she is very patient."
+],
+"He acted as if he didn't know me.": [
+"He behaved as if he didn't know me.",
+"He acted like he didn't know me.",
+"She acted as if she didn't know me."
+],
+"It looks as if it is going to rain.": [
+"It looks like it is going to rain.",
+"It seems as if it is going to rain.",
+"It looks as if it will rain."
+],
+"She talks as if she knows everything.": [
+"She speaks as if she knows everything.",
+"She talks like she knows everything.",
+"He talks as if he knows everything."
+],
+"In case I am late, don't wait for me.": [
+"If I am late, don't wait for me.",
+"Don't wait for me in case I am late."
+],
+"Take an umbrella in case it rains.": [
+"In case it rains, take an umbrella."
+],
+"In case you get hungry, there is food in the fridge.": [
+"If you get hungry, there is food in the fridge.",
+"There is food in the fridge in case you get hungry."
+],
+"I spoke loudly so that he could hear.": [
+"I spoke loudly so he could hear.",
+"I spoke loudly so that she could hear.",
+"I talked loudly so that he could hear."
+],
+"I came in quietly so that she wouldn't wake up.": [
+"I came in quietly so she wouldn't wake up.",
+"I entered quietly so that she wouldn't wake up.",
+"I came in quietly so that he wouldn't wake up."
+],
+"I took notes so that I wouldn't forget.": [
+"I took notes so I wouldn't forget.",
+"I took notes in order not to forget.",
+"I took notes not to forget."
+],
+"I am happy as long as you are with me.": [
+"As long as you are with me, I am happy."
+],
+"There is no problem as long as you are careful.": [
+"As long as you are careful, there is no problem.",
+"It is not a problem as long as you are careful."
+],
+"You will succeed as long as you work.": [
+"As long as you work, you will succeed.",
+"You will succeed as long as you work hard."
+],
+"Neither he nor I am right.": [
+"Neither he nor I are right.",
+"Neither of us is right."
+],
+"He neither called nor sent a message.": [
+"He neither called nor texted.",
+"She neither called nor sent a message."
+],
+"He will come either today or tomorrow.": [
+"He will come today or tomorrow.",
+"She will come either today or tomorrow."
+],
+"Either now or never.": [
+"Now or never."
+],
+"Either come with me or stay here.": [
+"Come with me or stay here."
+],
+"I don't know whether he will come.": [
+"I don't know if he will come.",
+"I don't know whether he will come or not.",
+"I don't know whether she will come."
+],
+"Ask whether it is true.": [
+"Ask if it is true.",
+"Ask whether it is true or not."
+],
+"I don't remember whether I locked the door.": [
+"I don't remember if I locked the door.",
+"I can't remember whether I locked the door.",
+"I can't remember if I locked the door."
+],
+"Apparently nobody will come today.": [
+"Apparently no one will come today.",
+"Apparently nobody is coming today."
+],
+"Apparently she is very happy.": [
+"Apparently he is very happy.",
+"She seems very happy."
+],
+"Apparently we have lost our way.": [
+"Apparently we lost our way.",
+"Apparently we are lost.",
+"It seems we have lost our way."
+],
+"Honestly, I didn't like this idea.": [
+"Honestly, I didn't like the idea.",
+"To be honest, I didn't like this idea.",
+"Frankly, I didn't like this idea."
+],
+"Honestly, I am very tired.": [
+"To be honest, I am very tired.",
+"Frankly, I am very tired."
+],
+"Honestly, I don't know what to say.": [
+"To be honest, I don't know what to say.",
+"Frankly, I don't know what to say."
+],
+"The film was quite long.": [
+"The movie was quite long.",
+"The film was rather long.",
+"The film was pretty long."
+],
+"It is rather cold today.": [
+"It is quite cold today.",
+"It is pretty cold today.",
+"Today it is quite cold."
+],
+"She speaks English quite well.": [
+"She speaks English rather well.",
+"She speaks English pretty well.",
+"He speaks English quite well."
+],
+"By the time I got home, the film had already started.": [
+"By the time I got home, the movie had already started.",
+"By the time I arrived home, the film had already started."
+],
+"By the time we arrived, the train had already left.": [
+"By the time we got there, the train had already left.",
+"By the time we arrived there, the train had already left."
+],
+"By the time I woke up, everyone had already left.": [
+"By the time I woke up, everybody had already left.",
+"By the time I woke up, everyone had already gone."
+]
+};

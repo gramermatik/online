@@ -228,6 +228,11 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 .parcalar{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;margin-bottom:.7rem}
 .parca{border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);border-radius:10px;padding:.5rem .7rem;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 2px 0 var(--cizgi)}
 .parca.kullanildi{visibility:hidden}
+.c-form{display:flex;gap:.5rem;margin:.7rem 0}
+.c-form input{flex:1;min-width:0;font:inherit;font-size:1.05rem;padding:.75rem .9rem;border-radius:12px;border:2px solid var(--cizgi);background:var(--kart);color:var(--yazi)}
+.c-form input.dogru{border-color:#2a9d5c}
+.c-form input.yanlis{border-color:var(--kirmizi)}
+.diger{margin-top:.35rem;font-size:.82rem;color:var(--soluk)}
 @media (max-width:360px){.pro-izgara{grid-template-columns:1fr}}
 @keyframes azal{to{transform:scaleX(0)}}
 /* erişim kodu ekranı */
@@ -380,17 +385,16 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
   <section id="cpratik" class="gizli">
     <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>💬 Cümle Pratiği</b><span style="width:4.5rem"></span></div>
     <button class="btn tekrar-btn" id="cYanlisBtn">🔁 Yanlış yaptığım cümleler <span id="cYanlisSay">0</span></button>
-    <div class="puan"><div><b id="cOgren">0</b>öğrenildi</div><div><b id="cVade">0</b>bugün tekrar</div></div>
+    <div class="puan"><div><b id="cVade">0</b>bugün tekrar</div></div>
     <div class="soru-kart">
       <div class="kelime-uyari gizli" id="cUyari">⚠️ Bunu daha önce yanlış yapmıştın</div>
       <div class="ifade" id="cIfade"></div>
-      <div class="etiket">Kelimeleri sırala, İngilizce cümleyi kur. <span class="nokta" id="cIlerleme"></span></div>
+      <div class="etiket">Bu cümlenin İngilizcesini yaz. <span class="nokta" id="cIlerleme"></span></div>
       <div class="metin" id="cMetin"></div>
     </div>
-    <div class="kurulan" id="cKurulan"></div>
-    <div class="parcalar" id="cParcalar"></div>
+    <form id="cForm" class="c-form" autocomplete="off"><input id="cGir" placeholder="İngilizcesini yaz…" autocapitalize="off" spellcheck="false"><button class="btn ana" id="cKontrol">Kontrol et</button></form>
     <div id="cSonuc"></div>
-    <div class="dugmeler"><button class="btn" id="cDinle">🔊 Dinle</button><button class="btn" id="cSil">↩ Geri al</button><button class="btn ana gizli" id="cSonraki" style="flex:1">Sonraki ▶</button></div>
+    <div class="dugmeler"><button class="btn" id="cDinle">🔊 Dinle</button><button class="btn" id="cGoster">💡 Cevabı göster</button><button class="btn ana gizli" id="cSonraki" style="flex:1">Sonraki ▶</button></div>
   </section>
   <section id="kelime" class="gizli">
     <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>📚 Kelime Ezberle</b><span style="width:4.5rem"></span></div>
