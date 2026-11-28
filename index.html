@@ -107,6 +107,7 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 .tekrar-btn span{background:var(--kirmizi);color:#fff;border-radius:999px;padding:1px .6rem;font-size:.82rem}
 .puan{display:flex;justify-content:space-around;margin:.2rem 0 .6rem;font-size:.88rem;color:var(--soluk)}
 .puan b{display:block;font-size:1.4rem;color:var(--yazi)}
+.puan>div{min-width:0;text-align:center}
 .soru-kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:var(--yuvarlak);padding:1.1rem 1rem;text-align:center}
 .soru-kart .etiket{font-size:.82rem;color:var(--soluk)}
 .soru-kart .metin{font-size:clamp(1.3rem,6vw,1.8rem);font-weight:800;margin-top:.4rem;overflow-wrap:anywhere}
@@ -232,6 +233,7 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 .c-form input{flex:1;min-width:0;font:inherit;font-size:1.05rem;padding:.75rem .9rem;border-radius:12px;border:2px solid var(--cizgi);background:var(--kart);color:var(--yazi)}
 .c-form input.dogru{border-color:#2a9d5c}
 .c-form input.yanlis{border-color:var(--kirmizi)}
+.puan-not{display:block;white-space:normal;line-height:1.3;font-size:.72rem;color:var(--soluk);margin-top:.15rem;font-weight:400}
 .diger{margin-top:.35rem;font-size:.82rem;color:var(--soluk)}
 .ipucu-btn{width:100%;margin:.1rem 0 .4rem;background:#fff6d6;border-color:#f0d27a;color:#6b5200}
 .ipucu-btn:disabled{opacity:.55;cursor:default}
@@ -391,7 +393,7 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
   <section id="cpratik" class="gizli">
     <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>💬 Cümle Pratiği</b><span style="width:4.5rem"></span></div>
     <button class="btn tekrar-btn" id="cYanlisBtn">🔁 Yanlış yaptığım cümleler <span id="cYanlisSay">0</span></button>
-    <div class="puan"><div><b id="cVade">0</b>bugün tekrar</div></div>
+    <div class="puan"><div><b id="cVade">0</b>tekrar zamanı gelen cümle<small class="puan-not">Doğru yazdığın cümleler 1 gün ve 3 gün sonra tekrar sorulur.</small></div></div>
     <div class="soru-kart">
       <div class="kelime-uyari gizli" id="cUyari">⚠️ Bunu daha önce yanlış yapmıştın</div>
       <div class="ifade" id="cIfade"></div>
@@ -412,7 +414,7 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
       <button class="yardim" id="kBilgiBtn" aria-label="Kelime alıştırması nasıl çalışır?">!</button>
     </div>
     <button class="btn tekrar-btn" id="kYanlisBtn">🔁 Yanlış yaptığım kelimeler <span id="kYanlisSay">0</span></button>
-    <div class="puan"><div><b id="kOgren">0</b>öğrenildi</div><div><b id="kVade">0</b>bugün tekrar</div></div>
+    <div class="puan"><div><b id="kOgren">0</b>öğrenildi</div><div><b id="kVade">0</b>tekrar zamanı gelen kelime</div></div>
     <div class="sv-ilerleme" id="kSvIlerleme"></div>
     <div class="soru-kart">
       <div class="kelime-uyari gizli" id="kUyari">⚠️ Bunu daha önce yanlış yapmıştın</div>
