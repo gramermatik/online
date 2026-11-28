@@ -143,6 +143,17 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 .sv-ilerleme div{flex:1;background:var(--kart);border:1px solid var(--cizgi);border-radius:10px;padding:.3rem .4rem;font-size:.78rem;text-align:center}
 .sv-ilerleme i{display:block;height:5px;border-radius:3px;background:var(--cizgi);margin-top:.25rem;overflow:hidden}
 .sv-ilerleme i span{display:block;height:100%}
+.surukle-kart p{margin:.55rem 0;line-height:1.45;font-size:.95rem}
+.surukle-kart .soluk{color:var(--soluk);font-size:.85rem}
+.surukle-demo{display:flex;gap:6px;justify-content:center;background:var(--kirmizi);border-radius:14px;padding:10px 8px;margin:.3rem 0 .6rem;box-shadow:0 4px 0 var(--kirmizi-k)}
+.sd-satirlar{display:flex;flex-direction:column;justify-content:space-around;font-weight:900;font-size:.72rem;color:#1b0a0a;text-align:right;width:4.2rem}
+.sd-satirlar.sag{text-align:left}
+.sd-satirlar span{height:24px;line-height:24px}
+.sd-yuva{position:relative;width:4.2rem;height:96px;background:rgba(0,0,0,.15);border-radius:8px;box-shadow:inset 0 3px 8px rgba(0,0,0,.25)}
+.sd-cubuk{position:absolute;left:3px;right:3px;height:30px;top:-3px;background:var(--kirmizi);border:2px solid rgba(0,0,0,.25);border-radius:6px;box-shadow:0 3px 0 var(--kirmizi-k);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:.7rem;line-height:1;color:#1b0a0a;animation:sdKay 3.2s ease-in-out infinite}
+.sd-cubuk small{font-size:.8em;opacity:.8}
+.sd-el{position:absolute;left:62%;top:8px;font-size:1.5rem;animation:sdKay 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes sdKay{0%,12%{transform:translateY(0)}38%,50%{transform:translateY(48px)}75%,88%{transform:translateY(72px)}100%{transform:translateY(0)}}
 .bos{text-align:center;color:var(--soluk);padding:1.5rem .5rem}
 
 /* ilerleme */
@@ -344,6 +355,18 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
   </section>
 </main>
 
+<div class="bilgi kapan" id="surukleBilgi" role="dialog" aria-labelledby="surukleBaslik"><div class="bilgi-kart surukle-kart">
+  <h2 id="surukleBaslik">👆 Çubuğu kaydır, cümleyi kur!</h2>
+  <div class="surukle-demo" aria-hidden="true">
+    <div class="sd-satirlar"><span>I</span><span>I AM</span><span>I DID</span><span>I WILL</span></div>
+    <div class="sd-yuva"><div class="sd-cubuk">GO<small>GİT</small></div><div class="sd-el">👆</div></div>
+    <div class="sd-satirlar sag"><span>ERİM</span><span>YORUM</span><span>DIM</span><span>ECEĞİM</span></div>
+  </div>
+  <p>Plakanın ortasındaki <b>kelime çubuğunu</b> parmağınla <b>yukarı ve aşağı kaydır</b>. Çubuk hangi satıra gelirse, o kalıpla yeni bir cümle kurulur ve sesli okunur.</p>
+  <p>Örneğin <b>GO</b> çubuğunu <b>I DID</b> satırına kaydırırsan <b>“I did go. → Gittim.”</b> cümlesini kurarsın.</p>
+  <p class="soluk">Kelimeyi değiştirmek için ◀ ▶ düğmelerini ya da <b>Çubuklar</b> listesini kullan.</p>
+  <button class="btn ana" id="surukleTamam" style="width:100%;margin-top:.6rem;padding:.8rem;font-weight:900">Anladım, deneyeyim</button>
+</div></div>
 <div class="bilgi kapan" id="kOnemli" role="dialog" aria-labelledby="kOnemliBaslik"><div class="bilgi-kart">
   <h2 id="kOnemliBaslik">⚠️ Önemli!</h2>
   <ol>

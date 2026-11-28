@@ -292,4 +292,9 @@ $("bilgiKapat").onclick = bilgiKapat;
 $("bilgi").onclick = e => { if(e.target.id==="bilgi") bilgiKapat(); };
 $("yardim").onclick = bilgiAc;
 
-ciz(); puanCiz(); bilgiAc();
+// ilk girişte bir kez: çubuğu kaydırarak cümle kurma bilgisi (o gün "Nasıl çalışır?" penceresi açılmaz)
+function surukleBilgiKapat(){ $("surukleBilgi").classList.add("kapan"); depo.koy("surukleBilgi", true); }
+$("surukleTamam").onclick = surukleBilgiKapat;
+$("surukleBilgi").onclick = e => { if(e.target.id==="surukleBilgi") surukleBilgiKapat(); };
+ciz(); puanCiz();
+if(!depo.al("surukleBilgi", false)) $("surukleBilgi").classList.remove("kapan"); else bilgiAc();
