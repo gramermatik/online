@@ -4,7 +4,7 @@ const SINIF = {fiil:"k",sifat:"m",isim:"s",soru:"k"};
 const depo = { al(k,d){try{const v=localStorage.getItem("gm_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}}, koy(k,v){try{localStorage.setItem("gm_"+k,JSON.stringify(v))}catch(e){} if(window.bulutKaydet) bulutKaydet(); } };
 
 let durum = depo.al("durum", {plaka:"fiil", satir:0, kelime:{fiil:0,sifat:0,isim:0,soru:0}});
-$("sayac").textContent = TOPLAM.toLocaleString("tr") + " cümle";
+// (üst çubuktaki cümle sayısı kaldırıldı)
 
 // --- ses ---
 // Android uygulaması içinde telefonun kendi ses motoru (Capacitor eklentisi) kullanılır
@@ -267,7 +267,7 @@ function ilerlemeCiz(){
 function sayfaAc(s){
   const sekme = s === "kelime" ? "kelime" : "kutu";
   document.querySelectorAll("nav.alt button").forEach(x=>x.classList.toggle("aktif", x.dataset.sayfa===sekme));
-  ["kutu","alistirma","kelime","ilerleme"].forEach(id=>$(id).classList.toggle("gizli", id!==s));
+  ["kutu","alistirma","kelime","ilerleme","cocuk"].forEach(id=>$(id).classList.toggle("gizli", id!==s));
   if(s==="alistirma" && !soruV) yeniSoru();
   if(s==="ilerleme") ilerlemeCiz();
   if(s==="kelime" && window.kelimeSayfasi) kelimeSayfasi();
@@ -297,4 +297,5 @@ function surukleBilgiKapat(){ $("surukleBilgi").classList.add("kapan"); depo.koy
 $("surukleTamam").onclick = surukleBilgiKapat;
 $("surukleBilgi").onclick = e => { if(e.target.id==="surukleBilgi") surukleBilgiKapat(); };
 ciz(); puanCiz();
-if(!depo.al("surukleBilgi", false)) $("surukleBilgi").classList.remove("kapan"); else bilgiAc();
+// Orijinal seviyeye girilince bir kez çağrılır (seviye.js)
+window.orijinalKarsila = () => { if(!depo.al("surukleBilgi", false)) $("surukleBilgi").classList.remove("kapan"); else bilgiAc(); };

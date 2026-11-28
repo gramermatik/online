@@ -188,6 +188,28 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 .bilgi-kart li span{flex:none;width:1.65rem;height:1.65rem;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#1b0a0a}
 .bilgi-kart .kapat{position:absolute;top:.75rem;right:.75rem;border:0;background:var(--zemin);color:var(--yazi);width:2rem;height:2rem;border-radius:50%;cursor:pointer}
 .bilgi-kart .sure{position:absolute;left:0;bottom:0;height:5px;width:100%;background:var(--kirmizi);transform-origin:left}
+.menuBtn{flex:none;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);width:2.1rem;height:2.1rem;border-radius:10px;font-size:1.15rem;font-weight:900;cursor:pointer;line-height:1}
+.svSecim{position:fixed;inset:0;z-index:30;background:var(--zemin);display:flex;align-items:center;justify-content:center;padding:var(--bosluk);overflow:auto}
+.svSecim.kapan{display:none}
+.svIc{max-width:30rem;width:100%;text-align:center}
+.svIc h2{font-size:1.6rem;font-weight:900;margin:.2rem 0 .3rem}
+.svIc p{color:var(--soluk);margin:0 0 1.1rem}
+.svKart{display:flex;gap:.9rem;align-items:center;width:100%;text-align:left;border:2px solid var(--cizgi);background:var(--kart);color:var(--yazi);border-radius:18px;padding:1rem;margin-bottom:.75rem;cursor:pointer;font:inherit}
+.svKart:hover{border-color:var(--kirmizi)}
+.svKart i{font-style:normal;font-size:2.2rem;flex:none}
+.svKart b{display:block;font-size:1.1rem;font-weight:900}
+.svKart small{color:var(--soluk);font-size:.85rem}
+.svKart em{font-style:normal;font-size:.7rem;font-weight:900;background:var(--sari);color:#1b0a0a;border-radius:6px;padding:.1rem .4rem;margin-left:.3rem;vertical-align:middle}
+.svMenu{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.35)}
+.svMenu.kapan{display:none}
+.svMenuIc{position:absolute;top:3.6rem;right:.8rem;background:var(--kart);color:var(--yazi);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.3);padding:.5rem;width:min(18rem,calc(100% - 1.6rem))}
+.svMenuIc h3{margin:.3rem .6rem .5rem;font-size:.8rem;color:var(--soluk);text-transform:uppercase;letter-spacing:.05em}
+.svMenuIc button{display:flex;align-items:center;gap:.6rem;width:100%;border:0;background:none;color:var(--yazi);font:inherit;font-weight:700;padding:.7rem .6rem;border-radius:10px;cursor:pointer;text-align:left}
+.svMenuIc button:hover,.svMenuIc button.aktif{background:var(--zemin)}
+.svMenuIc button.aktif::after{content:"\2713";margin-left:auto;color:var(--kirmizi);font-weight:900}
+.svMenuIc hr{border:0;border-top:1px solid var(--cizgi);margin:.4rem 0}
+.yakinda{text-align:center;padding:2.5rem 1rem}
+.yakinda div{font-size:4rem}
 @keyframes azal{to{transform:scaleX(0)}}
 /* erişim kodu ekranı */
 .kilit{position:fixed;inset:0;z-index:50;background:var(--zemin);display:flex;align-items:center;justify-content:center;padding:var(--bosluk);overflow:auto}
@@ -263,7 +285,7 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
   </div>
 </div>
 </div>
-<header><h1>Gramer<span>matik</span></h1><div class="ust-sag"><div class="sayac" id="sayac"></div><button class="cikis" id="cikis2" title="Çıkış yap">Çıkış</button><button class="yardim" id="yardim" aria-label="Nasıl çalışır?">?</button></div></header>
+<header><h1>Gramer<span>matik</span></h1><div class="ust-sag"><button class="cikis" id="cikis2" title="Çıkış yap">Çıkış</button><button class="yardim" id="yardim" aria-label="Nasıl çalışır?">?</button><button class="menuBtn" id="menuBtn" aria-label="Seviye menüsü">☰</button></div></header>
 
 <div class="bilgi kapan" id="bilgi" role="dialog" aria-labelledby="bilgiBaslik"><div class="bilgi-kart">
   <button class="kapat" id="bilgiKapat" aria-label="Kapat">✕</button>
@@ -353,6 +375,9 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
     <h3>Yanlışlarım <small id="yanlisBaslik"></small></h3>
     <div id="yanlisListe" class="yanlis-liste"></div>
   </section>
+  <section id="cocuk" class="gizli">
+    <div class="yakinda"><div>🧒</div><h2>Çocuklara Özel</h2><p>Bu bölüm çok yakında burada! Resimli, sesli ve oyunlu İngilizce çalışmaları hazırlıyoruz.</p><p class="soluk">Şimdilik sağ üstteki ☰ menüden başka bir seviyeye geçebilirsin.</p></div>
+  </section>
 </main>
 
 <div class="bilgi kapan" id="surukleBilgi" role="dialog" aria-labelledby="surukleBaslik"><div class="bilgi-kart surukle-kart">
@@ -378,7 +403,26 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
   </ol>
   <button class="btn ana" id="kOnemliKapat" style="width:100%;margin-top:1rem;padding:.8rem;font-weight:900">Anladım, başlayalım</button>
 </div></div>
-<nav class="alt">
+<div class="svSecim kapan" id="svSecim"><div class="svIc">
+  <h2>Hoş geldin! 👋</h2><p>Hangi seviyeyle başlamak istersin? Daha sonra sağ üstteki ☰ menüden değiştirebilirsin.</p>
+  <button class="svKart" data-svsec="cocuk"><i>🧒</i><span><b>Çocuklara Özel <em>ÇOK YAKINDA</em></b><small>Resimli, sesli ve oyunlu ilk İngilizce</small></span></button>
+  <button class="svKart" data-svsec="orijinal"><i>🧰</i><span><b>Gramermatik Orijinal</b><small>Plakalarla cümle kur, 5.029 cümleyle pratik yap</small></span></button>
+  <button class="svKart" data-svsec="pro"><i>🚀</i><span><b>Gramermatik Pro Plus</b><small>B1-B2-C1 seviyesinde 2.505 kelime</small></span></button>
+</div></div>
+<div class="svMenu kapan" id="svMenu"><div class="svMenuIc">
+  <h3>Seviye</h3>
+  <button data-svmenu="cocuk">🧒 Çocuklara Özel</button>
+  <button data-svmenu="orijinal">🧰 Gramermatik Orijinal</button>
+  <button data-svmenu="pro">🚀 Gramermatik Pro Plus</button>
+  <hr><button id="cikis3">🚪 Çıkış yap</button>
+</div></div>
+<div class="bilgi kapan" id="svOnay" role="dialog" aria-labelledby="svOnayBaslik"><div class="bilgi-kart" style="text-align:center">
+  <h2 id="svOnayBaslik" style="margin:0 0 .6rem">Seviye değiştir</h2>
+  <p id="svOnayMetin"></p>
+  <p class="soluk" style="font-size:.85rem">İlerlemen kaybolmaz; istediğin zaman geri dönebilirsin.</p>
+  <div style="display:flex;gap:.6rem;margin-top:1rem"><button class="btn" id="svVazgec" style="flex:1;padding:.8rem">Vazgeç</button><button class="btn ana" id="svEvet" style="flex:1;padding:.8rem;font-weight:900">Evet, geç</button></div>
+</div></div>
+<nav class="alt gizli">
   <button class="aktif" data-sayfa="kutu"><i>🧰</i>Gramermatik</button>
   <button data-sayfa="kelime"><i>📚</i>Orta-Üst Seviye</button>
 </nav>

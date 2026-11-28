@@ -1,7 +1,7 @@
 // Giriş, erişim kodu ve ilerlemenin buluta kaydı. Uygulamanın kendisi (app.js) erişim doğrulanınca yüklenir.
 (function(){
   const $ = id => document.getElementById(id);
-  const ANAHTARLAR = ["durum", "skor", "ogren", "yanlis", "kelime", "kelimeBilgi", "surukleBilgi"];
+  const ANAHTARLAR = ["durum", "skor", "ogren", "yanlis", "kelime", "kelimeBilgi", "surukleBilgi", "seviye"];
   const goster = ad => ["adimYukle","adimGiris","adimKod"].forEach(x => $(x).classList.toggle("gizli", x !== ad));
   const mesaj = t => { $("genelMesaj").textContent = t || ""; };
 
@@ -32,7 +32,7 @@
     if (!error && data) yereleYaz(data.veri); // buluttaki kayıt esastır
     $("kilit").classList.add("gizli");
     const s = document.createElement("script"); s.src = "app.js";
-    s.onload = () => { const k = document.createElement("script"); k.src = "kelime-app.js"; document.body.appendChild(k); basladi = true; if (!data) gonder(); };
+    s.onload = () => { const k = document.createElement("script"); k.src = "kelime-app.js"; k.onload = () => { const v = document.createElement("script"); v.src = "seviye.js"; document.body.appendChild(v); }; document.body.appendChild(k); basladi = true; if (!data) gonder(); };
     document.body.appendChild(s);
   }
 
@@ -56,6 +56,7 @@
   const cikis = async e => { e && e.preventDefault(); if (zamanlayici) { clearTimeout(zamanlayici); await gonder(); } await sb.auth.signOut(); yereleYaz({}); localStorage.removeItem("gm_sahip"); location.reload(); };
   $("cikis1").onclick = cikis;
   $("cikis2").onclick = cikis;
+  window.cikisYap = cikis;
 
   $("kodGir").addEventListener("input", e => {
     const k = kodTemizle(e.target.value).slice(0, 8);

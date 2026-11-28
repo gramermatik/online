@@ -1,7 +1,7 @@
 // Önce internetten al (güncel kalsın), yoksa önbellekten aç. Supabase istekleri önbelleğe alınmaz.
 // no-cache: tarayıcının 10 dakikalık önbelleğini atla, her açılışta sunucuya "değişti mi?" diye sor (güncellemeler hemen gelsin)
-const CACHE = "gramermatik-online-v11";
-const DOSYALAR = ["./", "index.html", "app.js", "bulut.js", "ekle.js", "ayar.js", "veri.js", "gramer.js", "cevaplar.js", "kelimeler.js", "kelime-app.js", "kod.js", "manifest.json", "ikon.svg"];
+const CACHE = "gramermatik-online-v12";
+const DOSYALAR = ["./", "index.html", "app.js", "bulut.js", "ekle.js", "ayar.js", "veri.js", "gramer.js", "cevaplar.js", "kelimeler.js", "kelime-app.js", "seviye.js", "kod.js", "manifest.json", "ikon.svg"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(DOSYALAR.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {
