@@ -2,7 +2,7 @@
 // Seçilen seviye gm_seviye anahtarında tutulur ve buluta kaydedilir. Her seviyenin ilerlemesi ayrıdır; seviye değiştirmek hiçbir şey silmez.
 (function(){
   const AD = { cocuk: "Çocuklara Özel", orijinal: "Gramermatik Orijinal", pro: "Gramermatik Pro Plus" };
-  const SAYFA = { cocuk: "cocuk", orijinal: "kutu", pro: "kelime" };
+  const SAYFA = { cocuk: "cocuk", orijinal: "kutu", pro: "pro" };
   let hedef = null, karsilandi = false;
 
   function uygula(sv){
