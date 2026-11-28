@@ -75,10 +75,16 @@
     if (!c) {
       soru = null; $("cUyari").classList.add("gizli"); $("cIfade").textContent = ""; $("cIlerleme").textContent = "";
       $("cMetin").textContent = "🎉 Tekrar edilecek yanlış cümlen yok!";
-      g.disabled = true; $("cKontrol").disabled = true;
+      g.disabled = true; $("cKontrol").disabled = true; $("cpIpucuBtn").classList.add("gizli"); $("cpIpucu").innerHTML = "";
       return;
     }
     soru = { c };
+    const kel = c.en.replace(/[.?!]$/, "").split(" ").length;
+    ipucuKur($("cpIpucu"), $("cpIpucuBtn"), [
+      `<span class="iskelet">${iskelet(c.en, 0)}</span> <span class="soluk">(${kel} kelime)</span>`,
+      `<span class="iskelet">${iskelet(c.en, Math.ceil(kel / 2))}</span>`,
+    ]);
+    $("cpIpucuBtn").classList.remove("gizli");
     const s = kayit[c.en];
     $("cIfade").textContent = `${c.ifTr} = ${c.ifEn}`;
     $("cMetin").textContent = c.tr;
@@ -109,7 +115,7 @@
     $("cSonuc").innerHTML = `<div class="ipucu kelime-ornek"><div class="kn">${baslik}</div><div class="orn">“${gosterilen}”</div>`
       + (digerleri.length ? `<div class="diger">Bunlar da doğru: ${digerleri.map(k => `<i>${k}</i>`).join(" · ")}</div>` : "")
       + `<div class="kn">${not}</div></div>`;
-    $("cGoster").classList.add("gizli"); $("cSonraki").classList.remove("gizli");
+    $("cGoster").classList.add("gizli"); $("cpIpucuBtn").classList.add("gizli"); $("cSonraki").classList.remove("gizli");
     soyle(gosterilen, "en-US");
     ustCiz();
   }

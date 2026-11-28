@@ -168,9 +168,14 @@ function yeniSoru(){
     soruV = {dogru, sec:[], a, yaz:true};
     $("qEtiket").textContent = "Bu cümleyi İngilizce yaz";
     $("qMetin").textContent = dogru.tr;
-    $("qSec").innerHTML = `<form class="yaz-form" id="yazForm" autocomplete="off"><input id="yazGir" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="İngilizcesini yaz…" aria-label="Cevabın"><button class="btn ana" type="submit" id="yazKontrol">Kontrol et</button></form><div id="yazSonuc"></div>`;
+    $("qSec").innerHTML = `<form class="yaz-form" id="yazForm" autocomplete="off"><input id="yazGir" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="İngilizcesini yaz…" aria-label="Cevabın"><button class="btn ana" type="submit" id="yazKontrol">Kontrol et</button></form><button class="btn ipucu-btn" type="button" id="yazIpucuBtn"></button><div id="yazIpucu" class="ipucu-kutu"></div><div id="yazSonuc"></div>`;
     $("qSonraki").classList.add("gizli");
     $("yazForm").onsubmit = e => { e.preventDefault(); yazKontrol(); };
+    const kip = IPUCU[a.k][a.s], kel = dogru.en.replace(/[.?!]$/, "").split(" ").length;
+    ipucuKur($("yazIpucu"), $("yazIpucuBtn"), [
+      `${kacis(kip)} <span class="soluk">(${kel} kelime)</span>`,
+      `<span class="iskelet">${kacis(iskelet(dogru.en, Math.ceil(kel / 2)))}</span>`,
+    ]);
     setTimeout(()=>$("yazGir").focus(), 50);
     return;
   }
@@ -208,6 +213,23 @@ $("qSec").onclick = e => {
   soyle(soruV.dogru.en,"en-US");
   $("qSonraki").classList.remove("gizli");
 };
+// --- yazarak cevapta 2 ipucu (Orijinal ve Pro Plus ortak) ---
+// iskelet("I wonder if it will rain.", 0) → "I w_____ i_ i_ w___ r___."  ;  acik = baştan kaç kelime tamamen gösterilsin
+function iskelet(en, acik){
+  const son = /[.?!]$/.test(en) ? en.slice(-1) : "";
+  return en.replace(/[.?!]$/, "").split(" ").map((k, i) => i < acik ? k : k.replace(/[A-Za-z]/g, (h, j) => j === 0 ? h : "_")).join(" ") + son;
+}
+function ipucuKur(kutu, dugme, ipuclari){
+  let n = 0;
+  kutu.innerHTML = ""; dugme.disabled = false; dugme.textContent = "💡 İpucu (2)";
+  dugme.onclick = () => {
+    if (n >= ipuclari.length) return;
+    kutu.insertAdjacentHTML("beforeend", `<div class="ipucu-satir"><b>${n + 1}. ipucu:</b> ${ipuclari[n]}</div>`);
+    n++;
+    dugme.textContent = n < ipuclari.length ? `💡 İpucu (${ipuclari.length - n})` : "💡 İpucu bitti";
+    dugme.disabled = n >= ipuclari.length;
+  };
+}
 // yazarak cevap: o anlama gelen tüm doğru çeviriler kabul edilir (cevaplar.js)
 const kacis = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const noktala = (c, ornek) => c + (ornek.endsWith("?") ? "?" : ".");
@@ -217,7 +239,7 @@ function yazKontrol(){
   if(!g.value.trim()){ g.focus(); return; }
   const s = cevapKontrol(soruV.a, g.value), ok = s.durum !== "yanlis", key = anahtar(soruV.a);
   const digerleri = s.liste.filter(c => c !== s.eslesen).map(c => noktala(c, soruV.dogru.en));
-  g.classList.add(ok ? "dogru" : "yanlis"); g.readOnly = true;
+  g.classList.add(ok ? "dogru" : "yanlis"); g.readOnly = true; $("yazIpucuBtn").classList.add("gizli");
   $("yazKontrol").textContent = "Sonraki ▶";
   let html;
   if(s.durum === "dogru") html = `<b>✅ Doğru!</b>`;

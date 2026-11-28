@@ -233,6 +233,12 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 .c-form input.dogru{border-color:#2a9d5c}
 .c-form input.yanlis{border-color:var(--kirmizi)}
 .diger{margin-top:.35rem;font-size:.82rem;color:var(--soluk)}
+.ipucu-btn{width:100%;margin:.1rem 0 .4rem;background:#fff6d6;border-color:#f0d27a;color:#6b5200}
+.ipucu-btn:disabled{opacity:.55;cursor:default}
+.ipucu-kutu:empty{display:none}
+.ipucu-kutu{margin-bottom:.5rem;padding:.5rem .75rem;border-radius:10px;background:#fff6d6;color:#3d3000;font-size:.92rem;line-height:1.45;border-left:4px solid #f0b400}
+.ipucu-satir+.ipucu-satir{margin-top:.3rem}
+.iskelet{font-family:ui-monospace,Consolas,monospace;font-weight:700;letter-spacing:.03em;word-spacing:.15em}
 @media (max-width:360px){.pro-izgara{grid-template-columns:1fr}}
 @keyframes azal{to{transform:scaleX(0)}}
 /* erişim kodu ekranı */
@@ -393,6 +399,7 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
       <div class="metin" id="cMetin"></div>
     </div>
     <form id="cForm" class="c-form" autocomplete="off"><input id="cGir" placeholder="İngilizcesini yaz…" autocapitalize="off" spellcheck="false"><button class="btn ana" id="cKontrol">Kontrol et</button></form>
+    <button class="btn ipucu-btn" type="button" id="cpIpucuBtn"></button><div id="cpIpucu" class="ipucu-kutu"></div>
     <div id="cSonuc"></div>
     <div class="dugmeler"><button class="btn" id="cDinle">🔊 Dinle</button><button class="btn" id="cGoster">💡 Cevabı göster</button><button class="btn ana gizli" id="cSonraki" style="flex:1">Sonraki ▶</button></div>
   </section>
