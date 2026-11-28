@@ -1,10 +1,11 @@
 // Önce internetten al (güncel kalsın), yoksa önbellekten aç. Supabase istekleri önbelleğe alınmaz.
-const CACHE = "gramermatik-online-v9";
+// no-cache: tarayıcının 10 dakikalık önbelleğini atla, her açılışta sunucuya "değişti mi?" diye sor (güncellemeler hemen gelsin)
+const CACHE = "gramermatik-online-v10";
 const DOSYALAR = ["./", "index.html", "app.js", "bulut.js", "ekle.js", "ayar.js", "veri.js", "gramer.js", "cevaplar.js", "kelimeler.js", "kelime-app.js", "kod.js", "manifest.json", "ikon.svg"];
-self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(DOSYALAR)).then(() => self.skipWaiting())));
+self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(DOSYALAR.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.hostname.endsWith("supabase.co")) return;
-  e.respondWith(fetch(e.request).then(r => { const k = r.clone(); caches.open(CACHE).then(c => c.put(e.request, k)); return r; }).catch(() => caches.match(e.request)));
+  e.respondWith(fetch(e.request, { cache: "no-cache" }).then(r => { const k = r.clone(); caches.open(CACHE).then(c => c.put(e.request, k)); return r; }).catch(() => caches.match(e.request)));
 });
