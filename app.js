@@ -125,10 +125,8 @@ $("dinleEn").onclick = () => soyle($("cEn").textContent, "en-US");
 $("dinleTr").onclick = () => soyle($("cTr").textContent, "tr-TR");
 $("zar").onclick = () => { const l = TUM_CUMLELER.filter(c=>c.k===durum.plaka), c = l[Math.floor(Math.random()*l.length)]; durum.satir = c.s; durum.kelime[durum.plaka] = c.w; ciz(); };
 
-// kaydırma hareketi: plakada sola/sağa çek → çubuk değişir
-let dx0=null;
-$("plaka").addEventListener("touchstart", e=>{dx0=e.touches[0].clientX},{passive:true});
-$("plaka").addEventListener("touchend", e=>{ if(dx0==null) return; const d=e.changedTouches[0].clientX-dx0; if(Math.abs(d)>60) kaydir(d<0?1:-1); dx0=null; });
+// Not: plakada sağa/sola kaydırmayla kelime değiştirme kaldırıldı (kullanıcı isteği).
+// Kelime sadece ◀ ▶ düğmeleri ve Çubuklar listesiyle değişir.
 
 // çubuk listesi
 function listeAc(){ $("perde").classList.add("acik"); $("ara").value=""; listeCiz(); }
