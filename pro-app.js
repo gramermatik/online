@@ -238,3 +238,42 @@
     window.ileriKontrol = ileri.kontrol;
   }
 })();
+
+// --- İngilizce Konuşturan Kalıplar: bölümlere ayrılmış kalıp kutuları ve 5'er örnek ---
+(function(){
+  if (typeof KALIPLAR === "undefined") return;
+  const kac = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  let bolum = 1, secili = 0;
+  const bolumdekiler = () => KALIPLAR.map((k, i) => ({ k, i })).filter(x => x.k.b === bolum);
+  function listeCiz(){
+    document.querySelectorAll("[data-kb]").forEach(b => b.classList.toggle("aktif", +b.dataset.kb === bolum));
+    $("kListe").innerHTML = bolumdekiler().map(({ k, i }, s) => `<button class="k-kutu" data-ki="${i}"><em>${s + 1}</em><b>${kac(k.k)}</b><span>${kac(k.t)}</span></button>`).join("");
+  }
+  function detayAc(i){
+    secili = i;
+    const k = KALIPLAR[i], liste = bolumdekiler(), s = liste.findIndex(x => x.i === i);
+    $("kdSira").textContent = `Bölüm ${k.b} · ${s + 1} / ${liste.length}`;
+    $("kdIcerik").innerHTML = `<div class="k-baslik"><h2>${kac(k.k)}</h2><p>${kac(k.t)}</p></div>
+      <p class="k-not">💡 ${kac(k.n)}</p>
+      ${k.o.map(([en, tr], j) => `<button class="k-ornek" data-oku="${j}"><em>${j + 1}</em><b>${kac(en)}</b><small>${kac(tr)}</small><i>🔊</i></button>`).join("")}`;
+    $("kdOnceki").disabled = s <= 0; $("kdSonraki").disabled = s >= liste.length - 1;
+    sayfaAc("kalipDetay");
+  }
+  document.querySelectorAll("[data-kb]").forEach(b => b.onclick = () => { bolum = +b.dataset.kb; listeCiz(); });
+  $("kListe").onclick = e => { const b = e.target.closest("[data-ki]"); if (b) detayAc(+b.dataset.ki); };
+  $("kdIcerik").onclick = e => {
+    const b = e.target.closest("[data-oku]"); if (!b) return;
+    document.querySelectorAll(".k-ornek").forEach(x => x.classList.toggle("caliyor", x === b));
+    soyle(KALIPLAR[secili].o[+b.dataset.oku][0], "en-US");
+  };
+  const komsu = d => { const l = bolumdekiler(), s = l.findIndex(x => x.i === secili); if (l[s + d]) detayAc(l[s + d].i); };
+  $("kdOnceki").onclick = () => komsu(-1);
+  $("kdSonraki").onclick = () => komsu(1);
+  // Hepsini dinle: 5 örneği sırayla okur
+  $("kdHepsi").onclick = () => {
+    if (!("speechSynthesis" in window)) return;
+    speechSynthesis.cancel();
+    KALIPLAR[secili].o.forEach(([en]) => { const u = new SpeechSynthesisUtterance(en); u.lang = "en-US"; u.rate = .9; speechSynthesis.speak(u); });
+  };
+  listeCiz();
+})();
