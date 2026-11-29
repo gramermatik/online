@@ -67,8 +67,27 @@
   function pratikKur({ p, veri, alt, anahtar, ipucuSayisi, uzun }){
     const $$ = k => $(k === "IpucuBtn" ? p + "pIpucuBtn" : k === "Ipucu" ? p + "pIpucu" : p + k);
     const liste = veri.map(([ifTr, ifEn, tr, en]) => ({ ifTr, ifEn, tr, en, kabul: [en, ...(alt[en] || [])] }));
-    let kayit = depo.al(anahtar, {}), mod = "normal", soru = null;
-    const sakla = () => depo.koy(anahtar, kayit);
+    // Kayıt buluta kısa biçimde yazılır: { v: 2, k: { "sıra no": [d, n (dakika), w, y] } }
+    // Eski biçim ({ "İngilizce cümle": {d,n,w,y} }) okunurken otomatik çevrilir. Cümleler hep sona eklendiği için sıra no sabittir.
+    const sira = new Map(liste.map((c, i) => [c.en, i]));
+    function oku(ham){
+      const k = {};
+      if (ham && ham.v === 2) {
+        for (const [i, [d, n, w, y]] of Object.entries(ham.k || {})) if (liste[i]) k[liste[i].en] = { d, n: n * 6e4, w, y };
+      } else if (ham) {
+        for (const [en, s] of Object.entries(ham)) if (sira.has(en) && s) k[en] = { d: s.d || 0, n: s.n || 0, w: s.w || 0, y: s.y || 0 };
+      }
+      return k;
+    }
+    function yaz(k){
+      const o = {};
+      for (const [en, s] of Object.entries(k)) if (sira.has(en)) o[sira.get(en)] = [s.d, Math.ceil(s.n / 6e4), s.w, s.y];
+      return { v: 2, k: o };
+    }
+    const ham = depo.al(anahtar, {});
+    let kayit = oku(ham), mod = "normal", soru = null;
+    const sakla = () => depo.koy(anahtar, yaz(kayit));
+    if (ham && ham.v !== 2 && Object.keys(ham).length) sakla(); // eski biçimi hemen yeni biçime taşı
     const tamam = c => kayit[c.en] && kayit[c.en].d >= HEDEF;
     const vadeli = c => { const s = kayit[c.en]; return s && !s.w && s.d > 0 && s.d < HEDEF && s.n <= Date.now(); };
     const yanlislar = () => liste.filter(c => kayit[c.en] && kayit[c.en].w);
