@@ -327,3 +327,70 @@
   $("gdSonraki").onclick = () => konuAc(secili + 1);
   document.querySelector('#gunlukDetay [data-git="gunluk"]').addEventListener("click", durdur);
 })();
+
+// --- Phrasal Verbs: edatlara göre renkli gruplar, arama, görsel "fiil + edat" kartı, 5 örnek ---
+(function(){
+  if (typeof PHRASAL === "undefined" || typeof PV_EK === "undefined") return;
+  const kac = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const ekBul = e => PV_EK.find(x => x.e === e) || PV_EK[0];
+  const liste = PHRASAL.map(([pv, ek, emoji, tr, ayr, o], i) => ({ i, pv, ek, emoji, tr, ayr, o }));
+  let grup = "hepsi", ara = "", secili = 0, gorunen = liste;
+  const kucuk = s => s.toLocaleLowerCase("tr");
+  // fiil ve edatları ayır: "come up with" → ["come", "up with"]
+  const parca = pv => { const k = pv.split(" "); return [k[0], k.slice(1).join(" ")]; };
+  // örnek cümlede phrasal verb'ün kelimelerini vurgula (çekimli hâlleri de: got, picked, gave…)
+  function vurgula(en, pv){
+    const [f, e] = parca(pv), ekler = e.split(" ");
+    const kok = f.replace(/e$/, "");
+    const DUZ = { get: "got|gotten|getting", give: "gave|given|giving", take: "took|taken|taking", come: "came|coming", go: "went|gone|going", make: "made|making", find: "found", run: "ran|running", put: "putting", set: "setting", break: "broke|broken", bring: "brought", hold: "held", grow: "grew|grown", throw: "threw|thrown", think: "thought", let: "letting", shut: "shutting", cut: "cutting", sit: "sat|sitting", lie: "lay|lying", pay: "paid", see: "saw|seen|seeing", write: "wrote|written|writing", stand: "stood", catch: "caught", hang: "hung", keep: "kept", wake: "woke|woken", fall: "fell", drop: "dropped|dropping", stop: "stopped", chill: "chilled", log: "logged", fill: "filled", check: "checked", show: "showed|shown", tell: "told", deal: "dealt", speak: "spoke|spoken", mix: "mixed", look: "looked|looking", turn: "turned|turning", call: "called", end: "ended", work: "worked|working", eat: "ate|eaten|eating", try: "tried|trying", carry: "carried|carrying", ask: "asked", wait: "waited|waiting", move: "moved|moving", calm: "calmed", settle: "settled", pick: "picked", cheer: "cheered", clean: "cleaned", back: "backed", hang2: "" };
+    const fiilRe = new RegExp("\\b(" + [f, kok + "s", kok + "es", kok + "ed", kok + "ing", f + "s", ...(DUZ[f] || "").split("|").filter(Boolean)].join("|") + ")\\b", "gi");
+    let s = kac(en).replace(fiilRe, m => `<mark>${m}</mark>`);
+    for (const e1 of ekler) s = s.replace(new RegExp("\\b(" + (e1 === "in" ? "into|in" : e1) + ")\\b", "gi"), m => `<mark>${m}</mark>`);
+    return s;
+  }
+  function ekCiz(){
+    $("pEkler").innerHTML = `<button class="p-ek${grup === "hepsi" ? " aktif" : ""}" data-pe="hepsi" style="--pr:var(--kirmizi)">Hepsi</button>` +
+      PV_EK.map(x => `<button class="p-ek${grup === x.e ? " aktif" : ""}" data-pe="${kac(x.e)}" style="--pr:${x.renk}">${x.ok} ${kac(x.e.toUpperCase())}</button>`).join("");
+    const b = grup === "hepsi" ? null : ekBul(grup);
+    $("pEkBilgi").innerHTML = b ? `${b.ok} <b>${kac(b.e.toUpperCase())}</b> çoğunlukla şu anlamları katar: <b>${kac(b.anlam)}</b>` : "";
+  }
+  function listeCiz(){
+    const a = kucuk(ara.trim());
+    gorunen = liste.filter(x => (grup === "hepsi" || x.ek === grup) && (!a || kucuk(x.pv).includes(a) || kucuk(x.tr).includes(a)));
+    $("pListe").innerHTML = gorunen.length ? gorunen.map(x => {
+      const [f, e] = parca(x.pv), r = ekBul(x.ek).renk;
+      return `<button class="p-kart" data-pi="${x.i}" style="--pr:${r}">${x.ayr ? '<em title="Ayrılabilir">✂️</em>' : ""}<i>${x.emoji}</i><b>${kac(f)} <u>${kac(e)}</u></b><span>${kac(x.tr)}</span></button>`;
+    }).join("") : `<div class="p-bos">Sonuç bulunamadı.</div>`;
+  }
+  function detayAc(i){
+    secili = i;
+    const x = liste[i], b = ekBul(x.ek), [f, e] = parca(x.pv), s = gorunen.findIndex(y => y.i === i);
+    $("pdSira").textContent = s >= 0 ? `${s + 1} / ${gorunen.length}` : "";
+    const ornekNesne = "it";
+    $("pdIcerik").innerHTML = `<div class="p-hero" style="--pr:${b.renk}"><div class="p-emoji">${x.emoji}</div>
+        <div class="p-denklem"><span>${kac(f.toUpperCase())}</span><small>+</small><span class="p-edat">${b.ok} ${kac(e.toUpperCase())}</span></div>
+        <p>${kac(x.tr)}</p></div>
+      ${x.ayr ? `<div class="p-ayrilir">✂️ <b>Ayrılabilir:</b> nesne araya girebilir. <i>${kac(f)} ${ornekNesne} ${kac(e)}</i> ✅ &nbsp; <i>${kac(x.pv)} ${ornekNesne}</i> ❌ (nesne "it / them / me" gibi bir zamirse mutlaka araya girer)</div>`
+              : `<div class="p-ayrilir">🔗 <b>Ayrılmaz:</b> fiil ve edat hep yan yana kullanılır: <i>${kac(x.pv)} …</i></div>`}
+      <div style="--pr:${b.renk}">${x.o.map(([en, tr], j) => `<button class="p-ornek" data-po="${j}"><em>${j + 1}</em><b>${vurgula(en, x.pv)}</b><small>${kac(tr)}</small><i>🔊</i></button>`).join("")}</div>`;
+    $("pdOnceki").disabled = s <= 0; $("pdSonraki").disabled = s < 0 || s >= gorunen.length - 1;
+    sayfaAc("phrasalDetay");
+  }
+  $("pEkler").onclick = e => { const b = e.target.closest("[data-pe]"); if (!b) return; grup = b.dataset.pe; ekCiz(); listeCiz(); };
+  $("pAra").oninput = e => { ara = e.target.value; listeCiz(); };
+  $("pListe").onclick = e => { const b = e.target.closest("[data-pi]"); if (b) detayAc(+b.dataset.pi); };
+  $("pdIcerik").onclick = e => {
+    const b = e.target.closest("[data-po]"); if (!b) return;
+    document.querySelectorAll(".p-ornek").forEach(y => y.classList.toggle("caliyor", y === b));
+    soyle(liste[secili].o[+b.dataset.po][0], "en-US");
+  };
+  const komsu = d => { const s = gorunen.findIndex(y => y.i === secili); if (gorunen[s + d]) detayAc(gorunen[s + d].i); };
+  $("pdOnceki").onclick = () => komsu(-1);
+  $("pdSonraki").onclick = () => komsu(1);
+  $("pdHepsi").onclick = () => {
+    if (!("speechSynthesis" in window)) return;
+    speechSynthesis.cancel();
+    liste[secili].o.forEach(([en]) => { const u = new SpeechSynthesisUtterance(en); u.lang = "en-US"; u.rate = .9; speechSynthesis.speak(u); });
+  };
+  ekCiz(); listeCiz();
+})();

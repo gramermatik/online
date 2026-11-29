@@ -290,7 +290,7 @@ function ilerlemeCiz(){
 function sayfaAc(s){
   const sekme = s === "kelime" ? "kelime" : "kutu";
   document.querySelectorAll("nav.alt button").forEach(x=>x.classList.toggle("aktif", x.dataset.sayfa===sekme));
-  ["kutu","alistirma","kelime","ilerleme","cocuk","pro","cpratik","ileri","zaman","zamanDetay","zpratik","kalip","kalipDetay","gunluk","gunlukDetay"].forEach(id=>$(id).classList.toggle("gizli", id!==s));
+  ["kutu","alistirma","kelime","ilerleme","cocuk","pro","cpratik","ileri","zaman","zamanDetay","zpratik","kalip","kalipDetay","gunluk","gunlukDetay","phrasal","phrasalDetay"].forEach(id=>$(id).classList.toggle("gizli", id!==s));
   if(s==="alistirma" && !soruV) yeniSoru();
   if(s==="ilerleme") ilerlemeCiz();
   if(s==="kelime" && window.kelimeSayfasi) kelimeSayfasi();
