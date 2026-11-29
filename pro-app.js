@@ -394,3 +394,65 @@
   };
   ekCiz(); listeCiz();
 })();
+
+// --- Sık Yaptığımız Hatalar: kategorili ❌/✅ kartları ve "Doğru mu, yanlış mı?" oyunu ---
+(function(){
+  if (typeof HATALAR === "undefined" || typeof HATA_GRUP === "undefined") return;
+  const kac = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const grupBul = id => HATA_GRUP.find(g => g.id === id);
+  let grup = "hepsi";
+  function gruplarCiz(){
+    $("hGruplar").innerHTML = `<button class="p-ek${grup === "hepsi" ? " aktif" : ""}" data-hg="hepsi" style="--pr:var(--kirmizi)">Hepsi</button>` +
+      HATA_GRUP.map(g => `<button class="p-ek${grup === g.id ? " aktif" : ""}" data-hg="${g.id}" style="--pr:${g.renk}">${g.ikon} ${kac(g.ad)}</button>`).join("");
+  }
+  function listeCiz(){
+    $("hListe").innerHTML = HATA_GRUP.filter(g => grup === "hepsi" || g.id === grup).map(g => {
+      const ogeler = HATALAR.map((h, i) => ({ h, i })).filter(x => x.h.g === g.id);
+      return `<h3 class="h-grup" style="--hr:${g.renk}"><span>${g.ikon}</span>${kac(g.ad)}</h3>` + ogeler.map(({ h, i }) =>
+        `<div class="h-kart" data-hi="${i}" style="--hr:${g.renk}" role="button" tabindex="0">
+          <span class="h-ok">Neden? ▾</span>
+          <div class="h-satir"><span>❌</span><span class="h-y">${kac(h.y)}</span></div>
+          <div class="h-satir"><span>✅</span><span class="h-d">${kac(h.d)}</span></div>
+          <div class="h-ac"><div class="h-not">💡 ${kac(h.n)}</div>${h.o.map(([en, tr]) => `<div class="h-ornek" data-oku="${kac(en)}"><span><b>${kac(en)}</b><small>${kac(tr)}</small></span><i>🔊</i></div>`).join("")}</div>
+        </div>`).join("");
+    }).join("");
+  }
+  $("hGruplar").onclick = e => { const b = e.target.closest("[data-hg]"); if (!b) return; grup = b.dataset.hg; gruplarCiz(); listeCiz(); };
+  $("hListe").onclick = e => {
+    const o = e.target.closest("[data-oku]"); if (o) { soyle(o.dataset.oku, "en-US"); return; }
+    const k = e.target.closest("[data-hi]"); if (!k) return;
+    const acik = k.classList.toggle("acik");
+    k.querySelector(".h-ok").textContent = acik ? "Kapat ▴" : "Neden? ▾";
+    if (acik) soyle(HATALAR[+k.dataset.hi].d.replace(/\s*\(.*?\)\s*/g, " "), "en-US");
+  };
+
+  // --- Oyun: cümlenin doğru ya da yanlış hâli gösterilir, öğrenci karar verir ---
+  const oyunHavuz = HATALAR.filter(h => !/\(/.test(h.y));
+  let skor = depo.al("hataOyun", { dogru: 0, rekor: 0 }), seri = 0, soru = null, son = -1;
+  const puan = () => { $("hoDogru").textContent = skor.dogru; $("hoSeri").textContent = seri; $("hoRekor").textContent = skor.rekor; };
+  function yeniSoru(){
+    let i; do i = rastgele(oyunHavuz.length); while (oyunHavuz.length > 1 && i === son);
+    son = i;
+    const h = oyunHavuz[i], dogruGoster = Math.random() < .5;
+    soru = { h, dogruGoster };
+    $("hoCumle").textContent = dogruGoster ? h.d : h.y;
+    $("hoSonuc").innerHTML = ""; $("hoSonraki").classList.add("gizli");
+    document.querySelectorAll("[data-ho]").forEach(b => b.disabled = false);
+    puan();
+  }
+  $("hoDugmeler").onclick = e => {
+    const b = e.target.closest("[data-ho]"); if (!b || !soru || b.disabled) return;
+    const cevap = b.dataset.ho === "1", ok = cevap === soru.dogruGoster, h = soru.h;
+    document.querySelectorAll("[data-ho]").forEach(x => x.disabled = true);
+    if (ok) { skor.dogru++; seri++; skor.rekor = Math.max(skor.rekor, seri); } else { seri = 0; if (navigator.vibrate) navigator.vibrate(120); }
+    depo.koy("hataOyun", skor);
+    $("hoSonuc").innerHTML = `<div class="ho-kutu ${ok ? "iyi" : "kotu"}"><b>${ok ? "🎉 Bildin!" : "😅 Olmadı!"} ${soru.dogruGoster ? "Bu cümle doğruydu." : "Bu cümle yanlıştı."}</b>
+      ❌ <s>${kac(h.y)}</s><br>✅ <b style="display:inline">${kac(h.d)}</b><div style="margin-top:.35rem">💡 ${kac(h.n)}</div></div>`;
+    $("hoSonraki").classList.remove("gizli"); $("hoSonraki").focus();
+    soyle(h.d, "en-US");
+    puan();
+  };
+  $("hoSonraki").onclick = yeniSoru;
+  $("hOyunBtn").onclick = () => { sayfaAc("hataOyun"); if (!soru) yeniSoru(); else puan(); };
+  gruplarCiz(); listeCiz();
+})();

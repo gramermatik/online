@@ -335,6 +335,26 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 .p-ornek.caliyor{border-color:var(--pr)}
 .p-bos{grid-column:1/-1;text-align:center;color:var(--soluk);padding:1.5rem}
 @media (max-width:360px){.p-izgara{grid-template-columns:1fr}}
+.h-grup{display:flex;align-items:center;gap:.45rem;font-size:1rem;margin:1rem 0 .45rem}
+.h-grup span{width:1.9rem;height:1.9rem;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--hr);font-size:1rem}
+.h-kart{width:100%;text-align:left;border:1px solid var(--cizgi);border-left:5px solid var(--hr);background:var(--kart);color:var(--yazi);border-radius:14px;padding:.65rem .75rem;margin-bottom:.5rem;cursor:pointer;font:inherit;white-space:normal;display:block}
+.h-satir{display:flex;gap:.45rem;align-items:flex-start;line-height:1.35;overflow-wrap:anywhere}
+.h-satir+.h-satir{margin-top:.25rem}
+.h-y{color:#c0392b;text-decoration:line-through;text-decoration-thickness:2px;opacity:.85}
+.h-d{color:#1f8a4c;font-weight:800}
+.h-ac{display:none;margin-top:.55rem;padding-top:.55rem;border-top:1px dashed var(--cizgi)}
+.h-kart.acik .h-ac{display:block}
+.h-not{font-size:.88rem;line-height:1.4;margin-bottom:.45rem}
+.h-ornek{display:flex;justify-content:space-between;gap:.5rem;align-items:center;padding:.4rem .55rem;border-radius:10px;background:var(--zemin);margin-top:.3rem}
+.h-ornek b{font-size:.92rem}.h-ornek small{display:block;color:var(--soluk);font-size:.8rem}
+.h-ok{font-size:.75rem;color:var(--soluk);float:right}
+.ho-dugmeler{display:flex;gap:.6rem;margin:.8rem 0}
+.ho-dugmeler .btn{flex:1;padding:1rem;font-size:1.1rem;font-weight:900}
+.ho-d{border-color:#2a9d5c!important;color:#1f8a4c}.ho-y{border-color:#d8453b!important;color:#c0392b}
+.ho-dugmeler .btn:disabled{opacity:.45}
+.ho-kutu{padding:.75rem;border-radius:14px;line-height:1.4;font-size:.92rem}
+.ho-kutu.iyi{background:#e3f6ea;color:#14532d}.ho-kutu.kotu{background:#fde8e6;color:#7f1d1d}
+.ho-kutu b{display:block;font-size:1rem;margin-bottom:.3rem}
 .c-form input.yanlis{border-color:var(--kirmizi)}
 .puan-not{display:block;white-space:normal;line-height:1.3;font-size:.72rem;color:var(--soluk);margin-top:.15rem;font-weight:400}
 .diger{margin-top:.35rem;font-size:.82rem;color:var(--soluk)}
@@ -490,7 +510,7 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
       <button class="pro-kart" data-pro="kalip"><i>🗣️</i><b>İngilizce Konuşturan Kalıplar</b><small>Günlük konuşmanın kalıpları, gerçek hayattan örneklerle</small></button>
       <button class="pro-kart" data-pro="gunluk"><i>🏙️</i><b>Konu Konu Günlük Cümleler</b><small>Restoran, alışveriş, havaalanı, otel…</small></button>
       <button class="pro-kart" data-pro="phrasal"><i>🔗</i><b>Phrasal Verbs</b><small>En çok kullanılan öbek fiiller, görsellerle</small></button>
-      <button class="pro-kart yakin" data-pro="yakinda"><em>YAKINDA</em><i>⚠️</i><b>Türklerin Sık Yaptığı Hatalar</b><small>Hatanı bul, doğrusunu öğren</small></button>
+      <button class="pro-kart" data-pro="hata"><i>⚠️</i><b>Sık Yaptığımız Hatalar</b><small>Hatanı bul, doğrusunu öğren, oyunla pekiştir</small></button>
     </div>
   </section>
   <section id="cpratik" class="gizli">
@@ -582,6 +602,21 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
     <div class="ust-bar"><button class="btn" data-git="phrasal">◀ Phrasal Verbs</button><b id="pdSira"></b><span style="width:4.5rem"></span></div>
     <div id="pdIcerik"></div>
     <div class="dugmeler k-gezin"><button class="btn" id="pdOnceki">◀ Önceki</button><button class="btn" id="pdHepsi">🔊 Hepsini dinle</button><button class="btn" id="pdSonraki">Sonraki ▶</button></div>
+  </section>
+  <section id="hata" class="gizli">
+    <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>⚠️ Sık Yaptığımız Hatalar</b><span style="width:4.5rem"></span></div>
+    <p class="z-giris">Türkçe düşünerek İngilizce konuşurken en sık yaptığımız hatalar. Bir karta dokun, nedenini ve doğru örnekleri gör.</p>
+    <button class="btn ana z-karisik" id="hOyunBtn">🎮 Oyun: Doğru mu, yanlış mı?</button>
+    <div class="p-ekler" id="hGruplar"></div>
+    <div id="hListe"></div>
+  </section>
+  <section id="hataOyun" class="gizli">
+    <div class="ust-bar"><button class="btn" data-git="hata">◀ Hatalar</button><b>🎮 Doğru mu, yanlış mı?</b><span style="width:4.5rem"></span></div>
+    <div class="puan"><div><b id="hoDogru">0</b>doğru</div><div><b id="hoSeri">0</b>seri</div><div><b id="hoRekor">0</b>rekor</div></div>
+    <div class="soru-kart"><div class="etiket">Bu cümle doğru mu?</div><div class="metin" id="hoCumle"></div></div>
+    <div class="ho-dugmeler" id="hoDugmeler"><button class="btn ho-d" data-ho="1">✅ Doğru</button><button class="btn ho-y" data-ho="0">❌ Yanlış</button></div>
+    <div id="hoSonuc"></div>
+    <div class="dugmeler"><button class="btn ana gizli" id="hoSonraki" style="flex:1">Sonraki ▶</button></div>
   </section>
   <section id="kelime" class="gizli">
     <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>📚 Kelime Ezberle</b><span style="width:4.5rem"></span></div>
@@ -684,6 +719,7 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 <script src="kaliplar.js"></script>
 <script src="gunluk.js"></script>
 <script src="phrasal.js"></script>
+<script src="hatalar.js"></script>
 <script src="kod.js"></script>
 <script src="bulut.js"></script>
 <script src="ekle.js"></script>
