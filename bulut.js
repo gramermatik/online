@@ -1,7 +1,7 @@
 // Giriş, erişim kodu ve ilerlemenin buluta kaydı. Uygulamanın kendisi (app.js) erişim doğrulanınca yüklenir.
 (function(){
   const $ = id => document.getElementById(id);
-  const ANAHTARLAR = ["durum", "skor", "ogren", "yanlis", "kelime", "kelimeBilgi", "surukleBilgi", "seviye", "cumle", "ileri"];
+  const ANAHTARLAR = ["durum", "skor", "ogren", "yanlis", "kelime", "kelimeBilgi", "surukleBilgi", "seviye", "cumle", "ileri", "zaman"];
   const goster = ad => ["adimYukle","adimGiris","adimKod"].forEach(x => $(x).classList.toggle("gizli", x !== ad));
   const mesaj = t => { $("genelMesaj").textContent = t || ""; };
 

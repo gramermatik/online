@@ -237,6 +237,27 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 .ileri-form{flex-direction:column}
 .ileri-form .btn{align-self:stretch;padding:.75rem}
 .uzun-metin{font-size:1.15rem!important;line-height:1.4}
+.z-giris{color:var(--soluk);font-size:.9rem;margin:.2rem 0 .7rem;text-align:center}
+.z-karisik,.z-calis{width:100%;padding:.8rem;font-weight:900;margin-bottom:.8rem}
+.z-calis{margin-top:1rem}
+.z-izgara{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+.z-kart{min-width:0;text-align:left;border:2px solid var(--cizgi);border-left:6px solid var(--zr);background:var(--kart);color:var(--yazi);border-radius:14px;padding:.75rem;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:.25rem;white-space:normal;overflow-wrap:anywhere}
+.z-kart b{font-size:.95rem;font-weight:900;line-height:1.2}
+.z-kart span{font-size:.78rem;color:var(--soluk)}
+.z-kart code,.z-formul code{font-family:ui-monospace,Consolas,monospace;font-size:.78rem;background:var(--zemin);border-radius:6px;padding:.2rem .35rem;color:var(--yazi)}
+.z-formul{display:flex;flex-direction:column;gap:.45rem;background:var(--kart);border:2px solid var(--zr);border-radius:14px;padding:.8rem}
+.z-formul div{display:flex;flex-direction:column;gap:.2rem}
+.z-formul em{font-style:normal;font-weight:800;font-size:.82rem}
+.z-formul code{font-size:.92rem;font-weight:700}
+.z-ek{margin:.6rem 0 0;font-size:.9rem}
+#zdIcerik h3{font-size:1rem;margin:1rem 0 .4rem}
+.z-liste{margin:0;padding-left:1.1rem;font-size:.9rem;line-height:1.45}
+.z-isaret{display:flex;flex-wrap:wrap;gap:.35rem}
+.z-isaret span{background:var(--zemin);border:1px solid var(--cizgi);border-radius:999px;padding:.2rem .6rem;font-size:.82rem;font-weight:700}
+.z-ornek{display:grid;grid-template-columns:1fr auto;gap:0 .5rem;width:100%;text-align:left;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);border-radius:12px;padding:.6rem .75rem;margin-bottom:.45rem;cursor:pointer;font:inherit;white-space:normal}
+.z-ornek small{grid-column:1;color:var(--soluk)}
+.z-ornek i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal}
+@media (max-width:360px){.z-izgara{grid-template-columns:1fr}}
 .c-form input.yanlis{border-color:var(--kirmizi)}
 .puan-not{display:block;white-space:normal;line-height:1.3;font-size:.72rem;color:var(--soluk);margin-top:.15rem;font-weight:400}
 .diger{margin-top:.35rem;font-size:.82rem;color:var(--soluk)}
@@ -388,7 +409,7 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
       <button class="pro-kart" data-pro="kelime"><i>📚</i><b>Kelime Ezberle</b><small>B1-B2-C1 seviyesinde 2.505 kelime</small></button>
       <button class="pro-kart" data-pro="cpratik"><i>💬</i><b>Cümle Pratiği</b><small>Bağlaç ve zarflarla günlük cümleler kur</small></button>
       <button class="pro-kart" data-pro="ileri"><i>🔥</i><b>İleri Seviye Cümle Pratiği</b><small>Bağlaçlarla birbirine bağlanan uzun cümleler</small></button>
-      <button class="pro-kart yakin" data-pro="yakinda"><em>YAKINDA</em><i>🧮</i><b>Formüllerle Zamanları Hallet</b><small>12 zaman, formül kartları ve test</small></button>
+      <button class="pro-kart" data-pro="zaman"><i>🧮</i><b>Formüllerle Zamanları Hallet</b><small>12 zaman, formül kartları ve yazarak test</small></button>
       <button class="pro-kart yakin" data-pro="yakinda"><em>YAKINDA</em><i>🗣️</i><b>İngilizce Konuşturan Kalıplar</b><small>I'd rather, I'm used to ve daha fazlası</small></button>
       <button class="pro-kart yakin" data-pro="yakinda"><em>YAKINDA</em><i>🏙️</i><b>Konu Konu Günlük Cümleler</b><small>Restoran, alışveriş, havaalanı, otel…</small></button>
       <button class="pro-kart yakin" data-pro="yakinda"><em>YAKINDA</em><i>🔗</i><b>Phrasal Verbs</b><small>En çok kullanılan öbek fiiller</small></button>
@@ -424,6 +445,32 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
     <button class="btn ipucu-btn" type="button" id="ipIpucuBtn"></button><div id="ipIpucu" class="ipucu-kutu"></div>
     <div id="iSonuc"></div>
     <div class="dugmeler"><button class="btn" id="iDinle">🔊 Dinle</button><button class="btn" id="iGoster">💡 Cevabı göster</button><button class="btn ana gizli" id="iSonraki" style="flex:1">Sonraki ▶</button></div>
+  </section>
+  <section id="zaman" class="gizli">
+    <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>🧮 Zamanlar</b><span style="width:4.5rem"></span></div>
+    <p class="z-giris">İngilizcedeki 12 zamanı formülleriyle öğren. Bir zamana dokun, formülünü ve örneklerini gör, sonra yazarak çalış.</p>
+    <button class="btn ana z-karisik" id="zKarisik">🔀 Karışık Test: bütün zamanlar</button>
+    <div class="z-izgara" id="zListe"></div>
+  </section>
+  <section id="zamanDetay" class="gizli">
+    <div class="ust-bar"><button class="btn" data-git="zaman">◀ Zamanlar</button><b id="zdBaslik"></b><span style="width:4.5rem"></span></div>
+    <div id="zdIcerik"></div>
+    <button class="btn ana z-calis" id="zdCalis">✍️ Bu zamanı yazarak çalış</button>
+  </section>
+  <section id="zpratik" class="gizli">
+    <div class="ust-bar"><button class="btn" id="zpGeri">◀ Geri</button><b id="zpBaslik"></b><span style="width:4.5rem"></span></div>
+    <button class="btn tekrar-btn" id="zYanlisBtn">🔁 Yanlış yaptığım cümleler <span id="zYanlisSay">0</span></button>
+    <div class="puan"><div><b id="zVade">0</b>tekrar zamanı gelen cümle<small class="puan-not">Doğru yazdığın cümleler 1 gün ve 3 gün sonra tekrar sorulur.</small></div></div>
+    <div class="soru-kart">
+      <div class="kelime-uyari gizli" id="zUyari">⚠️ Bunu daha önce yanlış yapmıştın</div>
+      <div class="ifade" id="zIfade"></div>
+      <div class="etiket">Bu cümlenin İngilizcesini yaz. <span class="nokta" id="zIlerleme"></span></div>
+      <div class="metin" id="zMetin"></div>
+    </div>
+    <form id="zForm" class="c-form" autocomplete="off"><input id="zGir" placeholder="İngilizcesini yaz…" autocapitalize="off" spellcheck="false"><button class="btn ana" id="zKontrol">Kontrol et</button></form>
+    <button class="btn ipucu-btn" type="button" id="zpIpucuBtn"></button><div id="zpIpucu" class="ipucu-kutu"></div>
+    <div id="zSonuc"></div>
+    <div class="dugmeler"><button class="btn" id="zDinle">🔊 Dinle</button><button class="btn" id="zGoster">💡 Cevabı göster</button><button class="btn ana gizli" id="zSonraki" style="flex:1">Sonraki ▶</button></div>
   </section>
   <section id="kelime" class="gizli">
     <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>📚 Kelime Ezberle</b><span style="width:4.5rem"></span></div>
@@ -521,6 +568,8 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 <script src="kelimeler.js"></script>
 <script src="pro-cumleler.js"></script>
 <script src="ileri-cumleler.js"></script>
+<script src="zamanlar.js"></script>
+<script src="zaman-cumleler.js"></script>
 <script src="kod.js"></script>
 <script src="bulut.js"></script>
 <script src="ekle.js"></script>

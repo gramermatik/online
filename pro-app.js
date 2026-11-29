@@ -64,9 +64,11 @@
   const noktalar = d => "●".repeat(Math.min(d, HEDEF)) + "○".repeat(Math.max(0, HEDEF - d));
 
   // Bir pratik sayfası kurar. p: id ön eki ("c" = Cümle Pratiği, "i" = İleri Seviye)
-  function pratikKur({ p, veri, alt, anahtar, ipucuSayisi, uzun }){
+  function pratikKur({ p, veri, alt, anahtar, ipucuSayisi, uzun, ipucuFn, karisikRastgele }){
     const $$ = k => $(k === "IpucuBtn" ? p + "pIpucuBtn" : k === "Ipucu" ? p + "pIpucu" : p + k);
-    const liste = veri.map(([ifTr, ifEn, tr, en]) => ({ ifTr, ifEn, tr, en, kabul: [en, ...(alt[en] || [])] }));
+    const liste = veri.map(([ifTr, ifEn, tr, en, g]) => ({ ifTr, ifEn, tr, en, g, kabul: [en, ...(alt[en] || [])] }));
+    let grup = null; // Zamanlar sayfası: yalnız seçilen zamanın cümleleri (null = hepsi)
+    const havuz = () => grup ? liste.filter(c => c.g === grup) : liste;
     // Kayıt buluta kısa biçimde yazılır: { v: 2, k: { "sıra no": [d, n (dakika), w, y] } }
     // Eski biçim ({ "İngilizce cümle": {d,n,w,y} }) okunurken otomatik çevrilir. Cümleler hep sona eklendiği için sıra no sabittir.
     const sira = new Map(liste.map((c, i) => [c.en, i]));
@@ -90,22 +92,22 @@
     if (ham && ham.v !== 2 && Object.keys(ham).length) sakla(); // eski biçimi hemen yeni biçime taşı
     const tamam = c => kayit[c.en] && kayit[c.en].d >= HEDEF;
     const vadeli = c => { const s = kayit[c.en]; return s && !s.w && s.d > 0 && s.d < HEDEF && s.n <= Date.now(); };
-    const yanlislar = () => liste.filter(c => kayit[c.en] && kayit[c.en].w);
+    const yanlislar = () => havuz().filter(c => kayit[c.en] && kayit[c.en].w);
 
     function sec(){
       if (mod === "yanlis") { const y = yanlislar(); return y.length ? y[rastgele(y.length)] : null; }
-      const v = liste.filter(vadeli), y = yanlislar(), yeni = liste.filter(c => !kayit[c.en]), r = Math.random();
+      const h0 = havuz(), v = h0.filter(vadeli), y = yanlislar(), yeni = h0.filter(c => !kayit[c.en]), r = Math.random();
       if (v.length && r < .5) return v[rastgele(v.length)];
       if (y.length && r < .75) return y[rastgele(y.length)];
-      if (yeni.length) return yeni[0]; // yeni cümleler sırayla gelir
+      if (yeni.length) return karisikRastgele && !grup ? yeni[rastgele(yeni.length)] : yeni[0]; // yeni cümleler sırayla gelir (karışık testte rastgele)
       if (v.length) return v[rastgele(v.length)];
       if (y.length) return y[rastgele(y.length)];
-      const kalan = liste.filter(c => !tamam(c));
-      const h = kalan.length ? kalan : liste;
+      const kalan = h0.filter(c => !tamam(c));
+      const h = kalan.length ? kalan : h0;
       return h[rastgele(h.length)];
     }
     function ustCiz(){
-      $$("Vade").textContent = liste.filter(vadeli).length;
+      $$("Vade").textContent = havuz().filter(vadeli).length;
       $$("YanlisSay").textContent = yanlislar().length;
     }
     const bitti = () => !$$("Sonraki").classList.contains("gizli");
@@ -123,7 +125,7 @@
       }
       soru = { c };
       const kel = c.en.replace(/[.?!]$/, "").split(" ").length;
-      const ipuclari = ipucuSayisi === 1
+      const ipuclari = ipucuFn ? ipucuFn(c, kel) : ipucuSayisi === 1
         ? [`<span class="iskelet">${iskelet(c.en, 0)}</span> <span class="soluk">(${kel} kelime)</span>`]
         : [`<span class="iskelet">${iskelet(c.en, 0)}</span> <span class="soluk">(${kel} kelime)</span>`, `<span class="iskelet">${iskelet(c.en, Math.ceil(kel / 2))}</span>`];
       ipucuKur($$("Ipucu"), $$("IpucuBtn"), ipuclari);
@@ -179,7 +181,10 @@
     $$("YanlisBtn").onclick = () => { mod = mod === "yanlis" ? "normal" : "yanlis"; $$("YanlisBtn").classList.toggle("aktif", mod === "yanlis"); yeni(); };
 
     return {
-      ac: () => { if (!soru) yeni(); else ustCiz(); },
+      ac: g => {
+        if (g !== undefined && g !== grup) { grup = g; soru = null; mod = "normal"; $$("YanlisBtn").classList.remove("aktif"); }
+        if (!soru) yeni(); else ustCiz();
+      },
       kontrol: (en, yazilan) => karsilastir(liste.find(c => c.en === en), yazilan, uzun),
     };
   }
@@ -187,6 +192,45 @@
   const cumle = pratikKur({ p: "c", veri: PRO_CUMLE, alt: typeof PRO_ALT !== "undefined" ? PRO_ALT : {}, anahtar: "cumle", ipucuSayisi: 2, uzun: false });
   window.cumleSayfasi = cumle.ac;
   window.proCumleKontrol = cumle.kontrol;
+
+  if (typeof ZAMAN_CUMLE !== "undefined" && typeof ZAMANLAR !== "undefined") {
+    const meta = Object.fromEntries(ZAMANLAR.map(z => [z.id, z]));
+    const zaman = pratikKur({ p: "z", veri: ZAMAN_CUMLE, alt: typeof ZAMAN_ALT !== "undefined" ? ZAMAN_ALT : {}, anahtar: "zaman", uzun: false, karisikRastgele: true,
+      ipucuFn: (c, kel) => {
+        const z = meta[c.g], soru = /\?$/.test(c.en), olumsuz = /\b(not|n't|never)\b/i.test(c.en);
+        const f = soru ? z.soru : olumsuz ? z.olumsuz : z.olumlu;
+        return [`<b>${z.ad}</b> formülü: <span class="iskelet">${f}</span> <span class="soluk">(${kel} kelime)</span>`, `<span class="iskelet">${iskelet(c.en, 0)}</span>`];
+      } });
+    window.zamanPratik = zaman.ac;
+    window.zamanKontrol = zaman.kontrol;
+    zamanSayfasiKur(meta);
+  }
+
+  // --- Formüllerle Zamanları Hallet: liste ve detay ---
+  function zamanSayfasiKur(meta){
+    const kacisH = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    $("zListe").innerHTML = ZAMANLAR.map(z => `<button class="z-kart" data-zaman="${z.id}" style="--zr:${z.renk}"><b>${z.ad}</b><span>${z.tr} · <i>${kacisH(z.ek)}</i></span><code>${kacisH(z.olumlu)}</code></button>`).join("");
+    let secili = null;
+    function detayAc(id){
+      const z = meta[id]; secili = id;
+      $("zdBaslik").textContent = `${z.ad} · ${z.tr}`;
+      $("zdIcerik").innerHTML = `<div class="z-formul" style="--zr:${z.renk}">
+          <div><em>➕ Olumlu</em><code>${kacisH(z.olumlu)}</code></div>
+          <div><em>➖ Olumsuz</em><code>${kacisH(z.olumsuz)}</code></div>
+          <div><em>❓ Soru</em><code>${kacisH(z.soru)}</code></div></div>
+        <p class="z-ek">Türkçede: <b>${kacisH(z.ek)}</b></p>
+        <h3>Ne zaman kullanılır?</h3><ul class="z-liste">${z.kullanim.map(k => `<li>${kacisH(k)}</li>`).join("")}</ul>
+        <h3>İpucu kelimeler</h3><div class="z-isaret">${z.isaret.map(k => `<span>${kacisH(k)}</span>`).join("")}</div>
+        <h3>Örnekler</h3>${z.ornek.map(([en, tr]) => `<button class="z-ornek" data-oku="${kacisH(en)}"><b>${kacisH(en)}</b><small>${kacisH(tr)}</small><i>🔊</i></button>`).join("")}`;
+      sayfaAc("zamanDetay");
+    }
+    $("zListe").onclick = e => { const b = e.target.closest("[data-zaman]"); if (b) detayAc(b.dataset.zaman); };
+    $("zdIcerik").onclick = e => { const b = e.target.closest("[data-oku]"); if (b) soyle(b.dataset.oku, "en-US"); };
+    const pratigeGit = (id, baslik) => { $("zpBaslik").textContent = baslik; window.zamanSecili = id; sayfaAc("zpratik"); };
+    $("zdCalis").onclick = () => pratigeGit(secili, "✍️ " + meta[secili].ad);
+    $("zKarisik").onclick = () => pratigeGit(null, "🔀 Karışık Test");
+    $("zpGeri").onclick = () => window.zamanSecili ? sayfaAc("zamanDetay") : sayfaAc("zaman");
+  }
 
   if (typeof ILERI_CUMLE !== "undefined") {
     const ileri = pratikKur({ p: "i", veri: ILERI_CUMLE, alt: typeof ILERI_ALT !== "undefined" ? ILERI_ALT : {}, anahtar: "ileri", ipucuSayisi: 1, uzun: true });
