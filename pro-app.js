@@ -277,3 +277,53 @@
   };
   listeCiz();
 })();
+
+// --- Konu Konu Günlük Cümleler: renkli konu kartları, sohbet balonlu diyalog, cümle kartları ---
+(function(){
+  if (typeof GUNLUK === "undefined") return;
+  const kac = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  let secili = 0, calisma = 0;
+  $("gListe").innerHTML = GUNLUK.map((g, i) => `<button class="g-kart" data-gi="${i}" style="--gr:${g.renk}"><i>${g.ikon}</i><b>${kac(g.ad)}</b></button>`).join("");
+  function konuAc(i){
+    secili = i; durdur();
+    const g = GUNLUK[i];
+    $("gdSira").textContent = `${i + 1} / ${GUNLUK.length}`;
+    const kisi = k => k === "A" ? g.sahne[0] : g.sahne[1];
+    const kart = (c, j) => `<button class="g-cumle" data-gc="${j}"><b>${kac(c[1])}</b><small>${kac(c[2])}</small><i>🔊</i></button>`;
+    const sen = g.cumleler.map((c, j) => [c, j]).filter(([c]) => c[0] === "sen"), o = g.cumleler.map((c, j) => [c, j]).filter(([c]) => c[0] === "o");
+    $("gdIcerik").innerHTML = `<div class="g-sahne" style="--gr:${g.renk}"><div class="g-ikon">${g.ikon}</div><h2>${kac(g.ad)}</h2>
+        <div class="g-sohbet">${g.diyalog.map(([k, en, tr], j) => `<button class="g-satir ${k}" data-gd="${j}"><span class="g-kisi">${kisi(k)}</span><span class="g-balon"><b>${kac(en)}</b><small>${kac(tr)}</small></span></button>`).join("")}</div>
+        <button class="btn g-dinle" id="gdDinle">▶ Diyaloğu dinle</button></div>
+      <div style="--gr:${g.renk}">
+        <h3 class="g-grup">🗣️ Senin söyleyeceklerin</h3>${sen.map(([c, j]) => kart(c, j)).join("")}
+        ${o.length ? `<h3 class="g-grup">👂 Sana söylenecekler</h3>${o.map(([c, j]) => kart(c, j)).join("")}` : ""}
+      </div>`;
+    $("gdOnceki").disabled = i <= 0; $("gdSonraki").disabled = i >= GUNLUK.length - 1;
+    $("gdDinle").onclick = diyalogDinle;
+    sayfaAc("gunlukDetay");
+  }
+  function isaretle(el){ document.querySelectorAll("#gdIcerik .caliyor").forEach(x => x.classList.remove("caliyor")); if (el) el.classList.add("caliyor"); }
+  function durdur(){ calisma++; if ("speechSynthesis" in window) speechSynthesis.cancel(); isaretle(null); }
+  // Diyaloğu sırayla okur; her konuşmacı farklı ses tonuyla (pitch) okunur, okunan balon vurgulanır
+  function diyalogDinle(){
+    if (!("speechSynthesis" in window)) return;
+    durdur(); const no = calisma, d = GUNLUK[secili].diyalog;
+    const oku = j => {
+      if (no !== calisma || j >= d.length) { if (no === calisma) isaretle(null); return; }
+      isaretle(document.querySelector(`[data-gd="${j}"]`));
+      const u = new SpeechSynthesisUtterance(d[j][1]); u.lang = "en-US"; u.rate = .9; u.pitch = d[j][0] === "A" ? 1.1 : .85;
+      u.onend = () => setTimeout(() => oku(j + 1), 250); u.onerror = () => oku(j + 1);
+      speechSynthesis.speak(u);
+    };
+    oku(0);
+  }
+  $("gListe").onclick = e => { const b = e.target.closest("[data-gi]"); if (b) konuAc(+b.dataset.gi); };
+  $("gdIcerik").onclick = e => {
+    const c = e.target.closest("[data-gc]"), d = e.target.closest("[data-gd]");
+    if (c) { durdur(); isaretle(c); soyle(GUNLUK[secili].cumleler[+c.dataset.gc][1], "en-US"); }
+    else if (d) { durdur(); isaretle(d); soyle(GUNLUK[secili].diyalog[+d.dataset.gd][1], "en-US"); }
+  };
+  $("gdOnceki").onclick = () => konuAc(secili - 1);
+  $("gdSonraki").onclick = () => konuAc(secili + 1);
+  document.querySelector('#gunlukDetay [data-git="gunluk"]').addEventListener("click", durdur);
+})();

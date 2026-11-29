@@ -279,6 +279,32 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 .k-gezin{gap:.4rem}.k-gezin .btn{flex:1;min-width:0;white-space:normal;padding:.6rem .3rem;font-size:.85rem}
 .k-ornek b,.k-ornek small{min-width:0;overflow-wrap:anywhere}
 @media (max-width:360px){.k-izgara{grid-template-columns:1fr}}
+.g-izgara{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+.g-kart{min-width:0;border:0;border-radius:18px;padding:.9rem .7rem;cursor:pointer;font:inherit;color:#fff;background:var(--gr);display:flex;flex-direction:column;align-items:center;gap:.35rem;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.18);white-space:normal}
+.g-kart i{font-style:normal;font-size:2.4rem;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
+.g-kart b{font-size:.9rem;font-weight:900;line-height:1.2}
+.g-kart:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.g-sahne{background:var(--gr);color:#fff;border-radius:18px;padding:1rem;text-align:center}
+.g-sahne .g-ikon{font-size:2.6rem;line-height:1}
+.g-sahne h2{margin:.3rem 0 .6rem;font-size:1.25rem;font-weight:900}
+.g-sohbet{background:rgba(255,255,255,.95);border-radius:14px;padding:.7rem;display:flex;flex-direction:column;gap:.5rem;text-align:left;color:#1d1d1f}
+.g-satir{display:flex;align-items:flex-end;gap:.4rem;max-width:92%;cursor:pointer;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left}
+.g-satir.B{align-self:flex-end;flex-direction:row-reverse}
+.g-satir span.g-kisi{font-size:1.6rem;flex:none}
+.g-balon{padding:.5rem .7rem;border-radius:14px;background:#eef1f5;line-height:1.3}
+.g-satir.A .g-balon{border-bottom-left-radius:4px}
+.g-satir.B .g-balon{background:#dff5e6;border-bottom-right-radius:4px}
+.g-balon b{display:block;font-size:.95rem}
+.g-balon small{display:block;color:#5b6170;font-size:.8rem;margin-top:.1rem}
+.g-satir.caliyor .g-balon{outline:2px solid var(--gr)}
+.g-dinle{margin-top:.6rem;width:100%;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.6);color:#fff;font-weight:900;padding:.6rem}
+.g-grup{font-size:1rem;margin:1rem 0 .45rem;display:flex;align-items:center;gap:.4rem}
+.g-cumle{display:grid;grid-template-columns:1fr auto;gap:0 .5rem;width:100%;text-align:left;border:1px solid var(--cizgi);border-left:5px solid var(--gr);background:var(--kart);color:var(--yazi);border-radius:12px;padding:.6rem .75rem;margin-bottom:.4rem;cursor:pointer;font:inherit;white-space:normal}
+.g-cumle b{min-width:0;overflow-wrap:anywhere}
+.g-cumle small{grid-column:1;color:var(--soluk);min-width:0}
+.g-cumle i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal}
+.g-cumle.caliyor{border-color:var(--gr)}
+@media (max-width:360px){.g-izgara{grid-template-columns:1fr}}
 .c-form input.yanlis{border-color:var(--kirmizi)}
 .puan-not{display:block;white-space:normal;line-height:1.3;font-size:.72rem;color:var(--soluk);margin-top:.15rem;font-weight:400}
 .diger{margin-top:.35rem;font-size:.82rem;color:var(--soluk)}
@@ -432,7 +458,7 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
       <button class="pro-kart" data-pro="ileri"><i>🔥</i><b>İleri Seviye Cümle Pratiği</b><small>Bağlaçlarla birbirine bağlanan uzun cümleler</small></button>
       <button class="pro-kart" data-pro="zaman"><i>🧮</i><b>Formüllerle Zamanları Hallet</b><small>12 zaman, formül kartları ve yazarak test</small></button>
       <button class="pro-kart" data-pro="kalip"><i>🗣️</i><b>İngilizce Konuşturan Kalıplar</b><small>Günlük konuşmanın kalıpları, gerçek hayattan örneklerle</small></button>
-      <button class="pro-kart yakin" data-pro="yakinda"><em>YAKINDA</em><i>🏙️</i><b>Konu Konu Günlük Cümleler</b><small>Restoran, alışveriş, havaalanı, otel…</small></button>
+      <button class="pro-kart" data-pro="gunluk"><i>🏙️</i><b>Konu Konu Günlük Cümleler</b><small>Restoran, alışveriş, havaalanı, otel…</small></button>
       <button class="pro-kart yakin" data-pro="yakinda"><em>YAKINDA</em><i>🔗</i><b>Phrasal Verbs</b><small>En çok kullanılan öbek fiiller</small></button>
       <button class="pro-kart yakin" data-pro="yakinda"><em>YAKINDA</em><i>⚠️</i><b>Türklerin Sık Yaptığı Hatalar</b><small>Hatanı bul, doğrusunu öğren</small></button>
     </div>
@@ -503,6 +529,16 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
     <div class="ust-bar"><button class="btn" data-git="kalip">◀ Kalıplar</button><b id="kdSira"></b><span style="width:4.5rem"></span></div>
     <div id="kdIcerik"></div>
     <div class="dugmeler k-gezin"><button class="btn" id="kdOnceki">◀ Önceki</button><button class="btn" id="kdHepsi">🔊 Hepsini dinle</button><button class="btn" id="kdSonraki">Sonraki ▶</button></div>
+  </section>
+  <section id="gunluk" class="gizli">
+    <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>🏙️ Günlük Cümleler</b><span style="width:4.5rem"></span></div>
+    <p class="z-giris">Her gün duyacağın kalıplaşmış cümleler, konu konu. Bir konuya dokun, kısa diyaloğu dinle, cümleleri öğren.</p>
+    <div class="g-izgara" id="gListe"></div>
+  </section>
+  <section id="gunlukDetay" class="gizli">
+    <div class="ust-bar"><button class="btn" data-git="gunluk">◀ Konular</button><b id="gdSira"></b><span style="width:4.5rem"></span></div>
+    <div id="gdIcerik"></div>
+    <div class="dugmeler k-gezin"><button class="btn" id="gdOnceki">◀ Önceki konu</button><button class="btn" id="gdSonraki">Sonraki konu ▶</button></div>
   </section>
   <section id="kelime" class="gizli">
     <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>📚 Kelime Ezberle</b><span style="width:4.5rem"></span></div>
@@ -603,6 +639,7 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 <script src="zamanlar.js"></script>
 <script src="zaman-cumleler.js"></script>
 <script src="kaliplar.js"></script>
+<script src="gunluk.js"></script>
 <script src="kod.js"></script>
 <script src="bulut.js"></script>
 <script src="ekle.js"></script>
