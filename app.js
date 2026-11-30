@@ -58,8 +58,20 @@ function ciz(){
 function sigdir(){
   document.querySelectorAll("#cubuk, #cubuk small, .satir").forEach(e=>{
     e.style.fontSize = "";
-    let f = parseFloat(getComputedStyle(e).fontSize);
+    // sağa yaslı satırlarda (sol sütun) taşma sola doğru olur ve scrollWidth'e yansımaz;
+    // ölçerken geçici olarak sola yaslayıp taşmayı görünür kıl
+    const yasla = e.classList.contains("satir");
+    if(yasla) e.style.justifyContent = "flex-start";
+    e.style.whiteSpace = ""; e.style.lineHeight = "";
+    const ilk = parseFloat(getComputedStyle(e).fontSize);
+    let f = ilk;
     while(e.scrollWidth > e.clientWidth + 1 && f > 7){ f -= .5; e.style.fontSize = f + "px"; }
+    // çok küçülmesi gereken uzun satırlar (WHICH ONE DO YOU gibi): küçültmek yerine iki satıra böl
+    if(yasla && f < ilk * .8){
+      e.style.whiteSpace = "normal"; e.style.lineHeight = "1.05"; f = ilk * .9; e.style.fontSize = f + "px";
+      while((e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1) && f > 7){ f -= .5; e.style.fontSize = f + "px"; }
+    }
+    if(yasla) e.style.justifyContent = "";
   });
 }
 window.addEventListener("resize", ()=>{ sigdir(); });
