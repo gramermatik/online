@@ -211,6 +211,68 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 .svMenuIc hr{border:0;border-top:1px solid var(--cizgi);margin:.4rem 0}
 .yakinda{text-align:center;padding:2.5rem 1rem}
 .yakinda div{font-size:4rem}
+/* ---------- Çocuklara Özel ---------- */
+#cocuk,#cocukTema{--ck-font:"Baloo 2","Nunito","Comic Sans MS",system-ui,sans-serif}
+.ck-banner{position:relative;overflow:hidden;border-radius:24px;padding:1.4rem 1rem 1.1rem;text-align:center;color:#fff;background:linear-gradient(135deg,#ff6b6b,#feca57 30%,#48dbfb 65%,#a29bfe);box-shadow:0 6px 0 rgba(0,0,0,.12);margin-bottom:1rem}
+.ck-banner h2{margin:0;font-size:2.2rem;font-weight:900;text-shadow:0 3px 0 rgba(0,0,0,.15);font-family:var(--ck-font)}
+.ck-banner p{margin:.2rem 0 .6rem;font-weight:800;font-size:1.1rem;text-shadow:0 2px 0 rgba(0,0,0,.12)}
+.ck-toplam{display:inline-block;background:rgba(255,255,255,.9);color:#b7791f;border-radius:999px;padding:.3rem .9rem;font-weight:900}
+.ck-bulut{position:absolute;top:.3rem;left:-2rem;font-size:2.4rem;opacity:.9;animation:ck-sur 14s linear infinite}
+.ck-gunes{position:absolute;top:.4rem;right:.6rem;font-size:2.2rem;animation:ck-don 12s linear infinite}
+@keyframes ck-sur{to{left:110%}}@keyframes ck-don{to{transform:rotate(360deg)}}
+.ck-izgara{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.ck-tema{position:relative;border:0;border-radius:22px;padding:1rem .6rem .8rem;background:var(--ck);color:#fff;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;gap:.15rem;box-shadow:0 6px 0 rgba(0,0,0,.18);transition:transform .15s;white-space:normal;min-width:0}
+.ck-tema:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.ck-tema i{font-style:normal;font-size:3rem;line-height:1.1;animation:ck-zipla 2.4s ease-in-out infinite;animation-delay:var(--gec)}
+.ck-tema b{font-size:1rem;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.15);font-family:var(--ck-font)}
+.ck-tema small{font-size:.78rem;font-weight:700;opacity:.9}
+.ck-tema em{font-style:normal;font-size:.8rem;margin-top:.15rem;background:rgba(255,255,255,.25);border-radius:999px;padding:.05rem .5rem}
+@keyframes ck-zipla{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.ck-yildiz{min-width:4.5rem;text-align:right;font-weight:900;color:#b7791f}
+.ck-modlar{display:flex;gap:.5rem;margin:.2rem 0 1rem}
+.ck-mod{flex:1;border:3px solid var(--ck);background:var(--kart);color:var(--yazi);border-radius:18px;padding:.55rem .2rem;font:inherit;font-weight:900;font-size:.85rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.1rem}
+.ck-mod i{font-style:normal;font-size:1.6rem}
+.ck-mod.aktif{background:var(--ck);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.ck-kart{position:relative;border-radius:28px;background:#fff;border:6px solid var(--ck);box-shadow:0 8px 0 rgba(0,0,0,.12);padding:1.2rem 1rem;text-align:center;cursor:pointer;user-select:none;color:#222}
+.ck-resim{font-size:7rem;line-height:1.1;animation:ck-pop .45s cubic-bezier(.3,1.6,.5,1)}
+.ck-boya{width:8.5rem;height:8.5rem;border-radius:50%;margin:.2rem auto .4rem;border:5px solid rgba(0,0,0,.08);animation:ck-pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes ck-pop{0%{transform:scale(.3)}100%{transform:scale(1)}}
+.ck-kelime{font-size:2.4rem;font-weight:900;color:var(--ck);font-family:var(--ck-font);line-height:1.1;margin-top:.2rem}
+.ck-tr{font-size:1.15rem;font-weight:800;color:#666;margin-top:.3rem;min-height:1.5em}
+.ck-cumle{font-size:1rem;color:#888;margin-top:.2rem;font-weight:700}
+.ck-noktalar{display:flex;justify-content:center;flex-wrap:wrap;gap:.3rem;margin:.8rem 0}
+.ck-noktalar span{width:.6rem;height:.6rem;border-radius:50%;background:var(--cizgi)}
+.ck-noktalar span.on{background:var(--ck);transform:scale(1.3)}
+.ck-kumanda{display:flex;gap:.6rem}
+.ck-btn{flex:1;border:0;border-radius:18px;background:var(--ck);color:#fff;font:inherit;font-weight:900;font-size:1.3rem;padding:.8rem;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.ck-btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.ck-btn.ikincil{background:var(--kart);color:var(--yazi);border:3px solid var(--ck)}
+.ck-btn:disabled{opacity:.4}
+.ck-dinle{display:block;margin:0 auto 1rem;width:7.5rem;height:7.5rem;border-radius:50%;border:0;background:var(--ck);color:#fff;font-size:3.2rem;cursor:pointer;box-shadow:0 7px 0 rgba(0,0,0,.18);animation:ck-nabiz 1.6s ease-in-out infinite}
+@keyframes ck-nabiz{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.ck-soru{text-align:center;font-weight:900;font-size:1.05rem;margin-bottom:.6rem}
+.ck-secenek{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.ck-sec{border:4px solid var(--cizgi);background:#fff;border-radius:22px;font-size:3.6rem;padding:.7rem 0;cursor:pointer;line-height:1.15;box-shadow:0 5px 0 rgba(0,0,0,.1);color:#222}
+.ck-sec .ck-boya{width:4.2rem;height:4.2rem;margin:.2rem auto}
+.ck-sec.dogru{border-color:#22c55e;background:#dcfce7;animation:ck-pop .4s}
+.ck-sec.yanlis{border-color:#ef4444;animation:ck-salla .4s}
+@keyframes ck-salla{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.ck-bravo{text-align:center;font-size:1.6rem;font-weight:900;color:var(--ck);min-height:2.4rem;margin-top:.7rem;font-family:var(--ck-font)}
+.ck-tur{text-align:center;font-weight:800;color:var(--soluk);margin-bottom:.5rem}
+.ck-eslestir{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.ck-sutun{display:flex;flex-direction:column;gap:.55rem}
+.ck-es{border:4px solid var(--cizgi);background:#fff;color:#222;border-radius:18px;min-height:4.2rem;font:inherit;font-weight:900;font-size:1.15rem;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 rgba(0,0,0,.08);transition:transform .15s,opacity .3s}
+.ck-es.resim{font-size:2.6rem}
+.ck-es .ck-boya{width:2.8rem;height:2.8rem;margin:0}
+.ck-es.secili{border-color:var(--ck);transform:scale(1.05);background:#fffbe6}
+.ck-es.tamam{border-color:#22c55e;background:#dcfce7;opacity:.45;pointer-events:none}
+.ck-es.yanlis{border-color:#ef4444;animation:ck-salla .4s}
+.ck-bitti{text-align:center;padding:1.5rem 1rem;border-radius:26px;background:#fff;border:6px solid var(--ck);color:#222}
+.ck-bitti div{font-size:4rem;animation:ck-pop .5s cubic-bezier(.3,1.6,.5,1)}
+.ck-bitti h3{font-size:1.8rem;margin:.3rem 0;color:var(--ck);font-family:var(--ck-font)}
+.ck-konfeti{position:fixed;top:-2rem;z-index:50;font-size:1.6rem;pointer-events:none;animation:ck-dus linear forwards}
+@keyframes ck-dus{to{transform:translateY(110vh) rotate(720deg)}}
+@media (max-width:360px){.ck-resim{font-size:5.5rem}.ck-kelime{font-size:2rem}.ck-sec{font-size:3rem}}
 .pro-bas{text-align:center;margin:.4rem 0 1rem}
 .pro-bas h2{margin:0;font-size:1.25rem;font-weight:900}
 .pro-bas p{margin:.2rem 0 0;color:var(--soluk);font-size:.9rem}
@@ -650,7 +712,18 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
     <div id="yanlisListe" class="yanlis-liste"></div>
   </section>
   <section id="cocuk" class="gizli">
-    <div class="yakinda"><div>🧒</div><h2>Çocuklara Özel</h2><p>Bu bölüm çok yakında burada! Resimli, sesli ve oyunlu İngilizce çalışmaları hazırlıyoruz.</p><p class="soluk">Şimdilik sağ üstteki ☰ menüden başka bir seviyeye geçebilirsin.</p></div>
+    <div class="ck-banner"><div class="ck-bulut">☁️</div><div class="ck-gunes">🌞</div>
+      <h2>Hello! 👋</h2><p>Hadi İngilizce öğrenelim!</p><div class="ck-toplam">⭐ <b id="ckToplam">0</b> yıldız</div></div>
+    <div class="ck-izgara" id="ckTemalar"></div>
+  </section>
+  <section id="cocukTema" class="gizli">
+    <div class="ust-bar"><button class="btn" data-git="cocuk">◀ Konular</button><b id="ckBaslik"></b><span class="ck-yildiz" id="ckYildiz"></span></div>
+    <div class="ck-modlar" id="ckModlar">
+      <button class="ck-mod aktif" data-ckm="kart"><i>🃏</i>Kartlar</button>
+      <button class="ck-mod" data-ckm="bul"><i>👂</i>Dinle ve Bul</button>
+      <button class="ck-mod" data-ckm="eslestir"><i>🧩</i>Eşleştir</button>
+    </div>
+    <div id="ckAlan"></div>
   </section>
 </main>
 
@@ -679,7 +752,7 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 </div></div>
 <div class="svSecim kapan" id="svSecim"><div class="svIc">
   <h2>Hoş geldin! 👋</h2><p>Hangi seviyeyle başlamak istersin? Daha sonra sağ üstteki ☰ menüden değiştirebilirsin.</p>
-  <button class="svKart" data-svsec="cocuk"><i>🧒</i><span><b>Çocuklara Özel <em>ÇOK YAKINDA</em></b><small>Resimli, sesli ve oyunlu ilk İngilizce</small></span></button>
+  <button class="svKart" data-svsec="cocuk"><i>🧒</i><span><b>Çocuklara Özel</b><small>Resimli, sesli ve oyunlu ilk İngilizce</small></span></button>
   <button class="svKart" data-svsec="orijinal"><i>🧰</i><span><b>Gramermatik Orijinal</b><small>Plakalarla cümle kur, 5.000+ cümle pratiğiyle temel ifadelerde profesyonelleş</small></span></button>
   <button class="svKart" data-svsec="pro"><i>🚀</i><span><b>Gramermatik Pro Plus</b><small>Günlük hayatta kullanılan cümleleri konu konu ayrılmış binlerce örnekle pratik yap</small></span></button>
 </div></div>
@@ -720,6 +793,7 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 <script src="gunluk.js"></script>
 <script src="phrasal.js"></script>
 <script src="hatalar.js"></script>
+<script src="cocuk.js"></script>
 <script src="kod.js"></script>
 <script src="bulut.js"></script>
 <script src="ekle.js"></script>

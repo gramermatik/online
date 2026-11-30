@@ -456,3 +456,139 @@
   $("hOyunBtn").onclick = () => { sayfaAc("hataOyun"); if (!soru) yeniSoru(); else puan(); };
   gruplarCiz(); listeCiz();
 })();
+
+// --- Çocuklara Özel: renkli konular, resimli kartlar, "Dinle ve Bul" ve "Eşleştir" oyunları, yıldızlar ---
+(function(){
+  if (typeof COCUK === "undefined") return;
+  const kac = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const karistir = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rastgele(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  let yildiz = depo.al("cocuk", {}), tema = null, mod = "kart", kartNo = 0, oyun = null;
+  const toplam = () => Object.values(yildiz).reduce((a, b) => a + b, 0);
+  const yildizEkle = n => { yildiz[tema.id] = (yildiz[tema.id] || 0) + n; depo.koy("cocuk", yildiz); ustYaz(); };
+  const ustYaz = () => { $("ckToplam").textContent = toplam(); if (tema) $("ckYildiz").textContent = "⭐ " + (yildiz[tema.id] || 0); };
+  // kelime görseli: renklerde gerçek renkli daire, diğerlerinde emoji
+  const resim = (k, kucuk) => k[3] ? `<div class="ck-boya" style="background:${k[3]}"></div>` : (kucuk ? k[0] : `<div class="ck-resim">${k[0]}</div>`);
+  const cumle = k => tema.cumle.replace("{W}", k[1][0].toUpperCase() + k[1].slice(1)).replace("{w}", k[1]).replace(/\ba ([aeiou])/i, "an $1");
+  function sesle(metin, hiz){
+    if (!("speechSynthesis" in window)) { soyle(metin, "en-US"); return; }
+    speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(metin); u.lang = "en-US"; u.rate = hiz || .8; u.pitch = 1.15; speechSynthesis.speak(u);
+  }
+  function konfeti(){
+    const sembol = ["⭐", "🎉", "🌟", "🎈", "✨", "💖"];
+    for (let i = 0; i < 26; i++) {
+      const s = document.createElement("span"); s.className = "ck-konfeti"; s.textContent = sembol[rastgele(sembol.length)];
+      s.style.left = Math.random() * 100 + "vw"; s.style.animationDuration = 1.6 + Math.random() * 1.6 + "s"; s.style.animationDelay = Math.random() * .4 + "s";
+      document.body.appendChild(s); setTimeout(() => s.remove(), 3800);
+    }
+  }
+  const OVGU = ["Harika! 🌟", "Süper! 🎉", "Aferin! 👏", "Bravo! ⭐", "Mükemmel! 💖", "Great job! 🏆"];
+
+  function temalarCiz(){
+    $("ckTemalar").innerHTML = COCUK.map((t, i) => `<button class="ck-tema" data-ckt="${i}" style="--ck:${t.renk};--gec:${(i % 4) * .3}s"><i>${t.ikon}</i><b>${kac(t.ad)}</b><small>${kac(t.en)}</small><em>⭐ ${yildiz[t.id] || 0}</em></button>`).join("");
+    ustYaz();
+  }
+  function temaAc(i){
+    tema = COCUK[i]; kartNo = 0;
+    $("cocukTema").style.setProperty("--ck", tema.renk);
+    $("ckBaslik").textContent = `${tema.ikon} ${tema.ad}`;
+    ustYaz(); modAc("kart");
+    sayfaAc("cocukTema");
+  }
+  function modAc(m){
+    mod = m; oyun = null;
+    document.querySelectorAll("[data-ckm]").forEach(b => b.classList.toggle("aktif", b.dataset.ckm === m));
+    if (m === "kart") kartCiz(); else if (m === "bul") bulBasla(); else eslestirBasla();
+  }
+
+  // --- 🃏 Kartlar ---
+  function kartCiz(){
+    const k = tema.k[kartNo];
+    $("ckAlan").innerHTML = `<div class="ck-kart" id="ckKart">${resim(k)}<div class="ck-kelime">${kac(k[1])}</div><div class="ck-tr" id="ckTr"></div><div class="ck-cumle">“${kac(cumle(k))}”</div></div>
+      <div class="ck-noktalar">${tema.k.map((_, j) => `<span class="${j === kartNo ? "on" : ""}"></span>`).join("")}</div>
+      <div class="ck-kumanda"><button class="ck-btn ikincil" id="ckOnceki" ${kartNo === 0 ? "disabled" : ""}>◀</button><button class="ck-btn" id="ckSes">🔊</button><button class="ck-btn ikincil" id="ckTrBtn">🇹🇷</button><button class="ck-btn ikincil" id="ckSonraki">${kartNo === tema.k.length - 1 ? "🔁" : "▶"}</button></div>`;
+    sesle(k[1]);
+    $("ckKart").onclick = () => sesle(cumle(k));
+    $("ckSes").onclick = () => sesle(k[1]);
+    $("ckTrBtn").onclick = () => { $("ckTr").textContent = "🇹🇷 " + k[2]; soyle(k[2], "tr-TR"); };
+    $("ckOnceki").onclick = () => { if (kartNo > 0) { kartNo--; kartCiz(); } };
+    $("ckSonraki").onclick = () => {
+      if (kartNo < tema.k.length - 1) { kartNo++; kartCiz(); }
+      else { yildizEkle(1); konfeti(); kartNo = 0; kartCiz(); }
+    };
+  }
+
+  // --- 👂 Dinle ve Bul: sesi dinle, doğru resme dokun ---
+  const TUR = 8;
+  function bulBasla(){ oyun = { tur: 0, dogru: 0, sira: karistir(tema.k).concat(karistir(tema.k)).slice(0, TUR) }; bulSoru(); }
+  function bulSoru(){
+    if (oyun.tur >= TUR) return bitir(`${oyun.dogru} / ${TUR} doğru!`, Math.max(1, Math.round(oyun.dogru / 3)));
+    const hedef = oyun.sira[oyun.tur], digerleri = karistir(tema.k.filter(k => k[1] !== hedef[1])).slice(0, 3);
+    oyun.hedef = hedef; oyun.ilkDeneme = true; oyun.kilit = false;
+    const sec = karistir([hedef, ...digerleri]);
+    $("ckAlan").innerHTML = `<div class="ck-tur">${oyun.tur + 1} / ${TUR}</div><button class="ck-dinle" id="ckDinle">🔊</button>
+      <div class="ck-soru">Dinle ve doğru resme dokun!</div>
+      <div class="ck-secenek">${sec.map(k => `<button class="ck-sec" data-cks="${kac(k[1])}">${k[3] ? `<div class="ck-boya" style="background:${k[3]}"></div>` : k[0]}</button>`).join("")}</div>
+      <div class="ck-bravo" id="ckBravo"></div>`;
+    $("ckDinle").onclick = () => sesle(hedef[1]);
+    setTimeout(() => sesle(hedef[1]), 250);
+  }
+  function bulCevap(b){
+    if (!oyun || oyun.kilit) return;
+    if (b.dataset.cks === oyun.hedef[1]) {
+      oyun.kilit = true; b.classList.add("dogru");
+      if (oyun.ilkDeneme) oyun.dogru++;
+      $("ckBravo").textContent = OVGU[rastgele(OVGU.length)];
+      sesle(oyun.hedef[1]); if (oyun.ilkDeneme && oyun.tur % 3 === 2) konfeti();
+      setTimeout(() => { oyun.tur++; bulSoru(); }, 1400);
+    } else {
+      oyun.ilkDeneme = false; b.classList.remove("yanlis"); void b.offsetWidth; b.classList.add("yanlis");
+      if (navigator.vibrate) navigator.vibrate(80);
+      $("ckBravo").textContent = "Tekrar dene! 💪"; setTimeout(() => sesle(oyun.hedef[1]), 400);
+    }
+  }
+
+  // --- 🧩 Eşleştir: resmi ve İngilizce kelimeyi eşleştir ---
+  function eslestirBasla(){
+    const secilen = karistir(tema.k).slice(0, Math.min(5, tema.k.length));
+    oyun = { kalan: secilen.length, secim: null, hata: 0 };
+    const sol = karistir(secilen), sag = karistir(secilen);
+    $("ckAlan").innerHTML = `<div class="ck-soru">Resmi ve kelimesini eşleştir! 🧩</div>
+      <div class="ck-eslestir"><div class="ck-sutun">${sol.map(k => `<button class="ck-es resim" data-cke="${kac(k[1])}" data-taraf="r">${k[3] ? `<div class="ck-boya" style="background:${k[3]}"></div>` : k[0]}</button>`).join("")}</div>
+      <div class="ck-sutun">${sag.map(k => `<button class="ck-es" data-cke="${kac(k[1])}" data-taraf="k">${kac(k[1])}</button>`).join("")}</div></div>
+      <div class="ck-bravo" id="ckBravo"></div>`;
+  }
+  function eslestirTik(b){
+    if (!oyun || b.classList.contains("tamam")) return;
+    if (b.dataset.taraf === "k") sesle(b.dataset.cke);
+    const s = oyun.secim;
+    if (!s || s.dataset.taraf === b.dataset.taraf) { if (s) s.classList.remove("secili"); oyun.secim = b; b.classList.add("secili"); return; }
+    if (s.dataset.cke === b.dataset.cke) {
+      [s, b].forEach(x => { x.classList.remove("secili"); x.classList.add("tamam"); });
+      sesle(b.dataset.cke); $("ckBravo").textContent = OVGU[rastgele(OVGU.length)];
+      oyun.secim = null;
+      if (--oyun.kalan === 0) setTimeout(() => bitir("Hepsini eşleştirdin!", oyun.hata <= 1 ? 3 : 2), 700);
+    } else {
+      oyun.hata++; [s, b].forEach(x => { x.classList.remove("secili", "yanlis"); void x.offsetWidth; x.classList.add("yanlis"); });
+      oyun.secim = null; $("ckBravo").textContent = "Tekrar dene! 💪";
+      if (navigator.vibrate) navigator.vibrate(80);
+    }
+  }
+
+  function bitir(yazi, kazanilan){
+    yildizEkle(kazanilan); konfeti(); sesle("Great job!", .9);
+    $("ckAlan").innerHTML = `<div class="ck-bitti"><div>🏆</div><h3>Great job!</h3><p><b>${kac(yazi)}</b></p><p style="font-size:2rem;margin:.3rem 0">${"⭐".repeat(kazanilan)}</p>
+      <div class="ck-kumanda"><button class="ck-btn" id="ckTekrar">🔁 Tekrar oyna</button><button class="ck-btn ikincil" id="ckKonular">🏠 Konular</button></div></div>`;
+    $("ckTekrar").onclick = () => modAc(mod);
+    $("ckKonular").onclick = () => sayfaAc("cocuk");
+  }
+
+  $("ckTemalar").onclick = e => { const b = e.target.closest("[data-ckt]"); if (b) temaAc(+b.dataset.ckt); };
+  $("ckModlar").onclick = e => { const b = e.target.closest("[data-ckm]"); if (b) modAc(b.dataset.ckm); };
+  $("ckAlan").onclick = e => {
+    const s = e.target.closest("[data-cks]"); if (s) return bulCevap(s);
+    const es = e.target.closest("[data-cke]"); if (es) return eslestirTik(es);
+  };
+  document.querySelector('#cocukTema [data-git="cocuk"]').addEventListener("click", () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); temalarCiz(); });
+  window.cocukSayfasi = temalarCiz;
+  temalarCiz();
+})();
