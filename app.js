@@ -298,6 +298,7 @@ function sayfaAc(s){
   if(s==="ileri" && window.ileriSayfasi) ileriSayfasi();
   if(s==="cocuk" && window.cocukSayfasi) cocukSayfasi();
   if(s==="kavi" && window.kelimeAviAc) kelimeAviAc();
+  if(s!=="kavi" && window.kelimeAviDur) kelimeAviDur();
   if(s==="zpratik" && window.zamanPratik) zamanPratik(window.zamanSecili || null);
   if(s==="kutu") sigdir();
   window.scrollTo(0,0);

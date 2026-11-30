@@ -477,6 +477,9 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 .ho-kutu{padding:.75rem;border-radius:14px;line-height:1.4;font-size:.92rem}
 .ho-kutu.iyi{background:#e3f6ea;color:#14532d}.ho-kutu.kotu{background:#fde8e6;color:#7f1d1d}
 .ho-kutu b{display:block;font-size:1rem;margin-bottom:.3rem}
+/* karanlık modda okunabilirlik */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .h-y{color:#f87171} :root:not([data-theme="light"]) .h-d{color:#4ade80} :root:not([data-theme="light"]) .kv-orn{color:#c9c9d1}}
+:root[data-theme="dark"] .h-y{color:#f87171} :root[data-theme="dark"] .h-d{color:#4ade80} :root[data-theme="dark"] .kv-orn{color:#c9c9d1}
 .c-form input.yanlis{border-color:var(--kirmizi)}
 .puan-not{display:block;white-space:normal;line-height:1.3;font-size:.72rem;color:var(--soluk);margin-top:.15rem;font-weight:400}
 .diger{margin-top:.35rem;font-size:.82rem;color:var(--soluk)}

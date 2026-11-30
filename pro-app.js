@@ -765,6 +765,6 @@
   }
   $("kvAlan").addEventListener("click", e => { const s = e.target.closest("[data-kvoku]"); if (s) soyle(s.dataset.kvoku, "en-US"); });
   window.kelimeAviAc = () => { if (!oyun) giris(); else rekorYaz(); };
-  // sayfadan çıkınca oyun sessizce biter (süre arkada akmasın)
-  document.querySelector('#kavi [data-git="pro"]').addEventListener("click", () => { clearInterval(saat); oyun = null; });
+  // sayfadan çıkınca (geri düğmesi ya da ☰ menüden seviye değişimi) oyun sessizce biter, süre arkada akmaz
+  window.kelimeAviDur = () => { if (oyun) { clearInterval(saat); oyun = null; } };
 })();
