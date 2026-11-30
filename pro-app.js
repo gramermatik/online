@@ -604,6 +604,71 @@
   const havuz = {};
   KELIMELER.forEach(k => { if (/^[a-z]+$/.test(k.en) && k.en.length >= 4 && k.en.length <= 10) (havuz[k.en.length] = havuz[k.en.length] || []).push(k); });
   let rekor = depo.al("kelimeAvi", { rekor: 0, oyun: 0 }), oyun = null, saat = null;
+  // ---------- Liderlik tablosu (Supabase: kelime_avi_* fonksiyonları) ----------
+  let benimAd = null, adSoruldu = false, liderSekme = false;
+  const sb = () => window.gmSb;
+  async function adGetir(){
+    if (adSoruldu || !sb()) return benimAd; adSoruldu = true;
+    const { data, error } = await sb().rpc("kelime_avi_adim"); if (!error) benimAd = data || null; return benimAd;
+  }
+  async function adKaydet(ad){
+    if (!sb()) return "baglanti";
+    const { data, error } = await sb().rpc("kelime_avi_ad_kaydet", { p_ad: ad });
+    if (error) return "baglanti";
+    if (data === "tamam") benimAd = ad.trim().replace(/\s+/g, " ");
+    return data;
+  }
+  async function skorGonder(puan){
+    if (!sb() || puan <= 0) return "yok";
+    const { data, error } = await sb().rpc("kelime_avi_skor_kaydet", { p_puan: puan });
+    return error ? "baglanti" : data;
+  }
+  const AD_HATA = { gecersiz: "2-16 karakter olmalı; harf, rakam, boşluk, nokta, tire kullanabilirsin.", alinmis: "Bu takma ad alınmış, başka bir tane dene.", erisim_yok: "Bunun için erişim kodu gerekli.", baglanti: "Sunucuya ulaşılamadı. İnternetini kontrol et." };
+  // Takma ad formu: kutuya yerleştirir, kaydedilince sonra() çalışır
+  function adFormu(kutu, sonra){
+    kutu.innerHTML = `<div class="kv-adform"><b>🏅 Liderlik tablosu için bir takma ad seç</b><small>Sadece bu ad görünür; e-postan ya da gerçek adın görünmez.</small>
+      <form id="kvAdForm" autocomplete="off"><input id="kvAd" maxlength="16" placeholder="Takma adın" value="${kac(benimAd || "")}"><button class="btn ana">Kaydet</button></form><div class="kv-adhata" id="kvAdHata"></div></div>`;
+    $("kvAdForm").onsubmit = async e => {
+      e.preventDefault(); const b = e.target.querySelector("button"); b.disabled = true;
+      const s = await adKaydet($("kvAd").value); b.disabled = false;
+      if (s === "tamam") sonra(); else $("kvAdHata").textContent = AD_HATA[s] || AD_HATA.baglanti;
+    };
+  }
+  async function puaniLidereGonder(puan, kutu){
+    if (puan <= 0 || !kutu) return;
+    kutu.innerHTML = `<div class="kv-adform"><small>Puanın liderlik tablosuna gönderiliyor…</small></div>`;
+    const ad = await adGetir();
+    const gonder = async () => {
+      const s = await skorGonder(puan);
+      kutu.innerHTML = s === "tamam" ? `<div class="kv-adform">✅ Puanın <b>${kac(benimAd)}</b> adıyla liderlik tablosuna kaydedildi.</div>`
+        : `<div class="kv-adform"><small>${s === "baglanti" ? "Liderlik tablosuna şu an ulaşılamıyor." : "Puan liderlik tablosuna kaydedilemedi."}</small></div>`;
+    };
+    if (ad) gonder(); else adFormu(kutu, gonder);
+  }
+  async function liderlik(){
+    clearInterval(saat); oyun = null;
+    $("kvAlan").innerHTML = `<div class="kv-lider"><div class="kv-lbas"><div style="font-size:2.4rem">🏅</div><h2>Liderlik Tablosu</h2><p>Kelime Avı'nın en iyileri</p></div>
+      <div class="kv-sekme"><button class="${liderSekme ? "" : "aktif"}" data-kvs="0">📅 Bu hafta</button><button class="${liderSekme ? "aktif" : ""}" data-kvs="1">🏆 Tüm zamanlar</button></div>
+      <div id="kvLListe"><div class="kv-lbos">Yükleniyor…</div></div>
+      <div id="kvLAd"></div>
+      <div class="kv-dugmeler"><button class="btn ana" id="kvLOyna">▶ Oyna</button><button class="btn" id="kvLGeri">◀ Geri</button></div></div>`;
+    $("kvLOyna").onclick = basla; $("kvLGeri").onclick = giris;
+    document.querySelectorAll("[data-kvs]").forEach(b => b.onclick = () => { liderSekme = b.dataset.kvs === "1"; liderlik(); });
+    if (!sb()) { $("kvLListe").innerHTML = `<div class="kv-lbos">Liderlik tablosu için internet bağlantısı gerekli.</div>`; return; }
+    const [{ data, error }, ad] = await Promise.all([sb().rpc("kelime_avi_liderlik", { p_tum: liderSekme }), adGetir()]);
+    if (!$("kvLListe")) return;
+    if (error) { $("kvLListe").innerHTML = `<div class="kv-lbos">Liderlik tablosu şu an yüklenemedi. Biraz sonra tekrar dene.</div>`; return; }
+    const madalya = s => s === 1 ? "🥇" : s === 2 ? "🥈" : s === 3 ? "🥉" : s;
+    const ilk = (data || []).filter(x => x.sira <= 20), ben = (data || []).find(x => x.ben && x.sira > 20);
+    $("kvLListe").innerHTML = ilk.length
+      ? ilk.map(x => `<div class="kv-lsatir${x.ben ? " ben" : ""}${x.sira <= 3 ? " ust" : ""}"><span class="kv-lsira">${madalya(x.sira)}</span><span class="kv-lad">${kac(x.ad)}${x.ben ? " (sen)" : ""}</span><b>${x.puan}</b></div>`).join("")
+        + (ben ? `<div class="kv-lara">⋯</div><div class="kv-lsatir ben"><span class="kv-lsira">${ben.sira}</span><span class="kv-lad">${kac(ben.ad)} (sen)</span><b>${ben.puan}</b></div>` : "")
+      : `<div class="kv-lbos">${liderSekme ? "Henüz kimse puan almadı." : "Bu hafta henüz kimse oynamadı."} İlk sen ol! 🚀</div>`;
+    const adKutu = $("kvLAd");
+    if (ad) { adKutu.innerHTML = `<div class="kv-adim">Takma adın: <b>${kac(ad)}</b> <button class="kv-link" id="kvAdDegis">✏️ değiştir</button></div>`; $("kvAdDegis").onclick = () => adFormu(adKutu, liderlik); }
+    else adFormu(adKutu, liderlik);
+  }
+
   const rekorYaz = () => $("kvRekor").textContent = "🏆 " + rekor.rekor;
   const anlam = tr => tr.split(/[,;]/).map(s => s.trim()).filter(Boolean);
   function giris(){
@@ -613,8 +678,9 @@
       <ul><li><b>12 kelime</b>, 4 harften 10 harfe doğru zorlaşır.</li><li>Toplam süren <b>4 dakika</b>.</li>
       <li>Her kelime <b>harf sayısı × 100</b> puan değerinde.</li><li><b>Harf al</b> bir harfi açar ama 100 puan düşer.</li>
       <li>Yanlış cevap da bir harf açtırır. <b>Pas</b> geçersen puan alamazsın.</li></ul>
-      <button class="ck-btn" id="kvBasla">▶ Başla</button></div>`;
+      <button class="ck-btn" id="kvBasla">▶ Başla</button><button class="ck-btn kv-lbtn" id="kvLider">🏅 Liderlik tablosu</button></div>`;
     $("kvBasla").onclick = basla;
+    $("kvLider").onclick = liderlik;
   }
   function basla(){
     const secilen = new Set();
@@ -689,10 +755,12 @@
     $("kvAlan").innerHTML = `<div class="kv-sonuc"><div style="font-size:2.6rem">${yeniRekor ? "🏆" : "🎯"}</div>
         <div>${sureBitti ? "⏰ Süre doldu!" : "Oyun bitti!"}</div><h2>${oyun.puan} puan</h2>
         <div>${bilinen} / ${oyun.kelimeler.length} kelime bildin${yeniRekor ? " · <b>Yeni rekor!</b>" : ""}</div>
-        <div class="kv-dugmeler"><button class="btn" id="kvTekrar" style="background:#facc15;color:#1e1b4b;border:0">🔁 Yeniden oyna</button></div></div>
+        <div class="kv-dugmeler"><button class="btn" id="kvTekrar" style="background:#facc15;color:#1e1b4b;border:0">🔁 Yeniden oyna</button><button class="btn" id="kvSLider" style="background:#fff;color:#1e1b4b;border:0">🏅 Liderlik</button></div><div id="kvGonder"></div></div>
       <div class="kv-liste">${oyun.sonuc.map(s => `<div class="kv-satir" data-kvoku="${kac(s.k.en)}"><span>${s.puan > 0 ? "✅" : "❌"}</span><span><b>${kac(s.k.en)}</b><small>${kac(s.k.tr)}</small></span><span>🔊</span></div>`).join("")}</div>`;
     if (yeniRekor && oyun.puan > 0) { if (typeof window.konfetiYagdir === "function") window.konfetiYagdir(); }
     $("kvTekrar").onclick = basla;
+    $("kvSLider").onclick = liderlik;
+    puaniLidereGonder(oyun.puan, $("kvGonder"));
     oyun = null;
   }
   $("kvAlan").addEventListener("click", e => { const s = e.target.closest("[data-kvoku]"); if (s) soyle(s.dataset.kvoku, "en-US"); });

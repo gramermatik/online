@@ -9,6 +9,7 @@
     goster("adimYukle"); $("adimYukle").innerHTML = "<p>Sunucu ayarı eksik (ayar.js). İnternet bağlantınızı kontrol edin.</p>"; return;
   }
   const sb = supabase.createClient(AYAR.SUPABASE_URL, AYAR.SUPABASE_ANON);
+  window.gmSb = sb; // liderlik tablosu gibi sunucu özellikleri için
   let kullanici = null, basladi = false, zamanlayici = null;
 
   // --- yerel ↔ bulut ---
