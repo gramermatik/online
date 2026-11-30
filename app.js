@@ -290,13 +290,14 @@ function ilerlemeCiz(){
 function sayfaAc(s){
   const sekme = s === "kelime" ? "kelime" : "kutu";
   document.querySelectorAll("nav.alt button").forEach(x=>x.classList.toggle("aktif", x.dataset.sayfa===sekme));
-  ["kutu","alistirma","kelime","ilerleme","cocuk","pro","cpratik","ileri","zaman","zamanDetay","zpratik","kalip","kalipDetay","gunluk","gunlukDetay","phrasal","phrasalDetay","hata","hataOyun","cocukTema"].forEach(id=>$(id).classList.toggle("gizli", id!==s));
+  ["kutu","alistirma","kelime","ilerleme","cocuk","pro","cpratik","ileri","zaman","zamanDetay","zpratik","kalip","kalipDetay","gunluk","gunlukDetay","phrasal","phrasalDetay","hata","hataOyun","cocukTema","kavi"].forEach(id=>$(id).classList.toggle("gizli", id!==s));
   if(s==="alistirma" && !soruV) yeniSoru();
   if(s==="ilerleme") ilerlemeCiz();
   if(s==="kelime" && window.kelimeSayfasi) kelimeSayfasi();
   if(s==="cpratik" && window.cumleSayfasi) cumleSayfasi();
   if(s==="ileri" && window.ileriSayfasi) ileriSayfasi();
   if(s==="cocuk" && window.cocukSayfasi) cocukSayfasi();
+  if(s==="kavi" && window.kelimeAviAc) kelimeAviAc();
   if(s==="zpratik" && window.zamanPratik) zamanPratik(window.zamanSecili || null);
   if(s==="kutu") sigdir();
   window.scrollTo(0,0);

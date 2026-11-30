@@ -481,6 +481,7 @@
       document.body.appendChild(s); setTimeout(() => s.remove(), 3800);
     }
   }
+  window.konfetiYagdir = konfeti;
   const OVGU = ["Harika! 🌟", "Süper! 🎉", "Aferin! 👏", "Bravo! ⭐", "Mükemmel! 💖", "Great job! 🏆"];
 
   function temalarCiz(){
@@ -591,4 +592,111 @@
   document.querySelector('#cocukTema [data-git="cocuk"]').addEventListener("click", () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); temalarCiz(); });
   window.cocukSayfasi = temalarCiz;
   temalarCiz();
+})();
+
+// --- Kelime Avı: Türkçe anlamlardan İngilizce kelimeyi bul; harf al, süre ve puan ---
+// Kurallar: 12 kelime (4'ten 10 harfe), toplam 4 dakika. Kelimenin değeri harf sayısı × 100.
+// "Harf al" rastgele bir harfi açar ve değeri 100 düşürür. Yanlış cevap da bir harf açar. Bilince kalan değer kazanılır.
+(function(){
+  if (typeof KELIMELER === "undefined" || !$("kvAlan")) return;
+  const kac = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const UZUNLUK = [4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 10], SURE = 240;
+  const havuz = {};
+  KELIMELER.forEach(k => { if (/^[a-z]+$/.test(k.en) && k.en.length >= 4 && k.en.length <= 10) (havuz[k.en.length] = havuz[k.en.length] || []).push(k); });
+  let rekor = depo.al("kelimeAvi", { rekor: 0, oyun: 0 }), oyun = null, saat = null;
+  const rekorYaz = () => $("kvRekor").textContent = "🏆 " + rekor.rekor;
+  const anlam = tr => tr.split(/[,;]/).map(s => s.trim()).filter(Boolean);
+  function giris(){
+    clearInterval(saat); oyun = null; rekorYaz();
+    $("kvAlan").innerHTML = `<div class="kv-giris"><div style="font-size:3rem">🔤</div><h2>Kelime Avı</h2>
+      <p>Türkçe anlamlarına bakıp İngilizce kelimeyi bul!</p>
+      <ul><li><b>12 kelime</b>, 4 harften 10 harfe doğru zorlaşır.</li><li>Toplam süren <b>4 dakika</b>.</li>
+      <li>Her kelime <b>harf sayısı × 100</b> puan değerinde.</li><li><b>Harf al</b> bir harfi açar ama 100 puan düşer.</li>
+      <li>Yanlış cevap da bir harf açtırır. <b>Pas</b> geçersen puan alamazsın.</li></ul>
+      <button class="ck-btn" id="kvBasla">▶ Başla</button></div>`;
+    $("kvBasla").onclick = basla;
+  }
+  function basla(){
+    const secilen = new Set();
+    const kelimeler = UZUNLUK.map(u => { let k; do k = havuz[u][rastgele(havuz[u].length)]; while (secilen.has(k.en)); secilen.add(k.en); return k; });
+    oyun = { kelimeler, no: 0, puan: 0, kalan: SURE, sonuc: [] };
+    clearInterval(saat);
+    saat = setInterval(() => { if (!oyun) return; oyun.kalan--; sureYaz(); if (oyun.kalan <= 0) bitir(true); }, 1000);
+    soru();
+  }
+  const sureYaz = () => {
+    const b = $("kvSureBar"), s = $("kvSaat"); if (!b || !oyun) return;
+    b.style.width = (oyun.kalan / SURE * 100) + "%";
+    s.textContent = Math.floor(oyun.kalan / 60) + ":" + String(oyun.kalan % 60).padStart(2, "0");
+  };
+  function soru(){
+    if (oyun.no >= oyun.kelimeler.length) return bitir(false);
+    const k = oyun.kelimeler[oyun.no];
+    oyun.acik = new Set(); oyun.cozuldu = false;
+    $("kvAlan").innerHTML = `<div class="kv-ust"><div class="kv-sure"><i id="kvSureBar"></i></div><span class="kv-saat" id="kvSaat"></span><span class="kv-puan" id="kvPuan">${oyun.puan}</span></div>
+      <div class="kv-sira">${oyun.kelimeler.map((x, i) => `<span class="${i === oyun.no ? "su" : (oyun.sonuc[i] ? (oyun.sonuc[i].puan > 0 ? "bil" : "kac") : "")}">${x.en.length}</span>`).join("")}</div>
+      <div class="kv-ipucu"><small>${k.sv} · ${k.en.length} harf</small>${anlam(k.tr).map(a => `<p>${kac(a)}</p>`).join("")}${k.ornTr ? `<div class="kv-orn">💬 ${kac(k.ornTr)}</div>` : ""}</div>
+      <div class="kv-harfler" id="kvHarfler"></div>
+      <div class="kv-deger" id="kvDeger"></div>
+      <form class="kv-form" id="kvForm" autocomplete="off"><input id="kvGir" maxlength="${k.en.length}" placeholder="Cevabın…" autocapitalize="off" spellcheck="false"><button class="btn ana">Cevapla</button></form>
+      <div class="kv-dugmeler"><button class="btn kv-harfal" id="kvHarfAl">🅰️ Harf al</button><button class="btn" id="kvPas">⏭ Pas</button></div>
+      <div class="kv-mesaj" id="kvMesaj"></div>`;
+    harfCiz(); sureYaz();
+    $("kvForm").onsubmit = e => { e.preventDefault(); cevapla(); };
+    $("kvHarfAl").onclick = () => harfAc();
+    $("kvPas").onclick = () => sonlandir(false, "⏭ Pas geçtin.");
+    if (matchMedia("(pointer:fine)").matches) $("kvGir").focus();
+  }
+  const deger = () => (oyun.kelimeler[oyun.no].en.length - oyun.acik.size) * 100;
+  function harfCiz(durum){
+    const k = oyun.kelimeler[oyun.no].en;
+    $("kvHarfler").innerHTML = [...k].map((h, i) => `<div class="kv-harf ${durum || (oyun.acik.has(i) ? "acik" : "")}">${durum || oyun.acik.has(i) ? h : ""}</div>`).join("");
+    $("kvDeger").textContent = durum ? "" : `Bu kelime şu an ${deger()} puan`;
+  }
+  function harfAc(){
+    if (!oyun || oyun.cozuldu) return;
+    const k = oyun.kelimeler[oyun.no].en, kapali = [...k].map((_, i) => i).filter(i => !oyun.acik.has(i));
+    if (kapali.length <= 1) return sonlandir(false, "Bütün harfler açıldı.");
+    oyun.acik.add(kapali[rastgele(kapali.length)]); harfCiz();
+  }
+  function cevapla(){
+    if (!oyun || oyun.cozuldu) return;
+    const g = $("kvGir"), y = g.value.trim().toLowerCase(), k = oyun.kelimeler[oyun.no];
+    if (!y) return;
+    if (y === k.en) return sonlandir(true);
+    g.classList.remove("yanlis"); void g.offsetWidth; g.classList.add("yanlis"); g.select();
+    if (navigator.vibrate) navigator.vibrate(100);
+    $("kvMesaj").textContent = "❌ Olmadı! Bir harf açıldı."; harfAc();
+  }
+  function sonlandir(bildi, mesaj){
+    const k = oyun.kelimeler[oyun.no], p = bildi ? deger() : 0;
+    oyun.cozuldu = true; oyun.puan += p; oyun.sonuc[oyun.no] = { k, puan: p };
+    harfCiz(bildi ? "cevap" : "kayip");
+    $("kvPuan").textContent = oyun.puan;
+    $("kvMesaj").textContent = bildi ? `✅ Doğru! +${p} puan` : (mesaj || "") + ` Cevap: ${k.en}`;
+    soyle(k.en, "en-US");
+    document.querySelectorAll("#kvForm button, #kvHarfAl, #kvPas").forEach(b => b.disabled = true);
+    setTimeout(() => { if (!oyun) return; oyun.no++; soru(); }, bildi ? 1300 : 2000);
+  }
+  function bitir(sureBitti){
+    clearInterval(saat);
+    if (!oyun) return;
+    for (let i = 0; i < oyun.kelimeler.length; i++) if (!oyun.sonuc[i]) oyun.sonuc[i] = { k: oyun.kelimeler[i], puan: 0 };
+    const yeniRekor = oyun.puan > rekor.rekor;
+    rekor.oyun++; if (yeniRekor) rekor.rekor = oyun.puan;
+    depo.koy("kelimeAvi", rekor); rekorYaz();
+    const bilinen = oyun.sonuc.filter(s => s.puan > 0).length;
+    $("kvAlan").innerHTML = `<div class="kv-sonuc"><div style="font-size:2.6rem">${yeniRekor ? "🏆" : "🎯"}</div>
+        <div>${sureBitti ? "⏰ Süre doldu!" : "Oyun bitti!"}</div><h2>${oyun.puan} puan</h2>
+        <div>${bilinen} / ${oyun.kelimeler.length} kelime bildin${yeniRekor ? " · <b>Yeni rekor!</b>" : ""}</div>
+        <div class="kv-dugmeler"><button class="btn" id="kvTekrar" style="background:#facc15;color:#1e1b4b;border:0">🔁 Yeniden oyna</button></div></div>
+      <div class="kv-liste">${oyun.sonuc.map(s => `<div class="kv-satir" data-kvoku="${kac(s.k.en)}"><span>${s.puan > 0 ? "✅" : "❌"}</span><span><b>${kac(s.k.en)}</b><small>${kac(s.k.tr)}</small></span><span>🔊</span></div>`).join("")}</div>`;
+    if (yeniRekor && oyun.puan > 0) { if (typeof window.konfetiYagdir === "function") window.konfetiYagdir(); }
+    $("kvTekrar").onclick = basla;
+    oyun = null;
+  }
+  $("kvAlan").addEventListener("click", e => { const s = e.target.closest("[data-kvoku]"); if (s) soyle(s.dataset.kvoku, "en-US"); });
+  window.kelimeAviAc = () => { if (!oyun) giris(); else rekorYaz(); };
+  // sayfadan çıkınca oyun sessizce biter (süre arkada akmasın)
+  document.querySelector('#kavi [data-git="pro"]').addEventListener("click", () => { clearInterval(saat); oyun = null; });
 })();
