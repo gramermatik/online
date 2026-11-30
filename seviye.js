@@ -8,6 +8,7 @@
   function uygula(sv){
     depo.koy("seviye", sv);
     $("svSecim").classList.add("kapan");
+    document.querySelector("main").classList.remove("bekle");
     $("yardim").classList.toggle("gizli", sv !== "orijinal");
     document.querySelectorAll("[data-svmenu]").forEach(b => b.classList.toggle("aktif", b.dataset.svmenu === sv));
     sayfaAc(SAYFA[sv]);
@@ -33,5 +34,5 @@
   $("cikis3").onclick = e => window.cikisYap && cikisYap(e);
 
   const kayitli = depo.al("seviye", null);
-  if (AD[kayitli]) uygula(kayitli); else $("svSecim").classList.remove("kapan");
+  if (AD[kayitli]) uygula(kayitli); else { $("svSecim").classList.remove("kapan"); document.querySelector("main").classList.remove("bekle"); }
 })();

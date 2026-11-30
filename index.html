@@ -507,6 +507,7 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 .kilit a{color:var(--soluk)}
 .cikis{background:none;border:0;color:var(--soluk);font-weight:700;cursor:pointer;font-size:.85rem}
 .gizli{display:none!important}
+main.bekle{visibility:hidden} /* seviye belli olana kadar içerik gizli: açılışta yanlış sayfa görünmesin */
 
 /* kısa ekranlar: cümle kartı daralsın, plakaya yer kalsın */
 @media (max-height:700px){
@@ -576,7 +577,7 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
   <div class="sure" id="bilgiSure"></div>
 </div></div>
 
-<main>
+<main class="bekle">
   <section id="kutu">
     <div class="sekmeler" id="sekmeler"></div>
     <div class="plaka-alan" id="plakaAlan">
