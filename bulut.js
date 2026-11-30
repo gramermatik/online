@@ -1,7 +1,7 @@
 // Giriş, erişim kodu ve ilerlemenin buluta kaydı. Uygulamanın kendisi (app.js) erişim doğrulanınca yüklenir.
 (function(){
   const $ = id => document.getElementById(id);
-  const ANAHTARLAR = ["durum", "skor", "ogren", "yanlis", "kelime", "kelimeBilgi", "surukleBilgi", "seviye", "cumle", "ileri", "zaman", "hataOyun", "cocuk", "kelimeAvi"];
+  const ANAHTARLAR = ["durum", "skor", "ogren", "yanlis", "kelime", "kelimeBilgi", "surukleBilgi", "seviye", "cumle", "ileri", "zaman", "hataOyun", "cocuk", "kelimeAvi", "ucretsiz"];
   const goster = ad => ["adimYukle","adimGiris","adimKod"].forEach(x => $(x).classList.toggle("gizli", x !== ad));
   const mesaj = t => { $("genelMesaj").textContent = t || ""; };
 
@@ -26,7 +26,9 @@
   addEventListener("pagehide", () => { if (zamanlayici) { clearTimeout(zamanlayici); gonder(); } });
   document.addEventListener("visibilitychange", () => { if (document.hidden && zamanlayici) { clearTimeout(zamanlayici); gonder(); } });
 
-  async function uygulamayiAc(){
+  async function uygulamayiAc(ucretsiz){
+    window.UCRETSIZ = !!ucretsiz; // kodu olmayan: ücretsiz sürüm (bkz. app.js / seviye.js)
+    $("yukseltBtn").classList.toggle("gizli", !ucretsiz);
     // başka hesabın verisi bu cihazda kalmasın
     if (localStorage.getItem("gm_sahip") !== kullanici.id) { yereleYaz({}); localStorage.setItem("gm_sahip", kullanici.id); }
     const { data, error } = await sb.from("ilerleme").select("veri").eq("kullanici", kullanici.id).maybeSingle();
@@ -44,9 +46,7 @@
     if (!kullanici) { goster("adimGiris"); return; }
     const { data: var_, error } = await sb.rpc("erisim_var");
     if (error) { goster("adimGiris"); mesaj("Sunucuya ulaşılamadı. Tekrar deneyin."); return; }
-    if (var_) return uygulamayiAc();
-    $("kullaniciAd").textContent = (kullanici.user_metadata && (kullanici.user_metadata.full_name || kullanici.user_metadata.name)) || kullanici.email;
-    goster("adimKod"); setTimeout(() => $("kodGir").focus(), 300);
+    return uygulamayiAc(!var_); // kodu yoksa ücretsiz sürümle açılır; kod Yükselt penceresinden girilir
   }
 
   // --- düğmeler ---
@@ -59,11 +59,44 @@
   $("cikis2").onclick = cikis;
   window.cikisYap = cikis;
 
-  $("kodGir").addEventListener("input", e => {
+  const kodBicimle = (girdi, mesajKutu) => girdi.addEventListener("input", e => {
     const k = kodTemizle(e.target.value).slice(0, 8);
     e.target.value = k.length ? "GM-" + k.slice(0, 4) + (k.length > 4 ? "-" + k.slice(4) : "") : "";
-    e.target.classList.remove("hata"); $("kilitMesaj").textContent = "";
+    e.target.classList.remove("hata"); $(mesajKutu).textContent = "";
   });
+  kodBicimle($("kodGir"), "kilitMesaj");
+  kodBicimle($("ykKod"), "ykMesaj");
+
+  // --- Yükselt penceresi (ücretsiz sürüm) ---
+  const satin = $("ykSatin");
+  if (AYAR.SATIN_AL_URL) satin.href = AYAR.SATIN_AL_URL;
+  else { satin.setAttribute("aria-disabled", "true"); satin.textContent = "🛒 Satın alma çok yakında"; satin.onclick = e => e.preventDefault(); }
+  window.yukseltAc = sebep => {
+    $("yukseltSebep").textContent = sebep || "";
+    $("yukseltSebep").classList.toggle("gizli", !sebep);
+    $("ykMesaj").textContent = "";
+    $("yukselt").classList.remove("kapan");
+  };
+  const yukseltKapat = () => $("yukselt").classList.add("kapan");
+  $("yukseltBtn").onclick = () => yukseltAc();
+  $("yukseltKapat").onclick = yukseltKapat;
+  $("yukselt").onclick = e => { if (e.target.id === "yukselt") yukseltKapat(); };
+  $("ykKodForm").onsubmit = async e => {
+    e.preventDefault();
+    const g = $("ykKod"), b = $("ykKodBtn");
+    const hata = t => { g.classList.remove("hata"); void g.offsetWidth; g.classList.add("hata"); $("ykMesaj").textContent = t; };
+    if (kodTemizle(g.value).length < 8) return hata("Kod eksik görünüyor.");
+    b.disabled = true;
+    const { data, error } = await sb.rpc("kod_kullan", { girdi: g.value });
+    if (error) { b.disabled = false; return hata("Sunucuya ulaşılamadı. Tekrar deneyin."); }
+    if (data === "tamam" || data === "zaten") {
+      $("ykMesaj").textContent = "🎉 Tebrikler! Her şey açıldı.";
+      if (zamanlayici) { clearTimeout(zamanlayici); await gonder(); } // ilerleme kaybolmasın
+      return setTimeout(() => location.reload(), 900);
+    }
+    b.disabled = false;
+    hata(data === "kullanilmis" ? "Bu kod başka bir hesapta kullanılmış." : "Bu kod geçerli değil. Lütfen kontrol edin.");
+  };
   $("adimKod").onsubmit = async e => {
     e.preventDefault();
     const g = $("kodGir"), b = $("kodBtn");

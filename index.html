@@ -542,6 +542,18 @@ main.bekle{visibility:hidden} /* seviye belli olana kadar içerik gizli: açıl�
 @media (min-width:820px) and (min-height:600px){
   nav.alt{max-width:560px;width:100%;margin:0 auto .8rem;border:1px solid var(--cizgi);border-radius:18px}
 }
+/* ---- ücretsiz sürüm: kilitler ve Yükselt ---- */
+.yukselt-btn{flex:none;border:0;background:linear-gradient(135deg,#f4a72a,#e8590c);color:#fff;font-weight:900;font-size:.8rem;border-radius:10px;padding:.4rem .65rem;cursor:pointer;box-shadow:0 3px 0 #b5470a;white-space:nowrap}
+.kilitli{position:relative;opacity:.55}
+.kilitli::after{content:"🔒";position:absolute;top:.3rem;right:.35rem;font-size:.8rem}
+.ucretsiz-not{margin:.4rem 0;padding:.55rem .75rem;border-radius:12px;background:#fff4e0;color:#7a4a00;font-weight:800;font-size:.88rem;text-align:center;cursor:pointer;border:1px dashed #f4a72a}
+.yk-liste{margin:.2rem 0 1rem;padding:0;list-style:none;display:flex;flex-direction:column;gap:.45rem;font-size:.95rem}
+.bilgi-kart .yk-liste li span{width:auto;height:auto;display:block;flex:1;font-weight:600;color:inherit;border-radius:0}
+.yk-kod{display:flex;gap:.5rem;margin-top:.5rem}
+.yk-kod input{flex:1;min-width:0;padding:.7rem;border-radius:12px;border:2px solid var(--cizgi);font:inherit;font-weight:800;text-align:center;letter-spacing:.06em;background:var(--zemin);color:var(--yazi)}
+.yk-satin{display:block;width:100%;padding:.85rem;font-size:1.1rem;font-weight:900;text-align:center;text-decoration:none;border-radius:14px;background:linear-gradient(135deg,#f4a72a,#e8590c);color:#fff;box-shadow:0 4px 0 #b5470a;border:0;cursor:pointer;font-family:inherit}
+.svMenuIc button em{font-style:normal;font-size:.62rem;font-weight:900;background:var(--sari);color:#1b0a0a;border-radius:6px;padding:.1rem .35rem;margin-left:auto}
+.yk-satin[aria-disabled="true"]{opacity:.6;cursor:default}
 </style>
 </head>
 <body>
@@ -566,7 +578,7 @@ main.bekle{visibility:hidden} /* seviye belli olana kadar içerik gizli: açıl�
   </div>
 </div>
 </div>
-<header><h1>Gramer<span>matik</span></h1><div class="ust-sag"><button class="cikis" id="cikis2" title="Çıkış yap">Çıkış</button><button class="yardim" id="yardim" aria-label="Nasıl çalışır?">?</button><button class="menuBtn" id="menuBtn" aria-label="Seviye menüsü">☰</button></div></header>
+<header><h1>Gramer<span>matik</span></h1><div class="ust-sag"><button class="yukselt-btn gizli" id="yukseltBtn">⭐ Yükselt</button><button class="cikis" id="cikis2" title="Çıkış yap">Çıkış</button><button class="yardim" id="yardim" aria-label="Nasıl çalışır?">?</button><button class="menuBtn" id="menuBtn" aria-label="Seviye menüsü">☰</button></div></header>
 
 <div class="bilgi kapan" id="bilgi" role="dialog" aria-labelledby="bilgiBaslik"><div class="bilgi-kart">
   <button class="kapat" id="bilgiKapat" aria-label="Kapat">✕</button>
@@ -608,6 +620,7 @@ main.bekle{visibility:hidden} /* seviye belli olana kadar içerik gizli: açıl�
   </section>
 
   <section id="alistirma" class="gizli">
+    <div class="ucretsiz-not gizli" id="ucretsizNot"></div>
     <div class="ust-bar"><button class="btn" data-git="kutu">◀ Plakalar</button><b>🎯 Pratik</b><button class="btn" data-git="ilerleme">📈 İlerlemem</button></div>
     <div class="mod">
       <button class="btn aktif" data-mod="tr">Türkçe → İngilizce</button>
@@ -818,6 +831,24 @@ main.bekle{visibility:hidden} /* seviye belli olana kadar içerik gizli: açıl�
     <li><span style="background:var(--mavi)">5</span><div>Her gün <b>10-15 dakika</b> düzenli çalış. “Bugün tekrar” sayısı sıfırlanana kadar devam et.</div></li>
   </ol>
   <button class="btn ana" id="kOnemliKapat" style="width:100%;margin-top:1rem;padding:.8rem;font-weight:900">Anladım, başlayalım</button>
+</div></div>
+<div class="bilgi kapan" id="yukselt" role="dialog" aria-labelledby="yukseltBaslik"><div class="bilgi-kart">
+  <button class="kapat" id="yukseltKapat" aria-label="Kapat">✕</button>
+  <h2 id="yukseltBaslik">⭐ Gramermatik'in tamamını aç</h2>
+  <p id="yukseltSebep" class="soluk" style="margin:-.4rem 0 .8rem;font-weight:700"></p>
+  <ul class="yk-liste">
+    <li>🧰 <span><b>Tüm kelime çubukları:</b> 100 fiil, 50 sıfat, 50 isim</span></li>
+    <li>🎯 <span><b>5.029 cümlenin hepsiyle</b> sınırsız pratik</span></li>
+    <li>🚀 <span><b>Pro Plus:</b> 2.505 kelime, cümle pratiği, zamanlar, kalıplar, phrasal verbs, Kelime Avı ve daha fazlası</span></li>
+    <li>🧒 <span><b>Çocuklara Özel:</b> resimli, sesli, oyunlu bölüm</span></li>
+    <li>♾️ <span>Tek seferlik ödeme, <b>ömür boyu</b> erişim</span></li>
+  </ul>
+  <a class="yk-satin" id="ykSatin" target="_blank" rel="noopener">🛒 Satın al</a>
+  <form class="yk-kod" id="ykKodForm" autocomplete="off">
+    <input id="ykKod" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="Kodum var: GM-XXXX-XXXX" maxlength="14" aria-label="Erişim kodu">
+    <button class="btn ana" type="submit" id="ykKodBtn">Aç</button>
+  </form>
+  <div class="kilit-mesaj" id="ykMesaj" role="alert"></div>
 </div></div>
 <div class="svSecim kapan" id="svSecim"><div class="svIc">
   <h2>Hoş geldin! 👋</h2><p>Hangi seviyeyle başlamak istersin? Daha sonra sağ üstteki ☰ menüden değiştirebilirsin.</p>

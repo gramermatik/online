@@ -5,7 +5,14 @@
   const SAYFA = { cocuk: "cocuk", orijinal: "kutu", pro: "pro" };
   let hedef = null, karsilandi = false;
 
+  // ücretsiz sürümde yalnız Gramermatik Orijinal açık; diğer seviyeler Yükselt penceresini açar
+  const KILITLI_AD = { cocuk: "Çocuklara Özel", pro: "Gramermatik Pro Plus" };
+  const kilitli = sv => window.UCRETSIZ && sv !== "orijinal";
+  if (window.UCRETSIZ) document.querySelectorAll('[data-svsec="cocuk"] b,[data-svsec="pro"] b,[data-svmenu="cocuk"],[data-svmenu="pro"]').forEach(b => b.insertAdjacentHTML("beforeend", " <em>🔒 Tam sürüm</em>"));
+  const yukselt = sv => window.yukseltAc && yukseltAc(`${KILITLI_AD[sv]} tam sürümde açılır.`);
+
   function uygula(sv){
+    if (kilitli(sv)) return yukselt(sv);
     depo.koy("seviye", sv);
     $("svSecim").classList.add("kapan");
     document.querySelector("main").classList.remove("bekle");
@@ -23,6 +30,7 @@
   document.querySelectorAll("[data-svmenu]").forEach(b => b.onclick = () => {
     menu.classList.add("kapan");
     if (b.dataset.svmenu === depo.al("seviye", null)) return;
+    if (kilitli(b.dataset.svmenu)) return yukselt(b.dataset.svmenu);
     hedef = b.dataset.svmenu;
     $("svOnayMetin").innerHTML = `<b>${AD[hedef]}</b> seviyesine geçiş yapmak istiyor musun?`;
     $("svOnay").classList.remove("kapan");
@@ -34,5 +42,5 @@
   $("cikis3").onclick = e => window.cikisYap && cikisYap(e);
 
   const kayitli = depo.al("seviye", null);
-  if (AD[kayitli]) uygula(kayitli); else { $("svSecim").classList.remove("kapan"); document.querySelector("main").classList.remove("bekle"); }
+  if (AD[kayitli] && !kilitli(kayitli)) uygula(kayitli); else { $("svSecim").classList.remove("kapan"); document.querySelector("main").classList.remove("bekle"); }
 })();

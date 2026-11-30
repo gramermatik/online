@@ -4,6 +4,23 @@ const SINIF = {fiil:"k",sifat:"m",isim:"s",soru:"k"};
 const depo = { al(k,d){try{const v=localStorage.getItem("gm_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}}, koy(k,v){try{localStorage.setItem("gm_"+k,JSON.stringify(v))}catch(e){} if(window.bulutKaydet) bulutKaydet(); } };
 
 let durum = depo.al("durum", {plaka:"fiil", satir:0, kelime:{fiil:0,sifat:0,isim:0,soru:0}});
+
+// --- Ücretsiz sürüm (kodu olmayan hesap; window.UCRETSIZ bulut.js'de belirlenir) ---
+// Her plakada listenin başındaki 10 kelime açık; pratikte toplam 100 cümle.
+const UCRETSIZ = !!window.UCRETSIZ, ACIK_KELIME = 10, UCRETSIZ_PRATIK = 100;
+const kelimeSayisi = k => UCRETSIZ ? Math.min(ACIK_KELIME, PLAKALAR[k].cubuk().length) : PLAKALAR[k].cubuk().length;
+if (UCRETSIZ) Object.keys(durum.kelime).forEach(k => { if (durum.kelime[k] >= ACIK_KELIME) durum.kelime[k] = 0; });
+let ucretsiz = depo.al("ucretsiz", {pratik:0});
+const pratikBitti = () => UCRETSIZ && ucretsiz.pratik >= UCRETSIZ_PRATIK;
+function ucretsizNotCiz(){
+  const n = $("ucretsizNot"); if (!n) return;
+  n.classList.toggle("gizli", !UCRETSIZ);
+  if (!UCRETSIZ) return;
+  const kalan = Math.max(0, UCRETSIZ_PRATIK - ucretsiz.pratik);
+  n.innerHTML = kalan ? `🎁 Ücretsiz pratik hakkın: <b>${kalan}</b> / ${UCRETSIZ_PRATIK} cümle · ⭐ Yükselt` : `🔒 Ücretsiz ${UCRETSIZ_PRATIK} cümleni bitirdin · ⭐ Yükselt`;
+}
+function pratikSay(){ if (!UCRETSIZ) return; ucretsiz.pratik++; depo.koy("ucretsiz", ucretsiz); ucretsizNotCiz(); }
+const yukselt = sebep => window.yukseltAc && yukseltAc(sebep);
 // (üst çubuktaki cümle sayısı kaldırıldı)
 
 // --- ses ---
@@ -130,12 +147,12 @@ $("plaka").onclick = e => {
   if(s){ durum.satir = +s.dataset.i; ciz(); soyle($("cEn").textContent,"en-US"); }
   else if(e.target.closest(".cubuk")) listeAc();
 };
-function kaydir(d){ const n = PLAKALAR[durum.plaka].cubuk().length; durum.kelime[durum.plaka] = (durum.kelime[durum.plaka]+d+n)%n; ciz(); }
+function kaydir(d){ const n = kelimeSayisi(durum.plaka); durum.kelime[durum.plaka] = (durum.kelime[durum.plaka]+d+n)%n; ciz(); }
 $("onceki").onclick = () => kaydir(-1);
 $("sonraki").onclick = () => kaydir(1);
 $("dinleEn").onclick = () => soyle($("cEn").textContent, "en-US");
 $("dinleTr").onclick = () => soyle($("cTr").textContent, "tr-TR");
-$("zar").onclick = () => { const l = TUM_CUMLELER.filter(c=>c.k===durum.plaka), c = l[Math.floor(Math.random()*l.length)]; durum.satir = c.s; durum.kelime[durum.plaka] = c.w; ciz(); };
+$("zar").onclick = () => { const l = TUM_CUMLELER.filter(c=>c.k===durum.plaka && c.w<kelimeSayisi(c.k)), c = l[Math.floor(Math.random()*l.length)]; durum.satir = c.s; durum.kelime[durum.plaka] = c.w; ciz(); };
 
 // Not: plakada sağa/sola kaydırmayla kelime değiştirme kaldırıldı (kullanıcı isteği).
 // Kelime sadece ◀ ▶ düğmeleri ve Çubuklar listesiyle değişir.
@@ -145,11 +162,13 @@ function listeAc(){ $("perde").classList.add("acik"); $("ara").value=""; listeCi
 function listeCiz(){
   const q = $("ara").value.toLocaleLowerCase("tr").trim();
   $("izgara").innerHTML = PLAKALAR[durum.plaka].cubuk().map((w,i)=>
-    (!q || w.en.includes(q) || w.tr.toLocaleLowerCase("tr").includes(q)) ? `<button data-i="${i}">${w.en}<small>${w.tr}</small></button>` : "").join("");
+    (!q || w.en.includes(q) || w.tr.toLocaleLowerCase("tr").includes(q)) ? `<button data-i="${i}"${i>=kelimeSayisi(durum.plaka)?' class="kilitli"':""}>${w.en}<small>${w.tr}</small></button>` : "").join("");
 }
 $("tumu").onclick = listeAc;
 $("ara").oninput = listeCiz;
-$("izgara").onclick = e => { const b = e.target.closest("button"); if(!b) return; durum.kelime[durum.plaka] = +b.dataset.i; $("perde").classList.remove("acik"); ciz(); };
+$("izgara").onclick = e => { const b = e.target.closest("button"); if(!b) return;
+  if(b.classList.contains("kilitli")) return yukselt(`Ücretsiz sürümde her plakanın ilk ${ACIK_KELIME} kelimesi açık. Bu kelime tam sürümde.`);
+  durum.kelime[durum.plaka] = +b.dataset.i; $("perde").classList.remove("acik"); ciz(); };
 $("perde").onclick = e => { if(e.target.id==="perde") $("perde").classList.remove("acik"); };
 
 // --- alıştırma ---
@@ -167,6 +186,17 @@ function rastgeleCumle(){
 }
 function yeniSoru(){
   $("qIpucu").classList.add("gizli"); $("qGunluk").classList.add("gizli");
+  ucretsizNotCiz();
+  if(pratikBitti()){
+    soruV = null;
+    $("qEtiket").textContent = "";
+    $("qMetin").textContent = `🎉 Ücretsiz ${UCRETSIZ_PRATIK} cümlelik pratiğini tamamladın!`;
+    $("qSec").innerHTML = `<div class="bos">5.029 cümlenin hepsiyle sınırsız pratik yapmak için Gramermatik'i yükselt.</div><button class="yk-satin" id="pratikYukselt" style="margin-top:.8rem">⭐ Yükselt</button>`;
+    $("pratikYukselt").onclick = () => yukselt();
+    $("qSonraki").classList.add("gizli");
+    yukselt(`Ücretsiz ${UCRETSIZ_PRATIK} cümlelik pratik hakkın doldu.`);
+    return;
+  }
   if(mod==="tekrar" && !yanlislar.length){
     soruV = null;
     $("qEtiket").textContent = "";
@@ -211,11 +241,12 @@ function yeniSoru(){
 }
 function puanCiz(){ $("pDogru").textContent=skor.dogru; $("pSeri").textContent=skor.seri; $("pRekor").textContent=skor.rekor; }
 $("qSec").onclick = e => {
-  if(soruV && soruV.yaz) return;
+  if(!soruV || soruV.yaz) return;
   const b = e.target.closest("button"); if(!b || !$("qSonraki").classList.contains("gizli")) return;
   const c = soruV.sec[+b.dataset.i], ok = c.en===soruV.dogru.en;
   [...$("qSec").children].forEach((x,i)=>{ if(soruV.sec[i].en===soruV.dogru.en) x.classList.add("dogru"); });
   const key = anahtar(soruV.a);
+  pratikSay();
   if(ok){ skor.dogru++; skor.seri++; skor.rekor=Math.max(skor.rekor,skor.seri); ogrenilen.add(key); yanlislar = yanlislar.filter(x=>x!==key); }
   else { b.classList.add("yanlis"); skor.seri=0; ogrenilen.delete(key); if(!yanlislar.includes(key)) yanlislar.push(key); if(navigator.vibrate) navigator.vibrate(120); }
   depo.koy("skor",skor); puanCiz(); kaydet();
@@ -261,6 +292,7 @@ function yazKontrol(){
   const kalan = s.durum === "yanlis" ? digerleri.filter(c => c !== soruV.dogru.en) : digerleri;
   if(kalan.length) html += `<div style="margin-top:.4rem;font-size:.92rem">Bunlar da doğru:</div><ul>${kalan.map(c=>`<li>${kacis(c)}</li>`).join("")}</ul>`;
   $("yazSonuc").innerHTML = `<div class="yaz-sonuc">${html}</div>`;
+  pratikSay();
   if(ok){ skor.dogru++; skor.seri++; skor.rekor=Math.max(skor.rekor,skor.seri); ogrenilen.add(key); yanlislar = yanlislar.filter(x=>x!==key); }
   else { skor.seri=0; ogrenilen.delete(key); if(!yanlislar.includes(key)) yanlislar.push(key); if(navigator.vibrate) navigator.vibrate(120); }
   depo.koy("skor",skor); puanCiz(); kaydet();
@@ -318,6 +350,8 @@ function sayfaAc(s){
 document.querySelectorAll("nav.alt button").forEach(b=>b.onclick=()=>sayfaAc(b.dataset.sayfa));
 document.querySelectorAll("[data-git]").forEach(b=>b.onclick=()=>sayfaAc(b.dataset.git));
 $("pratikYap").onclick = () => sayfaAc("alistirma");
+$("ucretsizNot").onclick = () => yukselt();
+if (UCRETSIZ) $("pratikYap").innerHTML = `🎯 PRATİK YAP <small>5.029 cümle · ${UCRETSIZ_PRATIK} ücretsiz</small>`;
 kaydet();
 
 // --- nasıl çalışır penceresi: 5 sn sonra kendiliğinden kapanır ---
