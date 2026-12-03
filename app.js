@@ -26,15 +26,16 @@ const yukselt = sebep => window.yukseltAc && yukseltAc(sebep);
 // --- ses ---
 // Android uygulaması içinde telefonun kendi ses motoru (Capacitor eklentisi) kullanılır
 const yerelSes = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins.TextToSpeech;
-function soyle(metin, dil){
+function soyle(metin, dil, hiz){
+  const oran = hiz || (dil==="en-US" ? .9 : 1);
   if(yerelSes){
-    yerelSes.stop().catch(()=>{}).finally(()=> yerelSes.speak({text:metin, lang:dil, rate: dil==="en-US" ? .9 : 1, category:"playback"}).catch(()=>{}));
+    yerelSes.stop().catch(()=>{}).finally(()=> yerelSes.speak({text:metin, lang:dil, rate: oran, category:"playback"}).catch(()=>{}));
     return;
   }
   if(!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(metin);
-  u.lang = dil; u.rate = dil==="en-US" ? .9 : 1;
+  u.lang = dil; u.rate = oran;
   const ses = speechSynthesis.getVoices().find(v=>v.lang.replace("_","-").startsWith(dil.slice(0,2)));
   if(ses) u.voice = ses;
   speechSynthesis.speak(u);
@@ -206,15 +207,24 @@ function yeniSoru(){
     return;
   }
   const a = rastgeleCumle(), p = PLAKALAR[a.k], dogru = cumle(a.k,a.s,p.cubuk()[a.w]);
-  if(mod==="yaz"){
-    soruV = {dogru, sec:[], a, yaz:true};
-    $("qEtiket").textContent = "Bu cümleyi İngilizce yaz";
-    $("qMetin").textContent = dogru.tr;
+  if(mod==="yaz" || mod==="dinle"){
+    const dinle = mod==="dinle";
+    soruV = {dogru, sec:[], a, yaz:true, dinle};
+    $("qEtiket").textContent = dinle ? "🎧 Dinle, duyduğun cümleyi İngilizce yaz" : "Bu cümleyi İngilizce yaz";
+    if(dinle){
+      $("qMetin").innerHTML = `<div class="dinle-dugmeler"><button class="btn ana" type="button" id="dinleTekrar">🔊 Tekrar dinle</button><button class="btn" type="button" id="dinleYavas">🐢 Yavaş</button></div>`;
+      $("dinleTekrar").onclick = () => soyle(dogru.en, "en-US");
+      $("dinleYavas").onclick = () => soyle(dogru.en, "en-US", .55);
+      setTimeout(() => soyle(dogru.en, "en-US"), 250);
+    } else $("qMetin").textContent = dogru.tr;
     $("qSec").innerHTML = `<form class="yaz-form" id="yazForm" autocomplete="off"><input id="yazGir" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="İngilizcesini yaz…" aria-label="Cevabın"><button class="btn ana" type="submit" id="yazKontrol">Kontrol et</button></form><button class="btn ipucu-btn" type="button" id="yazIpucuBtn"></button><div id="yazIpucu" class="ipucu-kutu"></div><div id="yazSonuc"></div>`;
     $("qSonraki").classList.add("gizli");
     $("yazForm").onsubmit = e => { e.preventDefault(); yazKontrol(); };
     const kip = IPUCU[a.k][a.s], kel = dogru.en.replace(/[.?!]$/, "").split(" ").length;
-    ipucuKur($("yazIpucu"), $("yazIpucuBtn"), [
+    ipucuKur($("yazIpucu"), $("yazIpucuBtn"), dinle ? [
+      `Türkçesi: ${kacis(dogru.tr)} <span class="soluk">(${kel} kelime)</span>`,
+      `<span class="iskelet">${kacis(iskelet(dogru.en, Math.ceil(kel / 2)))}</span>`,
+    ] : [
       `${kacis(kip)} <span class="soluk">(${kel} kelime)</span>`,
       `<span class="iskelet">${kacis(iskelet(dogru.en, Math.ceil(kel / 2)))}</span>`,
     ]);
@@ -291,6 +301,11 @@ function yazKontrol(){
   else html = `<b>❌ Doğrusu:</b>${kacis(soruV.dogru.en)}`;
   const kalan = s.durum === "yanlis" ? digerleri.filter(c => c !== soruV.dogru.en) : digerleri;
   if(kalan.length) html += `<div style="margin-top:.4rem;font-size:.92rem">Bunlar da doğru:</div><ul>${kalan.map(c=>`<li>${kacis(c)}</li>`).join("")}</ul>`;
+  if(soruV.dinle){
+    html = s.durum === "yanlis" ? `<b>❌ Duyduğun cümle:</b>${kacis(soruV.dogru.en)}` : s.durum === "dogru" ? `<b>✅ Doğru!</b>${kacis(soruV.dogru.en)}` : `<b>✅ Doğru, küçük bir fark var. Duyduğun cümle:</b>${kacis(soruV.dogru.en)}`;
+    html += `<div style="margin-top:.4rem;font-size:.92rem">Türkçesi: ${kacis(soruV.dogru.tr)}</div>`;
+    $("qMetin").textContent = soruV.dogru.en;
+  }
   $("yazSonuc").innerHTML = `<div class="yaz-sonuc">${html}</div>`;
   pratikSay();
   if(ok){ skor.dogru++; skor.seri++; skor.rekor=Math.max(skor.rekor,skor.seri); ogrenilen.add(key); yanlislar = yanlislar.filter(x=>x!==key); }
@@ -304,7 +319,7 @@ function yazKontrol(){
   $("yazKontrol").focus();
 }
 $("qSonraki").onclick = yeniSoru;
-$("qDinle").onclick = () => soruV && (mod==="en" ? soyle(soruV.dogru.en,"en-US") : soyle(soruV.dogru.tr,"tr-TR"));
+$("qDinle").onclick = () => soruV && (mod==="en" || mod==="dinle" ? soyle(soruV.dogru.en,"en-US") : soyle(soruV.dogru.tr,"tr-TR"));
 const modDugmeleri = document.querySelectorAll("[data-mod]");
 modDugmeleri.forEach(b=>b.onclick=()=>{ mod=b.dataset.mod; modDugmeleri.forEach(x=>x.classList.toggle("aktif",x===b)); yeniSoru(); });
 
