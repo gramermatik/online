@@ -304,6 +304,29 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 .ky-satir span:nth-child(2){flex:1}.ky-satir small{display:block;color:var(--soluk)}
 .ky-lbtn{margin-top:.6rem;background:#fff;color:#1e3a8a}
 .ky-lbas{background:linear-gradient(135deg,#0f766e,#2563eb)}
+/* ---------- Harf Çemberi ---------- */
+.hc-giris{text-align:center;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border-radius:22px;padding:1.4rem 1rem}
+.hc-giris h2{margin:.2rem 0 .4rem;font-size:1.8rem;font-weight:900}
+.hc-giris ul{text-align:left;margin:.6rem auto 1rem;max-width:22rem;padding-left:1.1rem;line-height:1.5;font-size:.92rem}
+.hc-giris .ky-lbtn{color:#7c3aed}
+.hc-cember{position:relative;width:min(100%,19rem);aspect-ratio:1;margin:.2rem auto .6rem}
+.hc-harf{position:absolute;transform:translate(-50%,-50%);width:1.9rem;height:1.9rem;border-radius:50%;background:#1e3a8a;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.9rem;transition:transform .2s}
+.hc-harf.dogru{background:#22c55e}.hc-harf.yanlis{background:#ef4444}.hc-harf.pas{background:#facc15;color:#1e1b4b}
+.hc-harf.su{transform:translate(-50%,-50%) scale(1.35);box-shadow:0 0 0 3px #fff,0 0 0 6px #7c3aed}
+.hc-orta{position:absolute;inset:22%;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hc-orta b{font-size:3.2rem;line-height:1}.hc-orta small{font-weight:800;opacity:.9}
+.hc-soru{background:var(--kart);border:2px solid #7c3aed;border-radius:18px;padding:.8rem;text-align:center}
+.hc-soru small{display:inline-block;background:#ede9fe;color:#5b21b6;border-radius:8px;padding:.1rem .5rem;font-weight:900;font-size:.75rem;margin-bottom:.3rem}
+.hc-soru b{display:block;font-size:1.3rem;line-height:1.3}
+.hc-orn{margin-top:.3rem;font-size:.85rem;color:var(--soluk);font-style:italic}
+.hc-kalip{display:flex;justify-content:center;gap:.25rem;margin-top:.6rem;flex-wrap:wrap}
+.hc-kalip span{width:1.6rem;height:1.9rem;border-bottom:3px solid #1e3a8a;font-weight:900;font-size:1.15rem;display:flex;align-items:center;justify-content:center}
+.hc-kalip span.acik{color:#7c3aed}
+.hc-form{display:flex;gap:.4rem;margin-top:.6rem}
+.hc-form input{flex:1;min-width:0;font:inherit;font-weight:800;font-size:1.1rem;padding:.7rem .8rem;border-radius:14px;border:2px solid var(--cizgi)}
+.hc-dugmeler{display:flex;gap:.4rem;margin-top:.4rem}.hc-dugmeler .btn{flex:1}
+.kv-saat.az{color:#ef4444}
+.hc-sonuc,.hc-lbas{background:linear-gradient(135deg,#7c3aed,#db2777)}
 /* ---------- Kelime Avı ---------- */
 .kv-rekor{min-width:4.5rem;text-align:right;font-weight:900;font-size:.85rem;color:#b7791f}
 .kv-giris{text-align:center;background:linear-gradient(135deg,#1e3a8a,#7c3aed);color:#fff;border-radius:22px;padding:1.4rem 1rem}
@@ -683,6 +706,7 @@ main.bekle{visibility:hidden} /* seviye belli olana kadar içerik gizli: açıl�
       <button class="pro-kart" data-pro="phrasal"><i>🔗</i><b>Phrasal Verbs</b><small>En çok kullanılan öbek fiiller, görsellerle</small></button>
       <button class="pro-kart" data-pro="kavi"><i>🔤</i><b>Kelime Avı</b><small>Anlamlardan kelimeyi bul, harf al, rekor kır</small></button>
       <button class="pro-kart" data-pro="yakala"><i>🎯</i><b>Kelime Yakala</b><small>Düşen kelimelerden doğrusunu yakala, hızlan, rekor kır</small></button>
+      <button class="pro-kart" data-pro="harf"><i>🔠</i><b>Harf Çemberi</b><small>A'dan Z'ye her harf bir kelime, pas geç, süreyi yen</small></button>
       <button class="pro-kart" data-pro="hata"><i>⚠️</i><b>Sık Yaptığımız Hatalar</b><small>Hatanı bul, doğrusunu öğren, oyunla pekiştir</small></button>
     </div>
   </section>
@@ -799,6 +823,10 @@ main.bekle{visibility:hidden} /* seviye belli olana kadar içerik gizli: açıl�
     <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>🎯 Kelime Yakala</b><span class="kv-rekor" id="kyRekor"></span></div>
     <div id="kyAlan"></div>
   </section>
+  <section id="harf" class="gizli">
+    <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>🔠 Harf Çemberi</b><span class="kv-rekor" id="hcRekor"></span></div>
+    <div id="hcAlan"></div>
+  </section>
   <section id="kelime" class="gizli">
     <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>📚 Kelime Ezberle</b><span style="width:4.5rem"></span></div>
     <div class="kelime-ust">
@@ -876,7 +904,7 @@ main.bekle{visibility:hidden} /* seviye belli olana kadar içerik gizli: açıl�
   <ul class="yk-liste">
     <li>🧰 <span><b>Tüm kelime çubukları:</b> 100 fiil, 50 sıfat, 50 isim</span></li>
     <li>🎯 <span><b>5.029 cümlenin hepsiyle</b> sınırsız pratik</span></li>
-    <li>🚀 <span><b>Pro Plus:</b> 2.505 kelime, cümle pratiği, zamanlar, kalıplar, phrasal verbs, Kelime Avı, Kelime Yakala ve daha fazlası</span></li>
+    <li>🚀 <span><b>Pro Plus:</b> 2.505 kelime, cümle pratiği, zamanlar, kalıplar, phrasal verbs, Kelime Avı, Kelime Yakala, Harf Çemberi ve daha fazlası</span></li>
     <li>🧒 <span><b>Çocuklara Özel:</b> resimli, sesli, oyunlu bölüm</span></li>
     <li>♾️ <span>Tek seferlik ödeme, <b>ömür boyu</b> erişim</span></li>
   </ul>

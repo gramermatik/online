@@ -920,3 +920,191 @@
   window.yakalaAc = () => { if (!oyun) giris(); };
   window.yakalaDur = () => { if (oyun) { cancelAnimationFrame(kare); oyun = null; } };
 })();
+
+// ---------- Harf Çemberi: alfabenin her harfi için bir kelime; Türkçe anlamdan İngilizcesini yaz, bilmediğini pas geç ----------
+(function(){
+  if (typeof KELIMELER === "undefined" || !$("hcAlan")) return;
+  const kac = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const SURE = 240, TAM = 100, HARF_CEZA = 25;
+  const mastar = kok => kok + (/[aıou][^aeıioöuü]*$/.test(kok) ? "mak" : "mek");
+  // kolay: plaka kelimeleri + Çocuklara Özel; orta: B1. Yalnız tek kelimelik, harf içeren İngilizceler.
+  function havuzKur(sv){
+    const liste = [], gor = new Set();
+    const ekle = (en, tr, emoji, orn) => { if (typeof en !== "string" || !tr) return; en = en.replace(/^(a|an) /, "").toLowerCase(); if (!/^[a-z]{2,}$/.test(en) || gor.has(en)) return; gor.add(en); liste.push({ en, tr, emoji, orn }); };
+    if (sv === "kolay") {
+      const al = (x, i, a) => Array.isArray(x) ? x[i] : x[a];
+      if (typeof FIILLER !== "undefined") FIILLER.forEach(f => ekle(al(f, 0, "en"), mastar(al(f, 1, "tr"))));
+      if (typeof SIFATLAR !== "undefined") SIFATLAR.forEach(x => ekle(al(x, 0, "en"), al(x, 1, "tr")));
+      if (typeof ISIMLER !== "undefined") ISIMLER.forEach(x => ekle(al(x, 0, "en"), al(x, 1, "tr")));
+      if (typeof COCUK !== "undefined") COCUK.forEach(t => t.k.forEach(k => ekle(k[1], k[2], k[0])));
+    } else KELIMELER.filter(k => k.sv === "B1").forEach(k => ekle(k.en, k.tr, "", k.ornEn));
+    return liste;
+  }
+  const HARFLER = "abcdefghijklmnopqrstuvwxyz".split("");
+  let rekor = depo.al("harfCemberi", { kolay: 0, orta: 0 }), seviye = "kolay", oyun = null, saat = null;
+  const rekorYaz = () => { $("hcRekor").textContent = rekor[seviye] ? `🏆 ${rekor[seviye]}` : ""; };
+  const sb = () => window.gmSb, L = () => window.gmLider;
+  let liderSekme = false;
+
+  function giris(){
+    clearInterval(saat); oyun = null; rekorYaz();
+    $("hcAlan").innerHTML = `<div class="hc-giris"><div style="font-size:2.6rem">🔠</div><h2>Harf Çemberi</h2>
+      <ul><li>Alfabenin her harfi için bir kelime sorulur. Cevap <b>o harfle başlar</b> (bazen o harfi <b>içerir</b>).</li>
+      <li>Türkçe anlamına bak, İngilizcesini yaz. Harf sayısı baştan görünür.</li>
+      <li><b>Harf al</b> bir harf açar ama kelimenin puanı ${HARF_CEZA} düşer. Yanlış cevapta bir harf açılır ve bir hakkın daha olur.</li>
+      <li>Bilmiyorsan <b>Pas</b> de, tur bitince o harfe geri dönersin. Toplam süren <b>4 dakika</b>.</li></ul>
+      <div class="ky-sv">${[["kolay", "🟢 Kolay"], ["orta", "🟡 Orta (B1)"]].map(([s, a]) => `<button data-hcsv="${s}" class="${s === seviye ? "aktif" : ""}">${a}</button>`).join("")}</div>
+      <button class="ky-basla" id="hcBasla">▶ Başla</button><div><button class="ky-basla ky-lbtn" id="hcLider">🏅 Liderlik tablosu</button></div>
+      ${rekor[seviye] ? `<div style="margin-top:.8rem">${seviye === "kolay" ? "Kolay" : "Orta"} rekorun: <b>${rekor[seviye]}</b> puan</div>` : ""}</div>`;
+    $("hcAlan").querySelectorAll("[data-hcsv]").forEach(b => b.onclick = () => { seviye = b.dataset.hcsv; giris(); });
+    $("hcBasla").onclick = basla; $("hcLider").onclick = liderlik;
+  }
+
+  function basla(){
+    const h = havuzKur(seviye), sorular = [];
+    HARFLER.forEach(harf => {
+      let aday = h.filter(k => k.en[0] === harf), tip = "bas";
+      if (!aday.length) { aday = h.filter(k => k.en.includes(harf)); tip = "icer"; }
+      if (!aday.length) return;
+      sorular.push({ harf, tip, k: aday[Math.floor(Math.random() * aday.length)], durum: "bekle", acik: new Set(), hak: 2, puan: 0 });
+    });
+    oyun = { sorular, sira: 0, puan: 0, kalan: SURE, seviye };
+    $("hcAlan").innerHTML = `<div class="ky-ust"><span class="kv-saat" id="hcSaat"></span><span class="ky-puan" id="hcPuan">0 puan</span></div>
+      <div class="hc-cember" id="hcCember">${sorular.map((s, i) => `<span class="hc-harf" data-i="${i}">${s.harf.toUpperCase()}</span>`).join("")}<div class="hc-orta" id="hcOrta"></div></div>
+      <div class="hc-soru"><small id="hcTip"></small><b id="hcAnlam"></b><div class="hc-orn" id="hcOrn"></div><div class="hc-kalip" id="hcKalip"></div></div>
+      <form class="hc-form" id="hcForm" autocomplete="off"><input id="hcGir" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="İngilizcesini yaz…"><button class="btn ana">Gönder</button></form>
+      <div class="hc-dugmeler"><button class="btn" id="hcHarfAl" type="button">💡 Harf al</button><button class="btn" id="hcPas" type="button">⏭ Pas</button></div>
+      <div class="ky-mesaj" id="hcMesaj"></div>`;
+    cemberDiz();
+    $("hcForm").onsubmit = e => { e.preventDefault(); cevapla(); };
+    $("hcHarfAl").onclick = harfAl; $("hcPas").onclick = pas;
+    sureYaz();
+    clearInterval(saat);
+    saat = setInterval(() => { if (!oyun) return; oyun.kalan--; sureYaz(); if (oyun.kalan <= 0) bitir(true); }, 1000);
+    soru();
+  }
+  function cemberDiz(){
+    const n = oyun.sorular.length;
+    $("hcCember").querySelectorAll(".hc-harf").forEach((el, i) => {
+      const a = -Math.PI / 2 + (2 * Math.PI * i) / n;
+      el.style.left = (50 + 44 * Math.cos(a)) + "%"; el.style.top = (50 + 44 * Math.sin(a)) + "%";
+    });
+  }
+  const sureYaz = () => { const k = Math.max(0, oyun.kalan); $("hcSaat").textContent = `⏱ ${Math.floor(k / 60)}:${String(k % 60).padStart(2, "0")}`; $("hcSaat").classList.toggle("az", k <= 30); };
+  const su = () => oyun.sorular[oyun.sira];
+  function harfleriCiz(){
+    oyun.sorular.forEach((s, i) => { const el = $("hcCember").querySelector(`[data-i="${i}"]`); el.className = "hc-harf " + s.durum + (i === oyun.sira && s.durum === "bekle" || i === oyun.sira && s.durum === "pas" ? " su" : ""); });
+  }
+  function kalipCiz(goster){
+    const s = su();
+    $("hcKalip").innerHTML = s.k.en.split("").map((c, i) => `<span class="${goster || s.acik.has(i) ? "acik" : ""}">${goster || s.acik.has(i) ? c.toUpperCase() : ""}</span>`).join("");
+  }
+  function soru(){
+    const s = su();
+    harfleriCiz();
+    $("hcOrta").innerHTML = `<b>${s.harf.toUpperCase()}</b><small>${oyun.sorular.filter(x => x.durum === "dogru").length} / ${oyun.sorular.length}</small>`;
+    $("hcTip").textContent = s.tip === "bas" ? `${s.harf.toUpperCase()} harfiyle başlıyor` : `İçinde ${s.harf.toUpperCase()} harfi var`;
+    $("hcAnlam").textContent = (s.k.emoji ? s.k.emoji + " " : "") + s.k.tr;
+    const orn = s.k.orn ? s.k.orn.replace(new RegExp(`\\b${s.k.en}\\w*`, "i"), "_____") : "";
+    $("hcOrn").textContent = orn && orn !== s.k.orn ? orn : "";
+    kalipCiz(false);
+    $("hcMesaj").textContent = "";
+    $("hcGir").value = ""; $("hcGir").readOnly = false;
+    document.querySelectorAll("#hcForm button,#hcHarfAl,#hcPas").forEach(b => b.disabled = false);
+    $("hcHarfAl").disabled = s.acik.size >= s.k.en.length - 1;
+    setTimeout(() => $("hcGir") && $("hcGir").focus(), 30);
+  }
+  function harfAc(){
+    const s = su(), kapali = [...s.k.en].map((c, i) => i).filter(i => !s.acik.has(i));
+    if (kapali.length <= 1) return false;
+    s.acik.add(kapali[0]); return true; // soldan sağa açılır
+  }
+  function harfAl(){ if (!oyun) return; if (harfAc()) { kalipCiz(false); $("hcHarfAl").disabled = su().acik.size >= su().k.en.length - 1; } $("hcGir").focus(); }
+  function cevapla(){
+    if (!oyun) return;
+    const s = su(), g = $("hcGir").value.trim().toLowerCase().replace(/^(to|a|an) /, "");
+    if (!g) return $("hcGir").focus();
+    if (g === s.k.en) {
+      s.durum = "dogru"; s.puan = Math.max(HARF_CEZA, TAM - s.acik.size * HARF_CEZA); oyun.puan += s.puan;
+      $("hcPuan").textContent = `${oyun.puan} puan`;
+      $("hcMesaj").textContent = `✅ Doğru! +${s.puan}`;
+      kalipCiz(true); soyle(s.k.en, "en-US"); kilitle(); setTimeout(ilerle, 1100);
+    } else if (--s.hak > 0) {
+      harfAc(); kalipCiz(false);
+      $("hcMesaj").textContent = "❌ Olmadı, bir harf açıldı. Bir hakkın daha var.";
+      $("hcGir").value = ""; $("hcGir").focus();
+      if (navigator.vibrate) navigator.vibrate(80);
+    } else {
+      s.durum = "yanlis";
+      $("hcMesaj").textContent = `❌ Doğrusu: ${s.k.en}`;
+      kalipCiz(true); soyle(s.k.en, "en-US"); kilitle(); setTimeout(ilerle, 1700);
+      if (navigator.vibrate) navigator.vibrate(120);
+    }
+  }
+  function pas(){ if (!oyun) return; su().durum = "pas"; ilerle(); }
+  function kilitle(){ $("hcGir").readOnly = true; document.querySelectorAll("#hcForm button,#hcHarfAl,#hcPas").forEach(b => b.disabled = true); harfleriCiz(); }
+  function ilerle(){
+    if (!oyun) return;
+    const n = oyun.sorular.length;
+    for (let d = 1; d <= n; d++) { const i = (oyun.sira + d) % n, x = oyun.sorular[i]; if (x.durum === "bekle" || x.durum === "pas") { oyun.sira = i; return soru(); } }
+    bitir(false);
+  }
+
+  function bitir(sureBitti){
+    clearInterval(saat);
+    if (!oyun) return;
+    const o = oyun, yeni = o.puan > (rekor[o.seviye] || 0);
+    if (yeni) rekor[o.seviye] = o.puan;
+    depo.koy("harfCemberi", rekor); rekorYaz();
+    const dogru = o.sorular.filter(s => s.durum === "dogru").length;
+    const ikon = { dogru: "✅", yanlis: "❌", pas: "⏭", bekle: "⏭" };
+    $("hcAlan").innerHTML = `<div class="ky-sonuc hc-sonuc"><div style="font-size:2.6rem">${yeni ? "🏆" : "🔠"}</div><div>${sureBitti ? "⏰ Süre doldu!" : "Çember tamamlandı!"}</div><h2>${o.puan} puan</h2>
+        <div>${dogru} / ${o.sorular.length} harf · ${o.seviye === "kolay" ? "Kolay" : "Orta"}${yeni && o.puan > 0 ? " · <b>Yeni rekor!</b>" : ""}</div>
+        <div class="kv-dugmeler" style="margin-top:.9rem"><button class="ky-basla" id="hcTekrar">🔁 Yeniden oyna</button><button class="ky-basla ky-lbtn" id="hcSLider" style="margin-top:0">🏅 Liderlik</button></div><div id="hcGonder"></div></div>
+      <div class="ky-liste">${o.sorular.map(s => `<div class="ky-satir" data-hcoku="${kac(s.k.en)}"><span>${ikon[s.durum]}</span><span><b>${s.harf.toUpperCase()} · ${kac(s.k.en)}</b><small>${kac(s.k.tr)}</small></span><span>🔊</span></div>`).join("")}</div>`;
+    if (yeni && o.puan > 0 && typeof window.konfetiYagdir === "function") window.konfetiYagdir();
+    $("hcTekrar").onclick = basla; $("hcSLider").onclick = () => { liderSekme = false; liderlik(); };
+    puanGonder(o.puan, o.seviye, $("hcGonder"));
+    oyun = null;
+  }
+  $("hcAlan").addEventListener("click", e => { const s = e.target.closest("[data-hcoku]"); if (s) soyle(s.dataset.hcoku, "en-US"); });
+
+  // ---------- Liderlik: seviye başına ayrı (Supabase: harf_cemberi_* fonksiyonları; takma ad ortak) ----------
+  async function puanGonder(puan, sv, kutu){
+    if (puan <= 0 || !kutu || !sb() || !L()) return;
+    kutu.innerHTML = `<div class="kv-adform"><small>Puanın liderlik tablosuna gönderiliyor…</small></div>`;
+    const gonder = async () => {
+      const { data, error } = await sb().rpc("harf_cemberi_skor_kaydet", { p_seviye: sv, p_puan: puan });
+      kutu.innerHTML = !error && data === "tamam" ? `<div class="kv-adform">✅ Puanın <b>${kac(L().adi())}</b> adıyla liderlik tablosuna kaydedildi.</div>`
+        : `<div class="kv-adform"><small>${error ? "Liderlik tablosuna şu an ulaşılamıyor." : "Puan liderlik tablosuna kaydedilemedi."}</small></div>`;
+    };
+    if (await L().adGetir()) gonder(); else L().adFormu(kutu, gonder);
+  }
+  async function liderlik(){
+    clearInterval(saat); oyun = null;
+    $("hcAlan").innerHTML = `<div class="kv-lider"><div class="kv-lbas hc-lbas"><div style="font-size:2.4rem">🏅</div><h2>Liderlik Tablosu</h2><p>Harf Çemberi · ${seviye === "kolay" ? "🟢 Kolay" : "🟡 Orta"}</p></div>
+      <div class="kv-sekme"><button class="${seviye === "kolay" ? "aktif" : ""}" data-hcls="kolay">🟢 Kolay</button><button class="${seviye === "orta" ? "aktif" : ""}" data-hcls="orta">🟡 Orta</button></div>
+      <div class="kv-sekme"><button class="${liderSekme ? "" : "aktif"}" data-hcs="0">📅 Bu hafta</button><button class="${liderSekme ? "aktif" : ""}" data-hcs="1">🏆 Tüm zamanlar</button></div>
+      <div id="hcLListe"><div class="kv-lbos">Yükleniyor…</div></div><div id="hcLAd"></div>
+      <div class="kv-dugmeler"><button class="btn ana" id="hcLOyna">▶ Oyna</button><button class="btn" id="hcLGeri">◀ Geri</button></div></div>`;
+    $("hcLOyna").onclick = basla; $("hcLGeri").onclick = giris;
+    document.querySelectorAll("[data-hcs]").forEach(b => b.onclick = () => { liderSekme = b.dataset.hcs === "1"; liderlik(); });
+    document.querySelectorAll("[data-hcls]").forEach(b => b.onclick = () => { seviye = b.dataset.hcls; rekorYaz(); liderlik(); });
+    if (!sb() || !L()) { $("hcLListe").innerHTML = `<div class="kv-lbos">Liderlik tablosu için internet bağlantısı gerekli.</div>`; return; }
+    const [{ data, error }, ad] = await Promise.all([sb().rpc("harf_cemberi_liderlik", { p_seviye: seviye, p_tum: liderSekme }), L().adGetir()]);
+    if (!$("hcLListe")) return;
+    if (error) { $("hcLListe").innerHTML = `<div class="kv-lbos">Liderlik tablosu şu an yüklenemedi. Biraz sonra tekrar dene.</div>`; return; }
+    const madalya = s => s === 1 ? "🥇" : s === 2 ? "🥈" : s === 3 ? "🥉" : s;
+    const ilk = (data || []).filter(x => x.sira <= 20), ben = (data || []).find(x => x.ben && x.sira > 20);
+    $("hcLListe").innerHTML = ilk.length
+      ? ilk.map(x => `<div class="kv-lsatir${x.ben ? " ben" : ""}${x.sira <= 3 ? " ust" : ""}"><span class="kv-lsira">${madalya(x.sira)}</span><span class="kv-lad">${kac(x.ad)}${x.ben ? " (sen)" : ""}</span><b>${x.puan}</b></div>`).join("")
+        + (ben ? `<div class="kv-lara">⋯</div><div class="kv-lsatir ben"><span class="kv-lsira">${ben.sira}</span><span class="kv-lad">${kac(ben.ad)} (sen)</span><b>${ben.puan}</b></div>` : "")
+      : `<div class="kv-lbos">${liderSekme ? "Henüz kimse puan almadı." : "Bu hafta henüz kimse oynamadı."} İlk sen ol! 🚀</div>`;
+    const adKutu = $("hcLAd");
+    if (ad) { adKutu.innerHTML = `<div class="kv-adim">Takma adın: <b>${kac(ad)}</b> <button class="kv-link" id="hcAdDegis">✏️ değiştir</button></div>`; $("hcAdDegis").onclick = () => L().adFormu(adKutu, liderlik); }
+    else L().adFormu(adKutu, liderlik);
+  }
+
+  window.harfCemberiAc = () => { if (!oyun) giris(); };
+  window.harfCemberiDur = () => { if (oyun) { clearInterval(saat); oyun = null; } };
+})();
