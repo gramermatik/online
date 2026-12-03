@@ -768,3 +768,115 @@
   // sayfadan çıkınca (geri düğmesi ya da ☰ menüden seviye değişimi) oyun sessizce biter, süre arkada akmaz
   window.kelimeAviDur = () => { if (oyun) { clearInterval(saat); oyun = null; } };
 })();
+
+// ---------- Kelime Yakala: Türkçe anlam üstte, İngilizce kelimeler yukarıdan düşer; doğrusunu yere düşmeden yakala ----------
+(function(){
+  if (typeof KELIMELER === "undefined" || !$("kyAlan")) return;
+  const kac = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const CAN = 3, SERIT = [18, 50, 82];
+  let rekor = depo.al("kelimeYakala", { rekor: 0, oyun: 0 }), seviye = "hepsi", oyun = null, kare = null;
+  const rekorYaz = () => { $("kyRekor").textContent = rekor.rekor ? `🏆 ${rekor.rekor}` : ""; };
+  const karistir = d => { for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } return d; };
+  const havuz = () => KELIMELER.filter(k => seviye === "hepsi" || k.sv === seviye);
+
+  function giris(){
+    rekorYaz();
+    $("kyAlan").innerHTML = `<div class="ky-giris"><div style="font-size:2.6rem">🎯</div><h2>Kelime Yakala</h2>
+      <ul><li>Üstte bir <b>Türkçe anlam</b> görünür.</li><li>Yukarıdan İngilizce kelimeler düşer. <b>Doğru kelimeye dokun</b>, yere düşmeden yakala.</li>
+      <li>Yanlış kelimeye dokunursan ya da doğrusunu kaçırırsan bir ❤️ gider. 3 canın var.</li><li>Her 5 doğruda kelimeler hızlanır. Hızlandıkça puan artar.</li></ul>
+      <div class="ky-sv">${["hepsi", "B1", "B2", "C1"].map(s => `<button data-kysv="${s}" class="${s === seviye ? "aktif" : ""}">${s === "hepsi" ? "Tümü" : s}</button>`).join("")}</div>
+      <button class="ky-basla" id="kyBasla">▶ Başla</button>${rekor.rekor ? `<div style="margin-top:.8rem">Rekorun: <b>${rekor.rekor}</b> puan</div>` : ""}</div>`;
+    $("kyAlan").querySelectorAll("[data-kysv]").forEach(b => b.onclick = () => { seviye = b.dataset.kysv; giris(); });
+    $("kyBasla").onclick = basla;
+  }
+
+  function basla(){
+    oyun = { puan: 0, can: CAN, dogru: 0, hiz: 1, sonuc: [], kelimeler: [], hedef: null, kilit: false, son: performance.now() };
+    $("kyAlan").innerHTML = `<div class="ky-ust"><span class="ky-can" id="kyCan"></span><span class="ky-puan" id="kyPuan">0 puan</span></div>
+      <div class="ky-hedef"><small>Bu anlama gelen kelimeyi yakala</small><b id="kyHedef"></b></div>
+      <div class="ky-sahne" id="kySahne"><div class="ky-seviye" id="kySeviye"></div><div class="ky-zemin"></div></div><div class="ky-mesaj" id="kyMesaj"></div>`;
+    $("kySahne").addEventListener("pointerdown", dokun);
+    ustCiz(); tur();
+    oyun.son = performance.now(); kare = requestAnimationFrame(dongu);
+  }
+  const ustCiz = () => { $("kyCan").textContent = "❤️".repeat(oyun.can) + "🤍".repeat(CAN - oyun.can); $("kyPuan").textContent = `${oyun.puan} puan`; };
+
+  function tur(){
+    if (!oyun) return;
+    const p = havuz(), h = p[Math.floor(Math.random() * p.length)];
+    const yanlislar = karistir(p.filter(k => k.en !== h.en && k.tr !== h.tr)).slice(0, 2);
+    oyun.hedef = h; oyun.kilit = false;
+    $("kyHedef").textContent = h.tr;
+    $("kySahne").querySelectorAll(".ky-kelime").forEach(e => e.remove());
+    const yukseklik = $("kySahne").clientHeight;
+    oyun.kelimeler = karistir([h, ...yanlislar]).map((k, i) => {
+      const el = document.createElement("div");
+      el.className = "ky-kelime"; el.textContent = k.en; el.dataset.en = k.en;
+      el.style.left = SERIT[i] + "%";
+      $("kySahne").appendChild(el);
+      // kelimeler kademeli başlar: biri hep biraz daha yukarıda
+      return { k, el, y: -40 - Math.random() * 30 - i * (yukseklik * .12) };
+    });
+  }
+
+  function dongu(t){
+    if (!oyun) return;
+    const dt = Math.min(50, t - oyun.son) / 1000; oyun.son = t;
+    const sahne = $("kySahne"); if (!sahne) return;
+    const zemin = sahne.clientHeight - 44, hiz = (55 + oyun.hiz * 14) * (sahne.clientHeight / 480);
+    if (!oyun.kilit) for (const w of oyun.kelimeler) {
+      if (!w.el.isConnected) continue;
+      w.y += hiz * dt; w.el.style.top = w.y + "px";
+      if (w.y >= zemin) {
+        if (w.k === oyun.hedef) { kayip("⏬ Kaçırdın!", w); break; }
+        w.el.remove();
+      }
+    }
+    kare = requestAnimationFrame(dongu);
+  }
+
+  function dokun(e){
+    if (!oyun || oyun.kilit) return;
+    const el = e.target.closest(".ky-kelime"); if (!el) return;
+    const w = oyun.kelimeler.find(x => x.el === el); if (!w) return;
+    if (w.k === oyun.hedef) {
+      oyun.kilit = true; el.classList.add("dogru");
+      const p = 10 + (oyun.hiz - 1) * 5;
+      oyun.puan += p; oyun.dogru++; oyun.sonuc.push({ k: w.k, ok: true });
+      $("kyMesaj").textContent = `✅ +${p}`;
+      soyle(w.k.en, "en-US");
+      if (oyun.dogru % 5 === 0) { oyun.hiz++; const s = $("kySeviye"); s.textContent = `⚡ Hız ${oyun.hiz}`; s.classList.add("goster"); setTimeout(() => s.classList.remove("goster"), 1200); }
+      ustCiz(); setTimeout(tur, 650);
+    } else {
+      el.classList.add("yanlis");
+      kayip(`❌ ${w.k.en} = ${w.k.tr}`, oyun.kelimeler.find(x => x.k === oyun.hedef));
+    }
+  }
+
+  function kayip(mesaj, dogruW){
+    oyun.kilit = true; oyun.can--; oyun.sonuc.push({ k: oyun.hedef, ok: false });
+    if (dogruW && dogruW.el.isConnected) dogruW.el.classList.add("dogru");
+    $("kyMesaj").textContent = `${mesaj} Doğrusu: ${oyun.hedef.en}`;
+    if (navigator.vibrate) navigator.vibrate(120);
+    ustCiz();
+    setTimeout(() => { if (!oyun) return; if (oyun.can <= 0) bitir(); else tur(); }, 1300);
+  }
+
+  function bitir(){
+    cancelAnimationFrame(kare);
+    const yeni = oyun.puan > rekor.rekor;
+    rekor.oyun++; if (yeni) rekor.rekor = oyun.puan;
+    depo.koy("kelimeYakala", rekor); rekorYaz();
+    const bilinen = oyun.sonuc.filter(s => s.ok).length;
+    $("kyAlan").innerHTML = `<div class="ky-sonuc"><div style="font-size:2.6rem">${yeni ? "🏆" : "🎯"}</div><div>Oyun bitti!</div><h2>${oyun.puan} puan</h2>
+        <div>${bilinen} kelime yakaladın · Hız ${oyun.hiz}${yeni ? " · <b>Yeni rekor!</b>" : ""}</div>
+        <div style="margin-top:.9rem"><button class="ky-basla" id="kyTekrar">🔁 Yeniden oyna</button></div></div>
+      <div class="ky-liste">${oyun.sonuc.slice().reverse().map(s => `<div class="ky-satir" data-kyoku="${kac(s.k.en)}"><span>${s.ok ? "✅" : "❌"}</span><span><b>${kac(s.k.en)}</b><small>${kac(s.k.tr)}</small></span><span>🔊</span></div>`).join("")}</div>`;
+    if (yeni && oyun.puan > 0 && typeof window.konfetiYagdir === "function") window.konfetiYagdir();
+    $("kyTekrar").onclick = basla;
+    oyun = null;
+  }
+  $("kyAlan").addEventListener("click", e => { const s = e.target.closest("[data-kyoku]"); if (s) soyle(s.dataset.kyoku, "en-US"); });
+  window.yakalaAc = () => { if (!oyun) giris(); };
+  window.yakalaDur = () => { if (oyun) { cancelAnimationFrame(kare); oyun = null; } };
+})();
