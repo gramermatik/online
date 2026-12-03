@@ -669,6 +669,8 @@
     else adFormu(adKutu, liderlik);
   }
 
+  // Kelime Yakala da aynı takma adı kullanır
+  window.gmLider = { adGetir, adFormu, adi: () => benimAd };
   const rekorYaz = () => $("kvRekor").textContent = "🏆 " + rekor.rekor;
   const anlam = tr => tr.split(/[,;]/).map(s => s.trim()).filter(Boolean);
   function giris(){
@@ -778,6 +780,41 @@
   const rekorYaz = () => { $("kyRekor").textContent = rekor.rekor ? `🏆 ${rekor.rekor}` : ""; };
   const karistir = d => { for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } return d; };
   const havuz = () => KELIMELER.filter(k => seviye === "hepsi" || k.sv === seviye);
+  // ---------- Liderlik (Supabase: kelime_yakala_* fonksiyonları; takma ad Kelime Avı ile ortak) ----------
+  let liderSekme = false;
+  const sb = () => window.gmSb, L = () => window.gmLider;
+  async function puanGonder(puan, kutu){
+    if (puan <= 0 || !kutu || !sb() || !L()) return;
+    kutu.innerHTML = `<div class="kv-adform"><small>Puanın liderlik tablosuna gönderiliyor…</small></div>`;
+    const gonder = async () => {
+      const { data, error } = await sb().rpc("kelime_yakala_skor_kaydet", { p_puan: puan });
+      kutu.innerHTML = !error && data === "tamam" ? `<div class="kv-adform">✅ Puanın <b>${kac(L().adi())}</b> adıyla liderlik tablosuna kaydedildi.</div>`
+        : `<div class="kv-adform"><small>${error ? "Liderlik tablosuna şu an ulaşılamıyor." : "Puan liderlik tablosuna kaydedilemedi."}</small></div>`;
+    };
+    if (await L().adGetir()) gonder(); else L().adFormu(kutu, gonder);
+  }
+  async function liderlik(){
+    if (oyun) { cancelAnimationFrame(kare); oyun = null; }
+    $("kyAlan").innerHTML = `<div class="kv-lider"><div class="kv-lbas ky-lbas"><div style="font-size:2.4rem">🏅</div><h2>Liderlik Tablosu</h2><p>Kelime Yakala'nın en iyileri</p></div>
+      <div class="kv-sekme"><button class="${liderSekme ? "" : "aktif"}" data-kys="0">📅 Bu hafta</button><button class="${liderSekme ? "aktif" : ""}" data-kys="1">🏆 Tüm zamanlar</button></div>
+      <div id="kyLListe"><div class="kv-lbos">Yükleniyor…</div></div><div id="kyLAd"></div>
+      <div class="kv-dugmeler"><button class="btn ana" id="kyLOyna">▶ Oyna</button><button class="btn" id="kyLGeri">◀ Geri</button></div></div>`;
+    $("kyLOyna").onclick = basla; $("kyLGeri").onclick = giris;
+    document.querySelectorAll("[data-kys]").forEach(b => b.onclick = () => { liderSekme = b.dataset.kys === "1"; liderlik(); });
+    if (!sb() || !L()) { $("kyLListe").innerHTML = `<div class="kv-lbos">Liderlik tablosu için internet bağlantısı gerekli.</div>`; return; }
+    const [{ data, error }, ad] = await Promise.all([sb().rpc("kelime_yakala_liderlik", { p_tum: liderSekme }), L().adGetir()]);
+    if (!$("kyLListe")) return;
+    if (error) { $("kyLListe").innerHTML = `<div class="kv-lbos">Liderlik tablosu şu an yüklenemedi. Biraz sonra tekrar dene.</div>`; return; }
+    const madalya = s => s === 1 ? "🥇" : s === 2 ? "🥈" : s === 3 ? "🥉" : s;
+    const ilk = (data || []).filter(x => x.sira <= 20), ben = (data || []).find(x => x.ben && x.sira > 20);
+    $("kyLListe").innerHTML = ilk.length
+      ? ilk.map(x => `<div class="kv-lsatir${x.ben ? " ben" : ""}${x.sira <= 3 ? " ust" : ""}"><span class="kv-lsira">${madalya(x.sira)}</span><span class="kv-lad">${kac(x.ad)}${x.ben ? " (sen)" : ""}</span><b>${x.puan}</b></div>`).join("")
+        + (ben ? `<div class="kv-lara">⋯</div><div class="kv-lsatir ben"><span class="kv-lsira">${ben.sira}</span><span class="kv-lad">${kac(ben.ad)} (sen)</span><b>${ben.puan}</b></div>` : "")
+      : `<div class="kv-lbos">${liderSekme ? "Henüz kimse puan almadı." : "Bu hafta henüz kimse oynamadı."} İlk sen ol! 🚀</div>`;
+    const adKutu = $("kyLAd");
+    if (ad) { adKutu.innerHTML = `<div class="kv-adim">Takma adın: <b>${kac(ad)}</b> <button class="kv-link" id="kyAdDegis">✏️ değiştir</button></div>`; $("kyAdDegis").onclick = () => L().adFormu(adKutu, liderlik); }
+    else L().adFormu(adKutu, liderlik);
+  }
 
   function giris(){
     rekorYaz();
@@ -785,9 +822,10 @@
       <ul><li>Üstte bir <b>Türkçe anlam</b> görünür.</li><li>Yukarıdan İngilizce kelimeler düşer. <b>Doğru kelimeye dokun</b>, yere düşmeden yakala.</li>
       <li>Yanlış kelimeye dokunursan ya da doğrusunu kaçırırsan bir ❤️ gider. 3 canın var.</li><li>Her 5 doğruda kelimeler hızlanır. Hızlandıkça puan artar.</li></ul>
       <div class="ky-sv">${["hepsi", "B1", "B2", "C1"].map(s => `<button data-kysv="${s}" class="${s === seviye ? "aktif" : ""}">${s === "hepsi" ? "Tümü" : s}</button>`).join("")}</div>
-      <button class="ky-basla" id="kyBasla">▶ Başla</button>${rekor.rekor ? `<div style="margin-top:.8rem">Rekorun: <b>${rekor.rekor}</b> puan</div>` : ""}</div>`;
+      <button class="ky-basla" id="kyBasla">▶ Başla</button><div><button class="ky-basla ky-lbtn" id="kyLider">🏅 Liderlik tablosu</button></div>${rekor.rekor ? `<div style="margin-top:.8rem">Rekorun: <b>${rekor.rekor}</b> puan</div>` : ""}</div>`;
     $("kyAlan").querySelectorAll("[data-kysv]").forEach(b => b.onclick = () => { seviye = b.dataset.kysv; giris(); });
     $("kyBasla").onclick = basla;
+    $("kyLider").onclick = liderlik;
   }
 
   function basla(){
@@ -870,10 +908,12 @@
     const bilinen = oyun.sonuc.filter(s => s.ok).length;
     $("kyAlan").innerHTML = `<div class="ky-sonuc"><div style="font-size:2.6rem">${yeni ? "🏆" : "🎯"}</div><div>Oyun bitti!</div><h2>${oyun.puan} puan</h2>
         <div>${bilinen} kelime yakaladın · Hız ${oyun.hiz}${yeni ? " · <b>Yeni rekor!</b>" : ""}</div>
-        <div style="margin-top:.9rem"><button class="ky-basla" id="kyTekrar">🔁 Yeniden oyna</button></div></div>
+        <div class="kv-dugmeler" style="margin-top:.9rem"><button class="ky-basla" id="kyTekrar">🔁 Yeniden oyna</button><button class="ky-basla ky-lbtn" id="kySLider" style="margin-top:0">🏅 Liderlik</button></div><div id="kyGonder"></div></div>
       <div class="ky-liste">${oyun.sonuc.slice().reverse().map(s => `<div class="ky-satir" data-kyoku="${kac(s.k.en)}"><span>${s.ok ? "✅" : "❌"}</span><span><b>${kac(s.k.en)}</b><small>${kac(s.k.tr)}</small></span><span>🔊</span></div>`).join("")}</div>`;
     if (yeni && oyun.puan > 0 && typeof window.konfetiYagdir === "function") window.konfetiYagdir();
     $("kyTekrar").onclick = basla;
+    $("kySLider").onclick = liderlik;
+    puanGonder(oyun.puan, $("kyGonder"));
     oyun = null;
   }
   $("kyAlan").addEventListener("click", e => { const s = e.target.closest("[data-kyoku]"); if (s) soyle(s.dataset.kyoku, "en-US"); });
