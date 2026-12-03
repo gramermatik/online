@@ -153,6 +153,15 @@ $("onceki").onclick = () => kaydir(-1);
 $("sonraki").onclick = () => kaydir(1);
 $("dinleEn").onclick = () => soyle($("cEn").textContent, "en-US");
 $("dinleTr").onclick = () => soyle($("cTr").textContent, "tr-TR");
+// 🔀 aynı satırda (kalıpta) rastgele bir kelime seç, cümleyi İngilizce oku
+$("kelimeZar").onclick = () => {
+  const k = durum.plaka, s = durum.satir, n = kelimeSayisi(k), simdi = durum.kelime[k], kel = PLAKALAR[k].cubuk();
+  const adaylar = [...Array(n).keys()].filter(w => w !== simdi && uygun(k, s, kel[w]));
+  if (!adaylar.length) return;
+  durum.kelime[k] = adaylar[Math.floor(Math.random() * adaylar.length)];
+  ciz();
+  soyle($("cEn").textContent, "en-US");
+};
 $("zar").onclick = () => { const l = TUM_CUMLELER.filter(c=>c.k===durum.plaka && c.w<kelimeSayisi(c.k)), c = l[Math.floor(Math.random()*l.length)]; durum.satir = c.s; durum.kelime[durum.plaka] = c.w; ciz(); };
 
 // Not: plakada sağa/sola kaydırmayla kelime değiştirme kaldırıldı (kullanıcı isteği).

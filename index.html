@@ -77,6 +77,10 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 .cubuk-sec .btn{flex:none}
 .cubuk-sec .ad{flex:1;min-width:0;text-align:center;font-weight:700;font-size:1.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cumle{flex:none;background:var(--kart);border-radius:var(--yuvarlak);padding:.8rem 1rem;margin-top:.6rem;border:1px solid var(--cizgi);box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+.cumle{position:relative}
+.cumle .en,.cumle .tr{padding-right:2.6rem}
+.kelime-zar{position:absolute;top:.55rem;right:.55rem;width:2.3rem;height:2.3rem;border-radius:50%;border:2px solid var(--cizgi);background:var(--zemin);font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.kelime-zar:active{transform:scale(.9)}
 .cumle .en{font-size:clamp(1.25rem,5.5vw,1.7rem);font-weight:800;overflow-wrap:anywhere}
 .gunluk{font-size:.95rem;font-weight:700;color:#2a7d4f;margin-top:.15rem}
 .gunluk:empty{display:none}
@@ -690,6 +694,7 @@ main.bekle{visibility:hidden} /* seviye belli olana kadar içerik gizli: açıl�
       <button class="btn" id="tumu">Çubuklar</button>
     </div>
     <div class="cumle">
+      <button class="kelime-zar" id="kelimeZar" type="button" aria-label="Bu satıra rastgele kelime getir ve oku" title="Rastgele kelime + dinle">🔀</button>
       <div class="en" id="cEn"></div>
       <div class="gunluk" id="cGunluk"></div>
       <div class="tr" id="cTr"></div>
