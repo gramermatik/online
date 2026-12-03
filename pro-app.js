@@ -1108,3 +1108,195 @@
   window.harfCemberiAc = () => { if (!oyun) giris(); };
   window.harfCemberiDur = () => { if (oyun) { clearInterval(saat); oyun = null; } };
 })();
+
+// ---------- Kelime Merdiveni: 12 basamak, kolaydan zora; 4 şık, 3 joker, 2 baraj ----------
+(function(){
+  if (typeof KELIMELER === "undefined" || !$("kmAlan")) return;
+  const kac = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const ODUL = [100, 200, 300, 500, 1000, 2000, 3000, 5000, 7500, 10000, 15000, 25000];
+  const BARAJ = [3, 7]; // 4. ve 8. basamak (0'dan sayılır)
+  const SORU_SURE = 30;
+  const ras = n => Math.floor(Math.random() * n), sec = d => d[ras(d.length)];
+  const karistir = d => { d = d.slice(); for (let i = d.length - 1; i > 0; i--) { const j = ras(i + 1); [d[i], d[j]] = [d[j], d[i]]; } return d; };
+  const mastar = kok => kok + (/[aıou][^aeıioöuü]*$/.test(kok) ? "mak" : "mek");
+  // kelime havuzları: kolay (plaka + çocuk kelimeleri), B1, B2, C1
+  const HAVUZ = { kolay: [], B1: [], B2: [], C1: [] };
+  (function(){
+    const gor = new Set(), al = (x, i, a) => Array.isArray(x) ? x[i] : x[a];
+    const ekle = (sv, en, tr, orn) => { if (typeof en !== "string" || !tr) return; en = en.replace(/^(a|an) /, ""); if (gor.has(en)) return; gor.add(en); HAVUZ[sv].push({ en, tr, orn }); };
+    if (typeof FIILLER !== "undefined") FIILLER.forEach(f => ekle("kolay", al(f, 0, "en"), mastar(al(f, 1, "tr"))));
+    if (typeof SIFATLAR !== "undefined") SIFATLAR.forEach(x => ekle("kolay", al(x, 0, "en"), al(x, 1, "tr")));
+    if (typeof ISIMLER !== "undefined") ISIMLER.forEach(x => ekle("kolay", al(x, 0, "en"), al(x, 1, "tr")));
+    if (typeof COCUK !== "undefined") COCUK.forEach(t => t.k.forEach(k => ekle("kolay", k[1], k[2])));
+    KELIMELER.forEach(k => HAVUZ[k.sv] && ekle(k.sv, k.en, k.tr, k.ornEn));
+  })();
+  const basamakSv = i => i < 4 ? "kolay" : i < 8 ? "B1" : i < 10 ? "B2" : "C1";
+
+  // Soru üret: anlam (EN→TR), ters (TR→EN), boşluk (örnek cümle), cümle (plaka cümlesi TR→EN, ilk 8 basamak)
+  function soruUret(i){
+    const sv = basamakSv(i), p = HAVUZ[sv];
+    const tipler = ["anlam", "ters", "bosluk"];
+    if (i < 8 && typeof TUM_CUMLELER !== "undefined" && TUM_CUMLELER.length) tipler.push("cumle");
+    for (let deneme = 0; deneme < 30; deneme++) {
+      const tip = sec(tipler);
+      if (tip === "cumle") {
+        const a = sec(TUM_CUMLELER), pl = PLAKALAR[a.k], dogru = cumle(a.k, a.s, pl.cubuk()[a.w]);
+        const set = new Map([[dogru.en, dogru]]); let d = 0;
+        while (set.size < 4 && d++ < 60) {
+          const s = Math.random() < .75 ? ras(pl.satirlar.length) : a.s, w = s === a.s ? ras(pl.cubuk().length) : a.w;
+          if (!uygun(a.k, s, pl.cubuk()[w])) continue;
+          const c = cumle(a.k, s, pl.cubuk()[w]); set.set(c.en, c);
+        }
+        if (set.size < 4) continue;
+        return { soru: "Bu cümlenin İngilizcesi hangisi?", metin: dogru.tr, siklar: karistir([...set.keys()]), dogru: dogru.en, oku: dogru.en };
+      }
+      const k = sec(p);
+      if (tip === "bosluk") {
+        if (!k.orn) continue;
+        const re = new RegExp(`\\b${k.en.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
+        if (!re.test(k.orn)) continue;
+        const yanlis = karistir(p.filter(x => x.en !== k.en && !x.en.includes(" "))).slice(0, 3).map(x => x.en);
+        return { soru: "Boşluğa hangisi gelir?", metin: k.orn.replace(re, "_____"), siklar: karistir([k.en, ...yanlis]), dogru: k.en, oku: k.orn, alt: k.tr };
+      }
+      const yanlislar = karistir(p.filter(x => x.en !== k.en && x.tr !== k.tr)).slice(0, 3);
+      if (tip === "anlam") return { soru: "Bu kelimenin anlamı hangisi?", metin: k.en, siklar: karistir([k.tr, ...yanlislar.map(x => x.tr)]), dogru: k.tr, oku: k.en };
+      return { soru: "Bu kelimenin İngilizcesi hangisi?", metin: k.tr, siklar: karistir([k.en, ...yanlislar.map(x => x.en)]), dogru: k.en, oku: k.en };
+    }
+    const k = sec(p), y = karistir(p.filter(x => x.en !== k.en && x.tr !== k.tr)).slice(0, 3);
+    return { soru: "Bu kelimenin anlamı hangisi?", metin: k.en, siklar: karistir([k.tr, ...y.map(x => x.tr)]), dogru: k.tr, oku: k.en };
+  }
+
+  let rekor = depo.al("kelimeMerdiveni", { rekor: 0 }), oyun = null, saat = null, liderSekme = false;
+  const rekorYaz = () => { $("kmRekor").textContent = rekor.rekor ? `🏆 ${rekor.rekor.toLocaleString("tr")}` : ""; };
+  const sb = () => window.gmSb, L = () => window.gmLider;
+  const pBicim = n => n.toLocaleString("tr");
+
+  function giris(){
+    clearInterval(saat); oyun = null; rekorYaz();
+    $("kmAlan").innerHTML = `<div class="km-giris"><div style="font-size:2.6rem">🪜</div><h2>Kelime Merdiveni</h2>
+      <ul><li><b>12 basamak</b>, her basamakta bir soru. Kolaydan başlar, C1'e kadar çıkar.</li>
+      <li>Her soruya <b>${SORU_SURE} saniye</b>. 4 şıktan doğrusunu seç.</li>
+      <li>3 jokerin var: <b>%50</b>, <b>Soruyu değiştir</b>, <b>+30 saniye</b>. Her biri bir kez.</li>
+      <li><b>4. ve 8. basamak baraj.</b> Geçtikten sonra yanlış yapsan bile o puanı alırsın.</li>
+      <li>Emin değilsen <b>Çekil</b>, kazandığın puanla oyunu bitir.</li></ul>
+      <button class="ky-basla" id="kmBasla">▶ Başla</button><div><button class="ky-basla ky-lbtn" id="kmLider">🏅 Liderlik tablosu</button></div>
+      ${rekor.rekor ? `<div style="margin-top:.8rem">Rekorun: <b>${pBicim(rekor.rekor)}</b> puan</div>` : ""}</div>`;
+    $("kmBasla").onclick = basla; $("kmLider").onclick = liderlik;
+  }
+
+  function basla(){
+    oyun = { basamak: 0, joker: { yari: true, degis: true, sure: true }, kalan: SORU_SURE, soru: null, kilit: false };
+    $("kmAlan").innerHTML = `<div class="km-oyun"><div class="km-merdiven" id="kmMerdiven">${ODUL.map((o, i) => `<div class="km-bas${BARAJ.includes(i) ? " baraj" : ""}" data-b="${i}"><span>${i + 1}</span><b>${pBicim(o)}</b></div>`).reverse().join("")}</div>
+      <div class="km-sag"><div class="km-ust"><span class="kv-saat" id="kmSaat"></span><span class="km-jokerler"><button class="km-joker" id="kmYari" type="button">%50</button><button class="km-joker" id="kmDegis" type="button">🔄</button><button class="km-joker" id="kmSure" type="button">+30</button></span></div>
+      <div class="km-soru"><small id="kmSoruTip"></small><b id="kmMetin"></b><div class="km-alt" id="kmAlt"></div></div>
+      <div class="km-siklar" id="kmSiklar"></div><div class="ky-mesaj" id="kmMesaj"></div>
+      <button class="btn km-cekil" id="kmCekil" type="button">🏳️ Çekil</button></div></div>`;
+    $("kmYari").onclick = yari; $("kmDegis").onclick = degis; $("kmSure").onclick = ekSure; $("kmCekil").onclick = cekil;
+    $("kmSiklar").addEventListener("click", e => { const b = e.target.closest("button"); if (b) cevap(b); });
+    clearInterval(saat);
+    saat = setInterval(() => { if (!oyun || oyun.kilit) return; oyun.kalan--; sureYaz(); if (oyun.kalan <= 0) yanlis(null, "⏰ Süre doldu!"); }, 1000);
+    soruGoster();
+  }
+  const sureYaz = () => { const k = Math.max(0, oyun.kalan); $("kmSaat").textContent = `⏱ ${k}`; $("kmSaat").classList.toggle("az", k <= 10); };
+  const kazanilan = () => oyun.basamak > 0 ? ODUL[oyun.basamak - 1] : 0;
+  const garanti = () => { let g = 0; BARAJ.forEach(b => { if (oyun.basamak > b) g = ODUL[b]; }); return g; };
+  function merdivenCiz(){
+    $("kmMerdiven").querySelectorAll(".km-bas").forEach(el => { const i = +el.dataset.b; el.classList.toggle("gecti", i < oyun.basamak); el.classList.toggle("su", i === oyun.basamak); });
+  }
+  function soruGoster(){
+    oyun.soru = soruUret(oyun.basamak); oyun.kalan = SORU_SURE; oyun.kilit = false;
+    const s = oyun.soru;
+    merdivenCiz(); sureYaz();
+    $("kmSoruTip").textContent = `${oyun.basamak + 1}. soru · ${pBicim(ODUL[oyun.basamak])} puan · ${s.soru}`;
+    $("kmMetin").textContent = s.metin;
+    $("kmAlt").textContent = "";
+    $("kmSiklar").innerHTML = s.siklar.map((x, i) => `<button type="button" data-x="${kac(x)}"><i>${"ABCD"[i]}</i>${kac(x)}</button>`).join("");
+    $("kmMesaj").textContent = "";
+    $("kmYari").disabled = !oyun.joker.yari; $("kmDegis").disabled = !oyun.joker.degis; $("kmSure").disabled = !oyun.joker.sure;
+    $("kmCekil").disabled = false;
+    if (s.soru.includes("anlamı")) soyle(s.metin, "en-US");
+  }
+  function yari(){
+    if (!oyun || oyun.kilit || !oyun.joker.yari) return; oyun.joker.yari = false; $("kmYari").disabled = true;
+    karistir([...$("kmSiklar").children].filter(b => b.dataset.x !== oyun.soru.dogru)).slice(0, 2).forEach(b => { b.disabled = true; b.classList.add("gitti"); });
+  }
+  function degis(){ if (!oyun || oyun.kilit || !oyun.joker.degis) return; oyun.joker.degis = false; soruGoster(); }
+  function ekSure(){ if (!oyun || oyun.kilit || !oyun.joker.sure) return; oyun.joker.sure = false; $("kmSure").disabled = true; oyun.kalan += 30; sureYaz(); }
+  function kilitle(){ oyun.kilit = true; $("kmSiklar").querySelectorAll("button").forEach(b => b.disabled = true); ["kmYari", "kmDegis", "kmSure", "kmCekil"].forEach(id => $(id).disabled = true); }
+  function dogruIsaretle(){ $("kmSiklar").querySelectorAll("button").forEach(b => { if (b.dataset.x === oyun.soru.dogru) b.classList.add("dogru"); }); }
+  function cevap(b){
+    if (!oyun || oyun.kilit) return;
+    if (b.dataset.x !== oyun.soru.dogru) return yanlis(b, "❌ Yanlış!");
+    kilitle(); b.classList.add("dogru");
+    if (oyun.soru.alt) $("kmAlt").textContent = oyun.soru.alt;
+    soyle(oyun.soru.oku, "en-US");
+    oyun.basamak++;
+    const baraj = BARAJ.includes(oyun.basamak - 1);
+    $("kmMesaj").textContent = oyun.basamak === ODUL.length ? "🏆 Merdivenin tepesindesin!" : `✅ Doğru! ${pBicim(kazanilan())} puan${baraj ? " · 🛡️ Barajı geçtin!" : ""}`;
+    merdivenCiz();
+    setTimeout(() => { if (!oyun) return; if (oyun.basamak >= ODUL.length) bitir("zirve"); else soruGoster(); }, 1500);
+  }
+  function yanlis(b, mesaj){
+    kilitle(); if (b) b.classList.add("yanlis"); dogruIsaretle();
+    if (oyun.soru.alt) $("kmAlt").textContent = oyun.soru.alt;
+    $("kmMesaj").textContent = `${mesaj} Doğrusu: ${oyun.soru.dogru}`;
+    if (navigator.vibrate) navigator.vibrate(120);
+    soyle(oyun.soru.oku, "en-US");
+    setTimeout(() => oyun && bitir("yanlis"), 2200);
+  }
+  function cekil(){ if (!oyun || oyun.kilit) return; kilitle(); bitir("cekil"); }
+
+  function bitir(neden){
+    clearInterval(saat);
+    if (!oyun) return;
+    const puan = neden === "yanlis" ? garanti() : kazanilan();
+    const yeni = puan > rekor.rekor; if (yeni) rekor.rekor = puan;
+    depo.koy("kelimeMerdiveni", rekor); rekorYaz();
+    const baslik = neden === "zirve" ? "🏆 Tebrikler, merdiveni tamamladın!" : neden === "cekil" ? "🏳️ Çekildin" : "Oyun bitti";
+    const not = neden === "yanlis" && puan > 0 ? `<div>🛡️ Baraj sayesinde puanın korundu.</div>` : "";
+    $("kmAlan").innerHTML = `<div class="ky-sonuc km-sonuc"><div style="font-size:2.6rem">${yeni && puan > 0 ? "🏆" : "🪜"}</div><div>${baslik}</div><h2>${pBicim(puan)} puan</h2>
+        <div>${oyun.basamak} / ${ODUL.length} basamak${yeni && puan > 0 ? " · <b>Yeni rekor!</b>" : ""}</div>${not}
+        <div class="kv-dugmeler" style="margin-top:.9rem"><button class="ky-basla" id="kmTekrar">🔁 Yeniden oyna</button><button class="ky-basla ky-lbtn" id="kmSLider" style="margin-top:0">🏅 Liderlik</button></div><div id="kmGonder"></div></div>`;
+    if (yeni && puan > 0 && typeof window.konfetiYagdir === "function") window.konfetiYagdir();
+    $("kmTekrar").onclick = basla; $("kmSLider").onclick = liderlik;
+    puanGonder(puan, $("kmGonder"));
+    oyun = null;
+  }
+
+  // ---------- Liderlik (Supabase: kelime_merdiveni_* fonksiyonları; takma ad ortak) ----------
+  async function puanGonder(puan, kutu){
+    if (puan <= 0 || !kutu || !sb() || !L()) return;
+    kutu.innerHTML = `<div class="kv-adform"><small>Puanın liderlik tablosuna gönderiliyor…</small></div>`;
+    const gonder = async () => {
+      const { data, error } = await sb().rpc("kelime_merdiveni_skor_kaydet", { p_puan: puan });
+      kutu.innerHTML = !error && data === "tamam" ? `<div class="kv-adform">✅ Puanın <b>${kac(L().adi())}</b> adıyla liderlik tablosuna kaydedildi.</div>`
+        : `<div class="kv-adform"><small>${error ? "Liderlik tablosuna şu an ulaşılamıyor." : "Puan liderlik tablosuna kaydedilemedi."}</small></div>`;
+    };
+    if (await L().adGetir()) gonder(); else L().adFormu(kutu, gonder);
+  }
+  async function liderlik(){
+    clearInterval(saat); oyun = null;
+    $("kmAlan").innerHTML = `<div class="kv-lider"><div class="kv-lbas km-lbas"><div style="font-size:2.4rem">🏅</div><h2>Liderlik Tablosu</h2><p>Kelime Merdiveni'nin en iyileri</p></div>
+      <div class="kv-sekme"><button class="${liderSekme ? "" : "aktif"}" data-kms="0">📅 Bu hafta</button><button class="${liderSekme ? "aktif" : ""}" data-kms="1">🏆 Tüm zamanlar</button></div>
+      <div id="kmLListe"><div class="kv-lbos">Yükleniyor…</div></div><div id="kmLAd"></div>
+      <div class="kv-dugmeler"><button class="btn ana" id="kmLOyna">▶ Oyna</button><button class="btn" id="kmLGeri">◀ Geri</button></div></div>`;
+    $("kmLOyna").onclick = basla; $("kmLGeri").onclick = giris;
+    document.querySelectorAll("[data-kms]").forEach(b => b.onclick = () => { liderSekme = b.dataset.kms === "1"; liderlik(); });
+    if (!sb() || !L()) { $("kmLListe").innerHTML = `<div class="kv-lbos">Liderlik tablosu için internet bağlantısı gerekli.</div>`; return; }
+    const [{ data, error }, ad] = await Promise.all([sb().rpc("kelime_merdiveni_liderlik", { p_tum: liderSekme }), L().adGetir()]);
+    if (!$("kmLListe")) return;
+    if (error) { $("kmLListe").innerHTML = `<div class="kv-lbos">Liderlik tablosu şu an yüklenemedi. Biraz sonra tekrar dene.</div>`; return; }
+    const madalya = s => s === 1 ? "🥇" : s === 2 ? "🥈" : s === 3 ? "🥉" : s;
+    const ilk = (data || []).filter(x => x.sira <= 20), ben = (data || []).find(x => x.ben && x.sira > 20);
+    $("kmLListe").innerHTML = ilk.length
+      ? ilk.map(x => `<div class="kv-lsatir${x.ben ? " ben" : ""}${x.sira <= 3 ? " ust" : ""}"><span class="kv-lsira">${madalya(x.sira)}</span><span class="kv-lad">${kac(x.ad)}${x.ben ? " (sen)" : ""}</span><b>${pBicim(x.puan)}</b></div>`).join("")
+        + (ben ? `<div class="kv-lara">⋯</div><div class="kv-lsatir ben"><span class="kv-lsira">${ben.sira}</span><span class="kv-lad">${kac(ben.ad)} (sen)</span><b>${pBicim(ben.puan)}</b></div>` : "")
+      : `<div class="kv-lbos">${liderSekme ? "Henüz kimse puan almadı." : "Bu hafta henüz kimse oynamadı."} İlk sen ol! 🚀</div>`;
+    const adKutu = $("kmLAd");
+    if (ad) { adKutu.innerHTML = `<div class="kv-adim">Takma adın: <b>${kac(ad)}</b> <button class="kv-link" id="kmAdDegis">✏️ değiştir</button></div>`; $("kmAdDegis").onclick = () => L().adFormu(adKutu, liderlik); }
+    else L().adFormu(adKutu, liderlik);
+  }
+
+  window.merdivenAc = () => { if (!oyun) giris(); };
+  window.merdivenDur = () => { if (oyun) { clearInterval(saat); oyun = null; } };
+})();

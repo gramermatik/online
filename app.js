@@ -349,7 +349,7 @@ function ilerlemeCiz(){
 function sayfaAc(s){
   const sekme = s === "kelime" ? "kelime" : "kutu";
   document.querySelectorAll("nav.alt button").forEach(x=>x.classList.toggle("aktif", x.dataset.sayfa===sekme));
-  ["kutu","alistirma","kelime","ilerleme","cocuk","pro","cpratik","ileri","zaman","zamanDetay","zpratik","kalip","kalipDetay","gunluk","gunlukDetay","phrasal","phrasalDetay","hata","hataOyun","cocukTema","kavi","yakala","harf"].forEach(id=>$(id).classList.toggle("gizli", id!==s));
+  ["kutu","alistirma","kelime","ilerleme","cocuk","pro","cpratik","ileri","zaman","zamanDetay","zpratik","kalip","kalipDetay","gunluk","gunlukDetay","phrasal","phrasalDetay","hata","hataOyun","cocukTema","kavi","yakala","harf","merdiven"].forEach(id=>$(id).classList.toggle("gizli", id!==s));
   if(s==="alistirma" && !soruV) yeniSoru();
   if(s==="ilerleme") ilerlemeCiz();
   if(s==="kelime" && window.kelimeSayfasi) kelimeSayfasi();
@@ -362,6 +362,8 @@ function sayfaAc(s){
   if(s!=="yakala" && window.yakalaDur) yakalaDur();
   if(s==="harf" && window.harfCemberiAc) harfCemberiAc();
   if(s!=="harf" && window.harfCemberiDur) harfCemberiDur();
+  if(s==="merdiven" && window.merdivenAc) merdivenAc();
+  if(s!=="merdiven" && window.merdivenDur) merdivenDur();
   if(s==="zpratik" && window.zamanPratik) zamanPratik(window.zamanSecili || null);
   if(s==="kutu") sigdir();
   window.scrollTo(0,0);
