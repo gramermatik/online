@@ -379,7 +379,7 @@ function sayfaGoster(s){
 }
 // --- Telefonun geri tuşu / kenardan kaydırma: sayfa geçmişi tarayıcı geçmişine yazılır ---
 // Kök sayfalar (plaka, kelime sekmesi, Pro Plus, Çocuk menüsü) geçmişin dibidir; oradan geri = uygulamadan çık.
-const KOK_SAYFA = new Set(["kutu","kelime","pro","cocuk"]);
+const KOK_SAYFA = new Set(["kutu","kelime"]);
 let yigin = [], bekleyenKok = null;
 function sayfaAc(s){
   if(!yigin.length){ yigin = [s]; history.replaceState({gm:s, d:0}, ""); return sayfaGoster(s); }
