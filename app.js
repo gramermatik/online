@@ -355,7 +355,7 @@ function ilerlemeCiz(){
 
 // --- sayfalar ---
 // Sayfalar: Gramermatik sekmesi = plakalar (kutu) + pratik (alistirma) + ilerleme; Orta-Üst Seviye = kelime
-function sayfaAc(s){
+function sayfaGoster(s){
   const sekme = s === "kelime" ? "kelime" : "kutu";
   document.querySelectorAll("nav.alt button").forEach(x=>x.classList.toggle("aktif", x.dataset.sayfa===sekme));
   ["kutu","alistirma","kelime","ilerleme","cocuk","pro","cpratik","ileri","zaman","zamanDetay","zpratik","kalip","kalipDetay","gunluk","gunlukDetay","phrasal","phrasalDetay","hata","hataOyun","cocukTema","kavi","yakala","harf","merdiven"].forEach(id=>$(id).classList.toggle("gizli", id!==s));
@@ -377,6 +377,35 @@ function sayfaAc(s){
   if(s==="kutu") sigdir();
   window.scrollTo(0,0);
 }
+// --- Telefonun geri tuşu / kenardan kaydırma: sayfa geçmişi tarayıcı geçmişine yazılır ---
+// Kök sayfalar (plaka, kelime sekmesi, Pro Plus, Çocuk menüsü) geçmişin dibidir; oradan geri = uygulamadan çık.
+const KOK_SAYFA = new Set(["kutu","kelime","pro","cocuk"]);
+let yigin = [], bekleyenKok = null;
+function sayfaAc(s){
+  if(!yigin.length){ yigin = [s]; history.replaceState({gm:s, d:0}, ""); return sayfaGoster(s); }
+  const ust = yigin.length - 1;
+  if(yigin[ust] === s) return sayfaGoster(s);
+  if(KOK_SAYFA.has(s)){
+    if(ust === 0){ yigin = [s]; history.replaceState({gm:s, d:0}, ""); return sayfaGoster(s); }
+    bekleyenKok = s; history.go(-ust); return;          // geçmişi köke sar, popstate'te göster
+  }
+  const i = yigin.lastIndexOf(s);
+  if(i > 0){ history.go(i - ust); return; }             // üst sayfaya dönüş (ör. ◀ Zamanlar): geri git
+  yigin.push(s); history.pushState({gm:s, d:yigin.length-1}, ""); sayfaGoster(s);
+}
+addEventListener("popstate", e => {
+  const st = e.state;
+  if(!st || !st.gm){ return; }
+  if(bekleyenKok){ const k = bekleyenKok; bekleyenKok = null; yigin = [k]; history.replaceState({gm:k, d:0}, ""); return sayfaGoster(k); }
+  yigin.length = st.d + 1; yigin[st.d] = st.gm;
+  sayfaGoster(st.gm);
+});
+// iPhone'da ana ekrana eklenmiş uygulamada kaydırma hareketi yok: soldan sağa kenar kaydırması = geri
+(function(){
+  let x0 = null, y0 = 0;
+  addEventListener("touchstart", e => { const t = e.touches[0]; x0 = (yigin.length > 1 && t.clientX < 28) ? t.clientX : null; y0 = t.clientY; }, {passive:true});
+  addEventListener("touchend", e => { if(x0 === null) return; const t = e.changedTouches[0]; if(t.clientX - x0 > 70 && Math.abs(t.clientY - y0) < 60) history.back(); x0 = null; }, {passive:true});
+})();
 document.querySelectorAll("nav.alt button").forEach(b=>b.onclick=()=>sayfaAc(b.dataset.sayfa));
 document.querySelectorAll("[data-git]").forEach(b=>b.onclick=()=>sayfaAc(b.dataset.git));
 $("pratikYap").onclick = () => sayfaAc("alistirma");
