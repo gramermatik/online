@@ -163,7 +163,6 @@ $("kelimeZar").onclick = () => {
   ciz();
   soyle($("cEn").textContent, "en-US");
 };
-$("zar").onclick = () => { const l = TUM_CUMLELER.filter(c=>c.k===durum.plaka && c.w<kelimeSayisi(c.k)), c = l[Math.floor(Math.random()*l.length)]; durum.satir = c.s; durum.kelime[durum.plaka] = c.w; ciz(); };
 
 // Not: plakada sağa/sola kaydırmayla kelime değiştirme kaldırıldı (kullanıcı isteği).
 // Kelime sadece ◀ ▶ düğmeleri ve Çubuklar listesiyle değişir.
