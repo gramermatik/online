@@ -153,12 +153,13 @@ $("onceki").onclick = () => kaydir(-1);
 $("sonraki").onclick = () => kaydir(1);
 $("dinleEn").onclick = () => soyle($("cEn").textContent, "en-US");
 $("dinleTr").onclick = () => soyle($("cTr").textContent, "tr-TR");
-// 🔀 aynı satırda (kalıpta) rastgele bir kelime seç, cümleyi İngilizce oku
+// 🔀 aynı plakada rastgele bir kalıp + farklı bir kelimeyle yeni cümle kur, İngilizce oku
 $("kelimeZar").onclick = () => {
-  const k = durum.plaka, s = durum.satir, n = kelimeSayisi(k), simdi = durum.kelime[k], kel = PLAKALAR[k].cubuk();
-  const adaylar = [...Array(n).keys()].filter(w => w !== simdi && uygun(k, s, kel[w]));
+  const k = durum.plaka, simdi = durum.kelime[k];
+  const adaylar = TUM_CUMLELER.filter(c => c.k === k && c.w < kelimeSayisi(k) && c.w !== simdi && c.s !== durum.satir);
   if (!adaylar.length) return;
-  durum.kelime[k] = adaylar[Math.floor(Math.random() * adaylar.length)];
+  const c = adaylar[Math.floor(Math.random() * adaylar.length)];
+  durum.satir = c.s; durum.kelime[k] = c.w;
   ciz();
   soyle($("cEn").textContent, "en-US");
 };
