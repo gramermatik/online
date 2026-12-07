@@ -19,6 +19,15 @@ function ucretsizNotCiz(){
   const kalan = Math.max(0, UCRETSIZ_PRATIK - ucretsiz.pratik);
   n.innerHTML = kalan ? `🎁 Ücretsiz pratik hakkın: <b>${kalan}</b> / ${UCRETSIZ_PRATIK} cümle · ⭐ Yükselt` : `🔒 Ücretsiz ${UCRETSIZ_PRATIK} cümleni bitirdin · ⭐ Yükselt`;
 }
+// Öğretmen paneli için: günlük ve konu (plaka · satır) bazında doğru/yanlış sayıları. [doğru, yanlış]
+function istatEkle(ok, a){
+  const st = depo.al("istat", {gun:{}, konu:{}}), g = new Date().toLocaleDateString("sv");
+  const p = PLAKALAR[a.k], konu = p ? p.ad + " · " + p.satirlar[a.s][0] : a.k;
+  (st.gun[g] = st.gun[g] || [0,0])[ok ? 0 : 1]++;
+  (st.konu[konu] = st.konu[konu] || [0,0])[ok ? 0 : 1]++;
+  const gunler = Object.keys(st.gun).sort(); while(gunler.length > 90) delete st.gun[gunler.shift()];
+  depo.koy("istat", st);
+}
 function pratikSay(){ if (!UCRETSIZ) return; ucretsiz.pratik++; depo.koy("ucretsiz", ucretsiz); ucretsizNotCiz(); }
 const yukselt = sebep => window.yukseltAc && yukseltAc(sebep);
 // (üst çubuktaki cümle sayısı kaldırıldı)
@@ -268,7 +277,7 @@ $("qSec").onclick = e => {
   pratikSay();
   if(ok){ skor.dogru++; skor.seri++; skor.rekor=Math.max(skor.rekor,skor.seri); ogrenilen.add(key); yanlislar = yanlislar.filter(x=>x!==key); }
   else { b.classList.add("yanlis"); skor.seri=0; ogrenilen.delete(key); if(!yanlislar.includes(key)) yanlislar.push(key); if(navigator.vibrate) navigator.vibrate(120); }
-  depo.koy("skor",skor); puanCiz(); kaydet();
+  depo.koy("skor",skor); istatEkle(ok, soruV.a); puanCiz(); kaydet();
   $("qIpucu").textContent = "💡 " + IPUCU[soruV.a.k][soruV.a.s];
   $("qIpucu").classList.remove("gizli");
   gunlukGoster();
@@ -319,7 +328,7 @@ function yazKontrol(){
   pratikSay();
   if(ok){ skor.dogru++; skor.seri++; skor.rekor=Math.max(skor.rekor,skor.seri); ogrenilen.add(key); yanlislar = yanlislar.filter(x=>x!==key); }
   else { skor.seri=0; ogrenilen.delete(key); if(!yanlislar.includes(key)) yanlislar.push(key); if(navigator.vibrate) navigator.vibrate(120); }
-  depo.koy("skor",skor); puanCiz(); kaydet();
+  depo.koy("skor",skor); istatEkle(ok, soruV.a); puanCiz(); kaydet();
   $("qIpucu").textContent = "💡 " + IPUCU[soruV.a.k][soruV.a.s];
   $("qIpucu").classList.remove("gizli");
   gunlukGoster();
@@ -353,6 +362,24 @@ function ilerlemeCiz(){
     : `<div class="bos">Henüz yanlışın yok 👏</div>`;
 }
 
+// --- hatırlatma bildirimi düğmesi (bulut.js: bildirimDurum/Ac/Kapat) ---
+const BILDIRIM_YAZI = {
+  kapali: ["Bir gün çalışmazsan akşam sana kısa bir hatırlatma gönderelim.", "Aç"],
+  acik: ["Açık ✅ Çalışmadığın günler akşam hatırlatacağız.", "Kapat"],
+  engelli: ["Bildirimlere izin verilmemiş. Telefon ayarlarından bu siteye bildirim izni verin.", ""],
+  ios: ["iPhone'da bildirim için önce Paylaş → Ana Ekrana Ekle ile uygulamayı ekleyin, oradan açın.", ""],
+  yok: ["Bu tarayıcı bildirimleri desteklemiyor.", ""],
+  hata: ["Açılamadı, biraz sonra tekrar deneyin.", "Aç"]
+};
+async function bildirimCiz(d){
+  if(!window.bildirimDurum) return;
+  d = d || await bildirimDurum().catch(() => "yok");
+  const [yazi, dugme] = BILDIRIM_YAZI[d] || BILDIRIM_YAZI.yok;
+  $("bildirimYazi").textContent = yazi;
+  $("bildirimBtn").textContent = dugme; $("bildirimBtn").classList.toggle("gizli", !dugme);
+  $("bildirimBtn").onclick = async () => { $("bildirimBtn").disabled = true; const s = await (d === "acik" ? bildirimKapat() : bildirimAc()).catch(() => "hata"); $("bildirimBtn").disabled = false; bildirimCiz(s); };
+}
+
 // --- sayfalar ---
 // Sayfalar: Gramermatik sekmesi = plakalar (kutu) + pratik (alistirma) + ilerleme; Orta-Üst Seviye = kelime
 function sayfaGoster(s){
@@ -360,7 +387,7 @@ function sayfaGoster(s){
   document.querySelectorAll("nav.alt button").forEach(x=>x.classList.toggle("aktif", x.dataset.sayfa===sekme));
   ["kutu","alistirma","kelime","ilerleme","cocuk","pro","cpratik","ileri","zaman","zamanDetay","zpratik","kalip","kalipDetay","gunluk","gunlukDetay","phrasal","phrasalDetay","hata","hataOyun","cocukTema","kavi","yakala","harf","merdiven"].forEach(id=>$(id).classList.toggle("gizli", id!==s));
   if(s==="alistirma" && !soruV) yeniSoru();
-  if(s==="ilerleme") ilerlemeCiz();
+  if(s==="ilerleme"){ ilerlemeCiz(); bildirimCiz(); }
   if(s==="kelime" && window.kelimeSayfasi) kelimeSayfasi();
   if(s==="cpratik" && window.cumleSayfasi) cumleSayfasi();
   if(s==="ileri" && window.ileriSayfasi) ileriSayfasi();

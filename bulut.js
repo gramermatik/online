@@ -1,7 +1,7 @@
 // Giriş, erişim kodu ve ilerlemenin buluta kaydı. Uygulamanın kendisi (app.js) erişim doğrulanınca yüklenir.
 (function(){
   const $ = id => document.getElementById(id);
-  const ANAHTARLAR = ["durum", "skor", "ogren", "yanlis", "kelime", "kelimeBilgi", "surukleBilgi", "seviye", "cumle", "ileri", "zaman", "hataOyun", "cocuk", "kelimeAvi", "ucretsiz"];
+  const ANAHTARLAR = ["durum", "skor", "ogren", "yanlis", "kelime", "kelimeBilgi", "surukleBilgi", "seviye", "cumle", "ileri", "zaman", "hataOyun", "cocuk", "kelimeAvi", "ucretsiz", "istat"];
   const goster = ad => ["adimYukle","adimGiris","adimKod"].forEach(x => $(x).classList.toggle("gizli", x !== ad));
   const mesaj = t => { $("genelMesaj").textContent = t || ""; };
 
@@ -41,11 +41,15 @@
 
   async function durumuKontrolEt(){
     mesaj("");
-    const { data: { session } } = await sb.auth.getSession();
+    // İnternetsiz açılış: bu cihazda daha önce giriş yapılmışsa son bilinen erişimle aç (ilerleme internet gelince yüklenir)
+    const sahip = localStorage.getItem("gm_sahip"), bilinen = localStorage.getItem("gm_erisim");
+    const cevrimdisiAc = () => { if (!sahip || bilinen == null) return false; kullanici = kullanici || { id: sahip }; uygulamayiAc(bilinen !== "1"); return true; };
+    const { data: { session } } = await sb.auth.getSession().catch(() => ({ data: {} }));
     kullanici = session ? session.user : null;
-    if (!kullanici) { goster("adimGiris"); return; }
+    if (!kullanici) { if (!navigator.onLine && cevrimdisiAc()) return; goster("adimGiris"); return; }
     const { data: var_, error } = await sb.rpc("erisim_var");
-    if (error) { goster("adimGiris"); mesaj("Sunucuya ulaşılamadı. Tekrar deneyin."); return; }
+    if (error) { if (sahip === kullanici.id && cevrimdisiAc()) return; goster("adimGiris"); mesaj("Sunucuya ulaşılamadı. Tekrar deneyin."); return; }
+    localStorage.setItem("gm_erisim", var_ ? "1" : "0");
     return uygulamayiAc(!var_); // kodu yoksa ücretsiz sürümle açılır; kod Yükselt penceresinden girilir
   }
 
@@ -54,7 +58,7 @@
     const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: "select_account" } } });
     if (error) mesaj("Giriş başlatılamadı: " + error.message);
   };
-  const cikis = async e => { e && e.preventDefault(); if (zamanlayici) { clearTimeout(zamanlayici); await gonder(); } await sb.auth.signOut(); yereleYaz({}); localStorage.removeItem("gm_sahip"); location.reload(); };
+  const cikis = async e => { e && e.preventDefault(); if (zamanlayici) { clearTimeout(zamanlayici); await gonder(); } await sb.auth.signOut(); yereleYaz({}); localStorage.removeItem("gm_sahip"); localStorage.removeItem("gm_erisim"); location.reload(); };
   $("cikis1").onclick = cikis;
   $("cikis2").onclick = cikis;
   window.cikisYap = cikis;
@@ -108,6 +112,33 @@
     if (error) return hata("Sunucuya ulaşılamadı. Tekrar deneyin.");
     if (data === "tamam" || data === "zaten") return uygulamayiAc();
     hata(data === "kullanilmis" ? "Bu kod başka bir hesapta kullanılmış." : "Bu kod geçerli değil. Lütfen kontrol edin.");
+  };
+
+  // --- Hatırlatma bildirimi (Web Push) ---
+  const b64 = s => { const p = "=".repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+  const iosTarayici = /iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone;
+  window.bildirimDurum = async () => {
+    if (iosTarayici) return "ios";
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !AYAR.VAPID_PUBLIC) return "yok";
+    if (Notification.permission === "denied") return "engelli";
+    const kayit = await navigator.serviceWorker.getRegistration();
+    const ab = kayit && await kayit.pushManager.getSubscription();
+    return ab ? "acik" : "kapali";
+  };
+  window.bildirimAc = async () => {
+    const izin = await Notification.requestPermission();
+    if (izin !== "granted") return "engelli";
+    const kayit = await navigator.serviceWorker.ready;
+    const ab = await kayit.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(AYAR.VAPID_PUBLIC) });
+    const { data, error } = await sb.rpc("push_kaydet", { p_abonelik: ab.toJSON() });
+    if (error || data !== "tamam") { await ab.unsubscribe(); return "hata"; }
+    return "acik";
+  };
+  window.bildirimKapat = async () => {
+    const kayit = await navigator.serviceWorker.getRegistration();
+    const ab = kayit && await kayit.pushManager.getSubscription();
+    if (ab) { await sb.rpc("push_sil", { p_endpoint: ab.endpoint }); await ab.unsubscribe(); }
+    return "kapali";
   };
 
   durumuKontrolEt();

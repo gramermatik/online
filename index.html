@@ -167,6 +167,7 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 #ilerleme h3{margin:1.2rem 0 .5rem;font-size:1.05rem;font-weight:900}
 #ilerleme h3 small{color:var(--soluk);font-weight:600;font-size:.82rem}
 .ozet{display:flex;align-items:center;gap:1rem;background:var(--kart);border:1px solid var(--cizgi);border-radius:var(--yuvarlak);padding:1rem;margin-top:.4rem}
+.bildirim-kutu{display:flex;align-items:center;gap:.7rem;background:var(--kart);border:2px solid var(--cizgi);border-radius:var(--yuvarlak);padding:.7rem .9rem;margin:.8rem 0}.bildirim-kutu>span{font-size:1.6rem}.bildirim-kutu>div{flex:1}.bildirim-kutu small{display:block;color:var(--soluk);font-size:.82rem}
 .halka{--y:0;flex:none;width:clamp(76px,24vw,110px);aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--kirmizi) calc(var(--y)*1%),var(--cizgi) 0);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
 .halka::before{content:"";position:absolute;inset:12%;border-radius:50%;background:var(--kart)}
 .halka b,.halka small{position:relative}
@@ -892,6 +893,7 @@ main.bekle{visibility:hidden} /* seviye belli olana kadar içerik gizli: açıl�
       <div class="halka" id="halka"><b id="genelYuzde">%0</b><small>öğrenildi</small></div>
       <div class="ozet-yazi"><b id="ogrenSay">0</b> / <span id="toplamSay"></span> cümle<br><small>Pratikte doğru bildiğin her cümle burada sayılır.</small></div>
     </div>
+    <div class="bildirim-kutu"><span>🔔</span><div><b>Günlük hatırlatma</b><small id="bildirimYazi">Bir gün çalışmazsan akşam sana kısa bir hatırlatma gönderelim.</small></div><button class="btn" id="bildirimBtn" type="button">Aç</button></div>
     <h3>Plakalar</h3>
     <div id="cubuklar"></div>
     <h3>Yanlışlarım <small id="yanlisBaslik"></small></h3>
