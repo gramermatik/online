@@ -59,6 +59,17 @@ $("sekmeler").onclick = e => { const k = e.target.dataset.k; if(!k) return; duru
 
 const gunlukHtml = g => g ? `💬 <span>${g.etiket}:</span> ${g.metin}` : "";
 function gunlukGoster(){ const a = soruV.a, h = gunlukHtml(gunluk(a.k, a.s, PLAKALAR[a.k].cubuk()[a.w])); $("qGunluk").innerHTML = h; $("qGunluk").classList.toggle("gizli", !h); }
+// Plakada kurulan farklı cümleler (plaka.satır.kelime). İlk açılıştaki cümle sayılmaz, her yeni kombinasyon bir kez sayılır.
+const kurulan = new Set(depo.al("kurulan", []));
+let sonKurulan = null;
+function kurulanSay(k){
+  if(sonKurulan !== null && k !== sonKurulan && !kurulan.has(k)){
+    kurulan.add(k); depo.koy("kurulan", [...kurulan]);
+    const r = $("kurulanSay"); r.classList.remove("artti"); void r.offsetWidth; r.classList.add("artti");
+  }
+  sonKurulan = k;
+  $("kurulanSay").innerHTML = `🧩 Kurduğun cümle: <b>${kurulan.size.toLocaleString("tr")}</b>`;
+}
 function ciz(){
   const p = PLAKALAR[durum.plaka], [r1,r2] = RENK[p.renk];
   document.documentElement.style.setProperty("--plaka", r1);
@@ -77,6 +88,7 @@ function ciz(){
   $("cTr").textContent = c.tr;
   $("cGunluk").innerHTML = gunlukHtml(gunluk(durum.plaka, durum.satir, w));
   $("cIpucu").textContent = "💡 " + IPUCU[durum.plaka][durum.satir];
+  kurulanSay(durum.plaka + "." + durum.satir + "." + durum.kelime[durum.plaka]);
   depo.koy("durum", durum);
   sigdir();
   ipucuOku();
