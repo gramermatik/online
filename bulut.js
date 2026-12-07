@@ -27,6 +27,7 @@
   document.addEventListener("visibilitychange", () => { if (document.hidden && zamanlayici) { clearTimeout(zamanlayici); gonder(); } });
 
   async function uygulamayiAc(ucretsiz){
+    sb.rpc("yonetici_mi").then(({ data }) => { if (data) $("ogretmenBtn").classList.remove("gizli"); });
     window.UCRETSIZ = !!ucretsiz; // kodu olmayan: ücretsiz sürüm (bkz. app.js / seviye.js)
     $("yukseltBtn").classList.toggle("gizli", !ucretsiz);
     // başka hesabın verisi bu cihazda kalmasın
