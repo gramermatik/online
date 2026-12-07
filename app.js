@@ -131,6 +131,7 @@ function satirGoster(i){
   $("cEn").textContent = c.en; $("cTr").textContent = c.tr;
   $("cGunluk").innerHTML = gunlukHtml(gunluk(durum.plaka, i, w));
   $("cIpucu").textContent = "💡 " + IPUCU[durum.plaka][i];
+  kurulanSay(durum.plaka + "." + i + "." + durum.kelime[durum.plaka]);
   const sat = document.querySelector(`#plaka .sol .satir[data-i="${i}"]`);
   if (sat) sat.scrollIntoView({ block: "nearest" });
 }
