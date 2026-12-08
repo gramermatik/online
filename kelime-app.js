@@ -9,7 +9,10 @@
   const ogrenildi = en => (kayit[en] && kayit[en].d >= HEDEF);
   const sakla = () => depo.koy("kelime", kayit);
 
-  function havuz(){ return KELIMELER.filter(k => seviye === "hepsi" || k.sv === seviye); }
+  // Ücretsiz sürüm: her seviyede (B1/B2/C1) sınırlı sayıda soru; dolan seviye havuzdan çıkar. Sayı kullanıcıya gösterilmez.
+  const UCRETSIZ_KELIME = 20, uSay = depo.al("ucretsizPro", {});
+  const seviyeDoldu = sv => window.UCRETSIZ && ((uSay.kelime || {})[sv] || 0) >= UCRETSIZ_KELIME;
+  function havuz(){ return KELIMELER.filter(k => (seviye === "hepsi" || k.sv === seviye) && !seviyeDoldu(k.sv)); }
   const yanlisListesi = () => havuz().filter(k => kayit[k.en] && kayit[k.en].w);
 
   function sec(){
@@ -59,6 +62,13 @@
     ustCiz();
     $("kSonuc").innerHTML = ""; $("kSonraki").classList.add("gizli");
     const k = sec();
+    if (!k && kmod !== "yanlis" && window.UCRETSIZ) {
+      kSoru = null; $("kUyari").classList.add("gizli"); $("kSeviye").textContent = ""; $("kIlerleme").textContent = "";
+      $("kMetin").textContent = "🔒 Ücretsiz kelime pratiğin bu seviyede tamamlandı";
+      $("kSec").innerHTML = `<div class="bos">Diğer seviyeleri deneyebilir ya da tam sürüme geçip 2.505 kelimenin hepsiyle çalışabilirsin.<br><br><button class="btn ana" id="kYukselt">⭐ Tam sürüme geç</button></div>`;
+      $("kYukselt").onclick = () => window.yukseltAc && yukseltAc("Kelime Ezberle'nin tamamı tam sürümde açılır.");
+      return;
+    }
     if (!k) {
       kSoru = null;
       $("kUyari").classList.add("gizli"); $("kSeviye").textContent = "";
@@ -97,6 +107,7 @@
       if (navigator.vibrate) navigator.vibrate(120);
     }
     sakla();
+    if (window.UCRETSIZ) { const ks = uSay.kelime || (uSay.kelime = {}); ks[k.sv] = (ks[k.sv] || 0) + 1; depo.koy("ucretsizPro", uSay); }
     $("kIlerleme").textContent = noktalar(s.d);
     $("kSonuc").innerHTML = `<div class="ipucu kelime-ornek"><b>${k.en}</b> = ${k.tr}<div class="orn">“${k.ornEn}”</div><small>${k.ornTr}</small><div class="kn">${ok ? "✅" : "❌"} ${not}</div></div>`;
     soyle(k.en, "en-US");

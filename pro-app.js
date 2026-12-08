@@ -57,14 +57,14 @@
 
   // --- menü ---
   // Ücretsiz sürümde Pro Plus'ın yalnız bu bölümleri açık; diğerleri Yükselt penceresini açar
-  const ACIK_PRO = ["gunluk", "kalip", "hata"];
+  const ACIK_PRO = ["kelime", "cpratik", "kalip"];
   if (window.UCRETSIZ) document.querySelectorAll("[data-pro]").forEach(b => {
     const acik = ACIK_PRO.includes(b.dataset.pro);
     b.classList.toggle("pro-kilitli", !acik);
     b.insertAdjacentHTML("beforeend", acik ? '<em class="pro-rozet ucretsiz">🎁 Ücretsiz</em>' : '<em class="pro-rozet">🔒</em>');
   });
   document.querySelectorAll("[data-pro]").forEach(b => b.onclick = () => {
-    if (window.UCRETSIZ && !ACIK_PRO.includes(b.dataset.pro)) return window.yukseltAc && yukseltAc(`"${b.querySelector("b").textContent}" tam sürümde açılır. Ücretsiz sürümde Günlük Cümleler, Konuşturan Kalıplar ve Sık Yapılan Hatalar açık.`);
+    if (window.UCRETSIZ && !ACIK_PRO.includes(b.dataset.pro)) return window.yukseltAc && yukseltAc(`"${b.querySelector("b").textContent}" tam sürümde açılır. Ücretsiz sürümde Kelime Ezberle, Cümle Pratiği ve Konuşturan Kalıplar bölümlerinin bir kısmı açık.`);
     if (b.dataset.pro === "yakinda") { const e = b.querySelector("em"); e.textContent = "ÇOK YAKINDA 🚧"; setTimeout(() => e.textContent = "YAKINDA", 1500); return; }
     sayfaAc(b.dataset.pro);
   });
@@ -72,7 +72,7 @@
   const noktalar = d => "●".repeat(Math.min(d, HEDEF)) + "○".repeat(Math.max(0, HEDEF - d));
 
   // Bir pratik sayfası kurar. p: id ön eki ("c" = Cümle Pratiği, "i" = İleri Seviye)
-  function pratikKur({ p, veri, alt, anahtar, ipucuSayisi, uzun, ipucuFn, karisikRastgele }){
+  function pratikKur({ p, veri, alt, anahtar, ipucuSayisi, uzun, ipucuFn, karisikRastgele, ucretsizSinir }){
     const $$ = k => $(k === "IpucuBtn" ? p + "pIpucuBtn" : k === "Ipucu" ? p + "pIpucu" : p + k);
     const liste = veri.map(([ifTr, ifEn, tr, en, g]) => ({ ifTr, ifEn, tr, en, g, kabul: [en, ...(alt[en] || [])] }));
     let grup = null; // Zamanlar sayfası: yalnız seçilen zamanın cümleleri (null = hepsi)
@@ -125,6 +125,13 @@
       $$("Sonuc").innerHTML = ""; $$("Sonraki").classList.add("gizli"); $$("Goster").classList.remove("gizli");
       const g = $$("Gir"); g.value = ""; g.className = ""; g.disabled = false; $$("Kontrol").disabled = false;
       const c = sec();
+      if (ucretsizSinir && window.UCRETSIZ && (depo.al("ucretsizPro", {})[anahtar] || 0) >= ucretsizSinir) {
+        soru = null; $$("Uyari").classList.add("gizli"); $$("Ifade").textContent = ""; $$("Ilerleme").textContent = "";
+        $$("Metin").textContent = "🔒 Ücretsiz cümle pratiğin tamamlandı. Binlerce cümlenin devamı tam sürümde!";
+        g.disabled = true; $$("Kontrol").disabled = true; $$("IpucuBtn").classList.add("gizli"); $$("Ipucu").innerHTML = ""; $$("Goster").classList.add("gizli");
+        if (window.yukseltAc) yukseltAc("Cümle Pratiği'nin devamı tam sürümde açılır.");
+        return;
+      }
       if (!c) {
         soru = null; $$("Uyari").classList.add("gizli"); $$("Ifade").textContent = ""; $$("Ilerleme").textContent = "";
         $$("Metin").textContent = "🎉 Tekrar edilecek yanlış cümlen yok!";
@@ -160,6 +167,7 @@
         if (navigator.vibrate) navigator.vibrate(120);
       }
       sakla();
+      if (ucretsizSinir && window.UCRETSIZ) { const u = depo.al("ucretsizPro", {}); u[anahtar] = (u[anahtar] || 0) + 1; depo.koy("ucretsizPro", u); }
       const g = $$("Gir"); g.className = ok ? "dogru" : "yanlis"; g.disabled = true; $$("Kontrol").disabled = true;
       $$("Ilerleme").textContent = noktalar(s.d);
       const gosterilen = ok ? sonuc.eslesen : c.en;
@@ -197,7 +205,7 @@
     };
   }
 
-  const cumle = pratikKur({ p: "c", veri: PRO_CUMLE, alt: typeof PRO_ALT !== "undefined" ? PRO_ALT : {}, anahtar: "cumle", ipucuSayisi: 2, uzun: false });
+  const cumle = pratikKur({ p: "c", veri: PRO_CUMLE, alt: typeof PRO_ALT !== "undefined" ? PRO_ALT : {}, anahtar: "cumle", ipucuSayisi: 2, uzun: false, ucretsizSinir: 25 });
   window.cumleSayfasi = cumle.ac;
   window.proCumleKontrol = cumle.kontrol;
 
@@ -255,9 +263,13 @@
   const bolumdekiler = () => KALIPLAR.map((k, i) => ({ k, i })).filter(x => x.k.b === bolum);
   function listeCiz(){
     document.querySelectorAll("[data-kb]").forEach(b => b.classList.toggle("aktif", +b.dataset.kb === bolum));
-    $("kListe").innerHTML = bolumdekiler().map(({ k, i }, s) => `<button class="k-kutu" data-ki="${i}"><em>${s + 1}</em><b>${kac(k.k)}</b><span>${kac(k.t)}</span></button>`).join("");
+    $("kListe").innerHTML = bolumdekiler().map(({ k, i }, s) => `<button class="k-kutu${kilitli(i) ? " pro-kilitli" : ""}" data-ki="${i}"><em>${kilitli(i) ? "🔒" : s + 1}</em><b>${kac(k.k)}</b><span>${kac(k.t)}</span></button>`).join("");
   }
+  // Ücretsiz sürüm: her bölümün yalnız ilk birkaç kalıbı açık
+  const UCRETSIZ_KALIP = 3;
+  function kilitli(i){ return window.UCRETSIZ && bolumdekiler().findIndex(x => x.i === i) >= UCRETSIZ_KALIP; }
   function detayAc(i){
+    if (kilitli(i)) return window.yukseltAc && yukseltAc("Bu kalıp tam sürümde açılır.");
     secili = i;
     const k = KALIPLAR[i], liste = bolumdekiler(), s = liste.findIndex(x => x.i === i);
     $("kdSira").textContent = `Bölüm ${k.b} · ${s + 1} / ${liste.length}`;
