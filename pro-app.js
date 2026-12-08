@@ -56,7 +56,15 @@
   }
 
   // --- menü ---
+  // Ücretsiz sürümde Pro Plus'ın yalnız bu bölümleri açık; diğerleri Yükselt penceresini açar
+  const ACIK_PRO = ["gunluk", "kalip", "hata"];
+  if (window.UCRETSIZ) document.querySelectorAll("[data-pro]").forEach(b => {
+    const acik = ACIK_PRO.includes(b.dataset.pro);
+    b.classList.toggle("pro-kilitli", !acik);
+    b.insertAdjacentHTML("beforeend", acik ? '<em class="pro-rozet ucretsiz">🎁 Ücretsiz</em>' : '<em class="pro-rozet">🔒</em>');
+  });
   document.querySelectorAll("[data-pro]").forEach(b => b.onclick = () => {
+    if (window.UCRETSIZ && !ACIK_PRO.includes(b.dataset.pro)) return window.yukseltAc && yukseltAc(`"${b.querySelector("b").textContent}" tam sürümde açılır. Ücretsiz sürümde Günlük Cümleler, Konuşturan Kalıplar ve Sık Yapılan Hatalar açık.`);
     if (b.dataset.pro === "yakinda") { const e = b.querySelector("em"); e.textContent = "ÇOK YAKINDA 🚧"; setTimeout(() => e.textContent = "YAKINDA", 1500); return; }
     sayfaAc(b.dataset.pro);
   });

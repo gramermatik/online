@@ -5,10 +5,11 @@
   const SAYFA = { cocuk: "cocuk", orijinal: "kutu", pro: "pro" };
   let hedef = null, karsilandi = false;
 
-  // ücretsiz sürümde yalnız Gramermatik Orijinal açık; diğer seviyeler Yükselt penceresini açar
+  // ücretsiz sürümde Orijinal ve Pro Plus açık (Pro Plus'ta yalnız birkaç bölüm, bkz. pro-app.js ACIK_PRO); Çocuklara Özel Yükselt penceresini açar
   const KILITLI_AD = { cocuk: "Çocuklara Özel", pro: "Gramermatik Pro Plus" };
-  const kilitli = sv => window.UCRETSIZ && sv !== "orijinal";
-  if (window.UCRETSIZ) document.querySelectorAll('[data-svsec="cocuk"] b,[data-svsec="pro"] b,[data-svmenu="cocuk"],[data-svmenu="pro"]').forEach(b => b.insertAdjacentHTML("beforeend", " <em>🔒 Tam sürüm</em>"));
+  const kilitli = sv => window.UCRETSIZ && sv === "cocuk";
+  if (window.UCRETSIZ) document.querySelectorAll('[data-svsec="cocuk"] b,[data-svmenu="cocuk"]').forEach(b => b.insertAdjacentHTML("beforeend", " <em>🔒 Tam sürüm</em>"));
+  if (window.UCRETSIZ) document.querySelectorAll('[data-svsec="pro"] b,[data-svmenu="pro"]').forEach(b => b.insertAdjacentHTML("beforeend", " <em>🎁 3 bölüm ücretsiz</em>"));
   const yukselt = sv => window.yukseltAc && yukseltAc(`${KILITLI_AD[sv]} tam sürümde açılır.`);
 
   function uygula(sv){
