@@ -18,7 +18,7 @@
   function icerik(){
     if (ios && !safari) return `
       <h3>Önce Safari'de aç</h3>
-      <ol><li>Bu sayfanın adresini kopyala: <b>gramermatik.github.io/online</b></li>
+      <ol><li>Bu sayfanın adresini kopyala: <b>${location.host}</b></li>
       <li><b>Safari</b>'yi aç ve adresi yapıştır.</li>
       <li>Sonra bu kutudaki adımları orada yap.</li></ol>`;
     if (ios) return `

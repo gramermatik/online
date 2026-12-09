@@ -569,3 +569,19 @@ $("surukleBilgi").onclick = e => { if(e.target.id==="surukleBilgi") surukleBilgi
 ciz(); puanCiz();
 // Orijinal seviyeye girilince bir kez çağrılır (seviye.js)
 window.orijinalKarsila = () => { if(!depo.al("surukleBilgi", false)) $("surukleBilgi").classList.remove("kapan"); else bilgiAc(); };
+
+// --- adres taşındıktan sonra bir kez: hoş geldin notu ---
+if(localStorage.getItem("gm_tasindi")){
+  localStorage.removeItem("gm_tasindi");
+  const bildirimVardi = localStorage.getItem("gm_tasindiBildirim"); localStorage.removeItem("gm_tasindiBildirim");
+  const k = document.createElement("div");
+  k.className = "tasindi-arka";
+  k.innerHTML = `<div class="tasindi-kutu"><h3>🎉 Yeni adresimize hoş geldin!</h3>
+    <p>Gramermatik artık <b>${location.host}</b> adresinde. İlerlemen buraya taşındı, kaldığın yerden devam edebilirsin.</p>
+    <p class="soluk">Telefonunun ana ekranındaki eski Gramermatik kısayolunu silip bu sayfayı yeniden ana ekrana ekle.</p>
+    ${bildirimVardi ? `<button class="btn" id="tasBildirim" type="button">🔔 Hatırlatmaları tekrar aç</button>` : ""}
+    <button class="btn ana" id="tasTamam" type="button">Tamam</button></div>`;
+  document.body.appendChild(k);
+  $("tasTamam").onclick = () => { k.remove(); if(window.ekleYardimci) ekleYardimci(); };
+  if(bildirimVardi) $("tasBildirim").onclick = async () => { const b = $("tasBildirim"); b.disabled = true; const d = await (window.bildirimAc ? bildirimAc() : Promise.resolve("yok")).catch(() => "hata"); b.textContent = d === "acik" ? "✅ Hatırlatmalar açık" : "Hatırlatmaları İlerleme sayfasından açabilirsin"; bildirimCiz(d); };
+}

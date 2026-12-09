@@ -2,6 +2,43 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<script>
+// Adres taşıma: eski gramermatik.github.io/online → uygulama.gramermatik.com.tr
+// Eski adreste: telefondaki ilerleme + oturum, adresin # kısmında (sunucuya gitmez) yeni adrese taşınır.
+(function(){
+  var YENI = "https://uygulama.gramermatik.com.tr";
+  var uygun = function(k){ return /^(gm_|sb-)/.test(k) && k !== "gm_ekleKapandi"; };
+  var ACIK = false; // yönlendirme anahtarı: test bitince true
+  if (ACIK && location.hostname === "gramermatik.github.io") {
+    document.documentElement.style.visibility = "hidden";
+    var v = {}, gitti = false;
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (uygun(k)) v[k] = localStorage.getItem(k); } } catch (e) {}
+    var sayfa = /ogretmen\.html$/.test(location.pathname) ? "/ogretmen.html" : /gizlilik\.html$/.test(location.pathname) ? "/gizlilik.html" : "/";
+    var git = function(){ if (gitti) return; gitti = true; location.replace(YENI + sayfa + (Object.keys(v).length ? "#gm-aktar=" + encodeURIComponent(JSON.stringify(v)) : "")); };
+    // eski adresteki bildirim aboneliği kapatılır (yeni adreste tekrar açılır, çift bildirim gelmesin)
+    try {
+      navigator.serviceWorker.getRegistration().then(function(r){ return r && r.pushManager.getSubscription(); })
+        .then(function(s){ if (s) { v.__bildirim = "1"; return s.unsubscribe(); } })
+        .catch(function(){}).then(git);
+    } catch (e) {}
+    setTimeout(git, 1500);
+    return;
+  }
+  var m = location.hash.match(/^#gm-aktar=(.*)$/);
+  if (m) {
+    try {
+      var d = JSON.parse(decodeURIComponent(m[1]));
+      for (var k in d) {
+        if (k === "__bildirim") { localStorage.setItem("gm_tasindiBildirim", "1"); continue; }
+        if (uygun(k) && localStorage.getItem(k) == null) localStorage.setItem(k, d[k]);
+      }
+      localStorage.setItem("gm_tasindi", "1");
+    } catch (e) {}
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+})();
+</script>
+
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Öğretmen Paneli · Gramermatik</title>

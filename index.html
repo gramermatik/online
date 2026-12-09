@@ -2,6 +2,43 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<script>
+// Adres taşıma: eski gramermatik.github.io/online → uygulama.gramermatik.com.tr
+// Eski adreste: telefondaki ilerleme + oturum, adresin # kısmında (sunucuya gitmez) yeni adrese taşınır.
+(function(){
+  var YENI = "https://uygulama.gramermatik.com.tr";
+  var uygun = function(k){ return /^(gm_|sb-)/.test(k) && k !== "gm_ekleKapandi"; };
+  var ACIK = false; // yönlendirme anahtarı: test bitince true
+  if (ACIK && location.hostname === "gramermatik.github.io") {
+    document.documentElement.style.visibility = "hidden";
+    var v = {}, gitti = false;
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (uygun(k)) v[k] = localStorage.getItem(k); } } catch (e) {}
+    var sayfa = /ogretmen\.html$/.test(location.pathname) ? "/ogretmen.html" : /gizlilik\.html$/.test(location.pathname) ? "/gizlilik.html" : "/";
+    var git = function(){ if (gitti) return; gitti = true; location.replace(YENI + sayfa + (Object.keys(v).length ? "#gm-aktar=" + encodeURIComponent(JSON.stringify(v)) : "")); };
+    // eski adresteki bildirim aboneliği kapatılır (yeni adreste tekrar açılır, çift bildirim gelmesin)
+    try {
+      navigator.serviceWorker.getRegistration().then(function(r){ return r && r.pushManager.getSubscription(); })
+        .then(function(s){ if (s) { v.__bildirim = "1"; return s.unsubscribe(); } })
+        .catch(function(){}).then(git);
+    } catch (e) {}
+    setTimeout(git, 1500);
+    return;
+  }
+  var m = location.hash.match(/^#gm-aktar=(.*)$/);
+  if (m) {
+    try {
+      var d = JSON.parse(decodeURIComponent(m[1]));
+      for (var k in d) {
+        if (k === "__bildirim") { localStorage.setItem("gm_tasindiBildirim", "1"); continue; }
+        if (uygun(k) && localStorage.getItem(k) == null) localStorage.setItem(k, d[k]);
+      }
+      localStorage.setItem("gm_tasindi", "1");
+    } catch (e) {}
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+})();
+</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#d62828">
 <title>Gramermatik</title>
@@ -111,6 +148,9 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 .mod button{flex:1 1 28%;min-width:0;white-space:normal}
 .oku-dogru{color:#2a9d5c}.oku-yanlis{color:var(--kirmizi);text-decoration:underline wavy}
 #okuSonuc{margin-top:.8rem}
+.tasindi-arka{position:fixed;inset:0;background:#0008;z-index:9999;display:flex;align-items:center;justify-content:center;padding:1rem}
+.tasindi-kutu{background:var(--kart);color:var(--yazi);border-radius:18px;padding:1.2rem 1.1rem;max-width:380px;display:flex;flex-direction:column;gap:.6rem;line-height:1.45}
+.tasindi-kutu h3{margin:0}.tasindi-kutu p{margin:0}.tasindi-kutu .soluk{color:var(--soluk);font-size:.93rem}
 .dinle-dugmeler{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}
 .mod button.aktif,.tekrar-btn.aktif{background:var(--yazi);color:var(--zemin)}
 .tekrar-btn{width:100%;margin:-.2rem 0 .8rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem}
