@@ -257,6 +257,7 @@ function yeniSoru(){
     return;
   }
   const a = rastgeleCumle(), p = PLAKALAR[a.k], dogru = cumle(a.k,a.s,p.cubuk()[a.w]);
+  if(mod==="oku") return okuSoru(a, dogru);
   if(mod==="yaz" || mod==="dinle"){
     const dinle = mod==="dinle";
     soruV = {dogru, sec:[], a, yaz:true, dinle};
@@ -368,10 +369,85 @@ function yazKontrol(){
   $("qSonraki").classList.remove("gizli");
   $("yazKontrol").focus();
 }
+// --- okuma pratiği: öğrenci cümleyi sesli okur, tarayıcının ses tanıması kontrol eder ---
+const Tanima = window.SpeechRecognition || window.webkitSpeechRecognition;
+let tanima = null;
+const kelimelereAyir = t => t.toLowerCase().replace(/’/g,"'").replace(/[^a-z0-9' ]/g," ").split(/\s+/).filter(Boolean);
+// her hedef kelime söylenenlerde sırayla bulundu mu (LCS)
+function eslestir(hedef, soylenen){
+  const n=hedef.length, m=soylenen.length, d=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--) for(let j=m-1;j>=0;j--) d[i][j] = hedef[i]===soylenen[j] ? d[i+1][j+1]+1 : Math.max(d[i+1][j], d[i][j+1]);
+  const ok = new Array(n).fill(false); let i=0,j=0;
+  while(i<n && j<m){ if(hedef[i]===soylenen[j]){ ok[i]=true; i++; j++; } else if(d[i+1][j]>=d[i][j+1]) i++; else j++; }
+  return ok;
+}
+function okuSoru(a, dogru){
+  soruV = {dogru, sec:[], a, yaz:true, oku:true, deneme:0};
+  $("qEtiket").textContent = "🎤 Bu cümleyi sesli oku";
+  $("qMetin").textContent = dogru.en;
+  $("qSonraki").classList.add("gizli");
+  if(!Tanima){
+    $("qSec").innerHTML = `<div class="bos">Bu tarayıcı ses tanımayı desteklemiyor. Okuma pratiği için telefonda <b>Chrome</b> (Android) ya da <b>Safari</b> (iPhone) kullan.</div>`;
+    $("qSonraki").classList.remove("gizli");
+    return;
+  }
+  $("qSec").innerHTML = `<div class="dinle-dugmeler"><button class="btn ana" type="button" id="okuBasla">🎤 Okumaya başla</button><button class="btn" type="button" id="okuDinle">🔊 Önce dinle</button></div><div id="okuSonuc"></div>`;
+  $("okuDinle").onclick = () => soyle(dogru.en, "en-US", .8);
+  $("okuBasla").onclick = okuDinlemeyeBasla;
+}
+function okuDinlemeyeBasla(){
+  if(!soruV || !soruV.oku) return;
+  if(tanima){ try{ tanima.abort(); }catch(e){} }
+  if("speechSynthesis" in window) speechSynthesis.cancel();
+  const v = soruV, dugme = $("okuBasla");
+  tanima = new Tanima(); tanima.lang = "en-US"; tanima.interimResults = false; tanima.maxAlternatives = 5; tanima.continuous = false;
+  let bitti = false;
+  dugme.disabled = true; dugme.textContent = "🔴 Dinliyorum… oku";
+  tanima.onresult = e => {
+    bitti = true;
+    const hedef = kelimelereAyir(v.dogru.en);
+    let en = null;
+    for(const alt of e.results[0]){ const ok = eslestir(hedef, kelimelereAyir(alt.transcript)); const say = ok.filter(Boolean).length; if(!en || say>en.say) en = {ok, say, metin:alt.transcript}; }
+    okuSonucGoster(v, en);
+  };
+  tanima.onerror = e => {
+    bitti = true;
+    const msj = e.error==="not-allowed" || e.error==="service-not-allowed" ? "Mikrofon izni verilmedi. Tarayıcı ayarlarından bu siteye mikrofon izni ver."
+      : e.error==="no-speech" ? "Sesini duyamadım. Tekrar dene ve biraz daha yüksek sesle oku." : "Ses tanınamadı, tekrar dene.";
+    $("okuSonuc").innerHTML = `<div class="yaz-sonuc">${msj}</div>`;
+  };
+  tanima.onend = () => {
+    if(v!==soruV) return;
+    dugme.disabled = false; dugme.textContent = "🎤 Tekrar oku";
+    if(!bitti) $("okuSonuc").innerHTML = `<div class="yaz-sonuc">Sesini duyamadım. Tekrar dene.</div>`;
+  };
+  try{ tanima.start(); }catch(e){ dugme.disabled = false; dugme.textContent = "🎤 Okumaya başla"; }
+}
+function okuSonucGoster(v, en){
+  if(v!==soruV) return;
+  const kelimeler = v.dogru.en.split(" "), oran = en.say / en.ok.length, ok = oran >= .8;
+  $("qMetin").innerHTML = kelimeler.map((k,i)=>`<span class="${en.ok[i] ? "oku-dogru" : "oku-yanlis"}">${kacis(k)}</span>`).join(" ");
+  v.deneme++;
+  let html = ok ? `<b>${oran===1 ? "✅ Harika, tam doğru okudun!" : "✅ Güzel! Kırmızı kelimelere biraz daha dikkat et."}</b>`
+                : `<b>🔁 Biraz daha çalışalım. Kırmızı kelimeleri dinleyip tekrar oku.</b>`;
+  html += `<div style="margin-top:.3rem;font-size:.92rem;color:var(--soluk)">Duyduğum: “${kacis(en.metin)}”</div>`;
+  $("okuSonuc").innerHTML = `<div class="yaz-sonuc">${html}</div>`;
+  // ilk denemenin sonucu skora ve istatistiğe yazılır; tanıma hatası öğrencinin yanlışı sayılmaz
+  if(v.deneme===1){
+    pratikSay();
+    if(ok){ skor.dogru++; skor.seri++; skor.rekor=Math.max(skor.rekor,skor.seri); } else skor.seri=0;
+    depo.koy("skor",skor); istatEkle(ok, v.a); puanCiz();
+  }
+  if(ok || v.deneme>=2){
+    $("qIpucu").textContent = "💡 " + IPUCU[v.a.k][v.a.s] + " · Türkçesi: " + v.dogru.tr;
+    $("qIpucu").classList.remove("gizli");
+    $("qSonraki").classList.remove("gizli");
+  }
+}
 $("qSonraki").onclick = yeniSoru;
-$("qDinle").onclick = () => soruV && (mod==="en" || mod==="dinle" ? soyle(soruV.dogru.en,"en-US") : soyle(soruV.dogru.tr,"tr-TR"));
+$("qDinle").onclick = () => soruV && (mod==="en" || mod==="dinle" || mod==="oku" ? soyle(soruV.dogru.en,"en-US") : soyle(soruV.dogru.tr,"tr-TR"));
 const modDugmeleri = document.querySelectorAll("[data-mod]");
-modDugmeleri.forEach(b=>b.onclick=()=>{ mod=b.dataset.mod; modDugmeleri.forEach(x=>x.classList.toggle("aktif",x===b)); yeniSoru(); });
+modDugmeleri.forEach(b=>b.onclick=()=>{ if(tanima){ try{ tanima.abort(); }catch(e){} } mod=b.dataset.mod; modDugmeleri.forEach(x=>x.classList.toggle("aktif",x===b)); yeniSoru(); });
 
 // --- ilerleme ---
 const RENK_ADI = {fiil:"var(--kirmizi)",sifat:"var(--mavi)",isim:"var(--sari)",soru:"var(--kirmizi)"};

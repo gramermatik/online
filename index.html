@@ -109,6 +109,8 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 .mod{display:flex;gap:.4rem;margin:.4rem 0 .8rem}
 .mod{flex-wrap:wrap}
 .mod button{flex:1 1 28%;min-width:0;white-space:normal}
+.oku-dogru{color:#2a9d5c}.oku-yanlis{color:var(--kirmizi);text-decoration:underline wavy}
+#okuSonuc{margin-top:.8rem}
 .dinle-dugmeler{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}
 .mod button.aktif,.tekrar-btn.aktif{background:var(--yazi);color:var(--zemin)}
 .tekrar-btn{width:100%;margin:-.2rem 0 .8rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem}
@@ -719,6 +721,7 @@ main.bekle{visibility:hidden} /* seviye belli olana kadar içerik gizli: açıl�
       <button class="btn" data-mod="en">İngilizce → Türkçe</button>
       <button class="btn" data-mod="yaz">✍️ Yazarak</button>
       <button class="btn" data-mod="dinle">🎧 Dinle ve Yaz</button>
+      <button class="btn" data-mod="oku">🎤 Okuma Pratiği</button>
     </div>
     <button class="btn tekrar-btn" data-mod="tekrar" id="tekrarBtn">🔁 Yanlışlarımı tekrar et <span id="yanlisSay">0</span></button>
     <div class="puan"><div><b id="pDogru">0</b>doğru</div><div><b id="pSeri">0</b>seri</div><div><b id="pRekor">0</b>rekor</div></div>
