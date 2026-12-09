@@ -1,7 +1,7 @@
 // Giriş, erişim kodu ve ilerlemenin buluta kaydı. Uygulamanın kendisi (app.js) erişim doğrulanınca yüklenir.
 (function(){
   const $ = id => document.getElementById(id);
-  const ANAHTARLAR = ["durum", "skor", "ogren", "yanlis", "kelime", "kelimeBilgi", "surukleBilgi", "seviye", "cumle", "ileri", "zaman", "hataOyun", "cocuk", "kelimeAvi", "ucretsiz", "istat", "kurulan"];
+  const ANAHTARLAR = ["durum", "skor", "ogren", "yanlis", "kelime", "kelimeBilgi", "surukleBilgi", "seviye", "cumle", "ileri", "zaman", "hataOyun", "cocuk", "kelimeAvi", "ucretsiz", "istat", "kurulan", "kelimeSay"];
   const goster = ad => ["adimYukle","adimGiris","adimKod"].forEach(x => $(x).classList.toggle("gizli", x !== ad));
   const mesaj = t => { $("genelMesaj").textContent = t || ""; };
 
@@ -46,7 +46,7 @@
     localStorage.removeItem("gm_aktarilan");
     let eski; try { eski = JSON.parse(ham); } catch (e) { return false; }
     if (eski.gm_sahip !== kullanici.id) return false; // başka hesabın verisi karıştırılmaz
-    const BIRLES = ["ogren", "kurulan", "yanlis", "skor", "istat", "ucretsiz"];
+    const BIRLES = ["ogren", "kurulan", "yanlis", "skor", "istat", "ucretsiz", "kelimeSay"];
     let degisti = false;
     ANAHTARLAR.forEach(k => {
       if (eski["gm_" + k] == null) return;

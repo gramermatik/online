@@ -923,7 +923,7 @@ main.bekle{visibility:hidden} /* seviye belli olana kadar içerik gizli: açıl�
       <button class="yardim" id="kBilgiBtn" aria-label="Kelime alıştırması nasıl çalışır?">!</button>
     </div>
     <button class="btn tekrar-btn" id="kYanlisBtn">🔁 Yanlış yaptığım kelimeler <span id="kYanlisSay">0</span></button>
-    <div class="puan"><div><b id="kOgren">0</b>öğrenildi</div><div><b id="kYolda">0</b>öğreniliyor</div><div><b id="kVade">0</b>bugün tekrar</div></div>
+    <div class="puan"><div><b id="kOgren">0</b>öğrenildi</div><div><b id="kYolda">0</b>öğreniliyor</div><div><b id="kVade">0</b>sırası gelen</div></div>
     <div class="sv-ilerleme" id="kSvIlerleme"></div>
     <div class="soru-kart">
       <div class="kelime-uyari gizli" id="kUyari">⚠️ Bunu daha önce yanlış yapmıştın</div>
@@ -978,10 +978,10 @@ main.bekle{visibility:hidden} /* seviye belli olana kadar içerik gizli: açıl�
   <h2 id="kOnemliBaslik">⚠️ Önemli!</h2>
   <ol>
     <li><span style="background:var(--sari)">1</span><div>Bu bölümdeki kelimeler <b>B1, B2 ve C1</b> seviyesindedir, yani orta-üst seviye. İlk başta zorlanman normal.</div></li>
-    <li><span style="background:var(--mavi)">2</span><div>Kelimeler bir kerede ezberlenmez. Bir kelimenin <b>öğrenildi</b> sayılması için onu <b>3 kez, farklı zamanlarda</b> doğru bilmelisin: bugün, 1 gün sonra ve 3 gün sonra. ●●● işaretleri ilerlemeni gösterir.</div></li>
+    <li><span style="background:var(--mavi)">2</span><div>Kelimeler bir kerede ezberlenmez. Bir kelimenin <b>öğrenildi</b> sayılması için onu <b>3 kez, aralıklı olarak</b> doğru bilmelisin. Doğru bildiğin kelime ileride rastgele bir anda (birkaç soru ya da yüzlerce soru sonra) tekrar karşına çıkar. ●●● işaretleri ilerlemeni gösterir.</div></li>
     <li><span style="background:var(--kirmizi)">3</span><div>Yanlış yaptığın kelimeler <b>hafızada tutulur</b>. Tekrar karşına çıktığında “Bunu daha önce yanlış yapmıştın” uyarısı görürsün. <b>🔁 Yanlış yaptığım kelimeler</b> ile istediğin kadar tekrar çözebilirsin.</div></li>
     <li><span style="background:var(--sari)">4</span><div>Her cevaptan sonra kelimenin <b>örnek cümlesini</b> oku ve sesli dinle. Cümle içinde görmek ezberi çok kolaylaştırır.</div></li>
-    <li><span style="background:var(--mavi)">5</span><div>Her gün <b>10-15 dakika</b> düzenli çalış. “Bugün tekrar” sayısı sıfırlanana kadar devam et.</div></li>
+    <li><span style="background:var(--mavi)">5</span><div>Her gün <b>10-15 dakika</b> düzenli çalış. Ne kadar çok soru çözersen kelimeler o kadar çabuk “öğrenildi” olur.</div></li>
   </ol>
   <button class="btn ana" id="kOnemliKapat" style="width:100%;margin-top:1rem;padding:.8rem;font-weight:900">Anladım, başlayalım</button>
 </div></div>

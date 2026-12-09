@@ -1,9 +1,13 @@
 // --- Kelime alıştırması (B1-B2-C1) ---
-// Kayıt: gm_kelime = { "ingilizce": { d: doğru sayısı (0-3), n: bir sonraki tekrar zamanı, w: 1 = son cevap yanlış, y: toplam yanlış } }
-// Öğrenildi sayılmak için 3 kez, FARKLI ZAMANLARDA doğru bilinmeli (1 gün, sonra 3 gün arayla).
+// Kayıt: gm_kelime = { "ingilizce": { d: doğru sayısı (0-3), q: tekrar sırası (soru numarası), w: 1 = son cevap yanlış, y: toplam yanlış } }
+// gm_kelimeSay = şimdiye kadar cevaplanan kelime sorusu sayısı.
+// Öğrenildi sayılmak için 3 kez, ARALIKLI doğru bilinmeli: her doğrudan sonra kelime rastgele 5-600 soru sonra tekrar gelir.
 (function(){
-  const GUN = 864e5, ARALIK = [0, GUN, 3 * GUN], HEDEF = 3;
-  let kayit = depo.al("kelime", {});
+  const HEDEF = 3, ARA_EN_AZ = 5, ARA_EN_COK = 600;
+  let kayit = depo.al("kelime", {}), say = depo.al("kelimeSay", 0);
+  const ara = () => ARA_EN_AZ + rastgele(ARA_EN_COK - ARA_EN_AZ + 1);
+  // eski kayıtlarda (gün bazlı, q yok) kelime hemen tekrar sırasına girer
+  const sirasiGeldi = s => (s.q == null ? 0 : s.q) <= say;
   let seviye = "hepsi", kmod = "normal", kSoru = null;
   const durumu = en => kayit[en] || null;
   const ogrenildi = en => (kayit[en] && kayit[en].d >= HEDEF);
@@ -16,9 +20,9 @@
   const yanlisListesi = () => havuz().filter(k => kayit[k.en] && kayit[k.en].w);
 
   function sec(){
-    const p = havuz(), simdi = Date.now();
+    const p = havuz();
     if (kmod === "yanlis") { const y = yanlisListesi(); return y.length ? y[rastgele(y.length)] : null; }
-    const vadesi = p.filter(k => { const s = kayit[k.en]; return s && !s.w && s.d > 0 && s.d < HEDEF && s.n <= simdi; });
+    const vadesi = p.filter(k => { const s = kayit[k.en]; return s && !s.w && s.d > 0 && s.d < HEDEF && sirasiGeldi(s); });
     const yanlis = p.filter(k => kayit[k.en] && kayit[k.en].w);
     const yeni = p.filter(k => !kayit[k.en]);
     const r = Math.random();
@@ -46,8 +50,8 @@
 
   const noktalar = d => "●".repeat(Math.min(d, HEDEF)) + "○".repeat(Math.max(0, HEDEF - d));
   function ustCiz(){
-    const p = havuz(), bil = p.filter(k => ogrenildi(k.en)).length, simdi = Date.now();
-    const vade = p.filter(k => { const s = kayit[k.en]; return s && !s.w && s.d > 0 && s.d < HEDEF && s.n <= simdi; }).length;
+    const p = havuz(), bil = p.filter(k => ogrenildi(k.en)).length;
+    const vade = p.filter(k => { const s = kayit[k.en]; return s && !s.w && s.d > 0 && s.d < HEDEF && sirasiGeldi(s); }).length;
     $("kOgren").textContent = `${bil} / ${p.length}`;
     $("kVade").textContent = vade;
     // yolda: en az bir kez doğru bilinmiş ama henüz 3/3 olmamış kelimeler (öğrenci emeğinin boşa gitmediğini görsün)
@@ -91,20 +95,21 @@
 
   $("kSec").onclick = e => {
     const b = e.target.closest("button"); if (!b || !kSoru || !$("kSonraki").classList.contains("gizli")) return;
-    const k = kSoru.k, x = kSoru.sec4[+b.dataset.i], ok = x.en === k.en, simdi = Date.now();
+    const k = kSoru.k, x = kSoru.sec4[+b.dataset.i], ok = x.en === k.en;
+    say++; depo.koy("kelimeSay", say);
     [...$("kSec").children].forEach((el, i) => { if (kSoru.sec4[i].en === k.en) el.classList.add("dogru"); });
-    const s = kayit[k.en] || (kayit[k.en] = { d: 0, n: 0, w: 0, y: 0 });
+    const s = kayit[k.en] || (kayit[k.en] = { d: 0, q: 0, w: 0, y: 0 });
     let not = "";
     if (ok) {
-      if (s.w) { s.w = 0; s.d = 1; s.n = simdi + GUN; not = "Yanlışlar listenden çıktı. 1 gün sonra tekrar sorulacak."; }
-      else if (s.n <= simdi) {
+      if (s.w) { s.w = 0; s.d = 1; s.q = say + ara(); not = "Yanlışlar listenden çıktı. İleride rastgele bir anda tekrar karşına çıkacak."; }
+      else if (s.d === 0 || sirasiGeldi(s)) {
         s.d++;
         if (s.d >= HEDEF) not = "🏆 Bu kelimeyi öğrendin!";
-        else { s.n = simdi + ARALIK[s.d]; not = s.d === 1 ? "1 gün sonra tekrar sorulacak." : "3 gün sonra tekrar sorulacak."; }
-      } else not = "Bugün zaten doğru bildin; sayaç bir sonraki tekrarda artar.";
+        else { s.q = say + ara(); not = "İleride rastgele bir anda tekrar karşına çıkacak."; }
+      } else not = "Güzel! Sayaç, kelime sırası gelip tekrar karşına çıktığında artar.";
     } else {
       b.classList.add("yanlis");
-      s.d = 0; s.w = 1; s.y++; s.n = simdi;
+      s.d = 0; s.w = 1; s.y++; s.q = say;
       not = "Yanlışlar listene eklendi. Öğrenildi sayılması için baştan 3 kez doğru bilmelisin.";
       if (navigator.vibrate) navigator.vibrate(120);
     }
