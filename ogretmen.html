@@ -8,7 +8,7 @@
 (function(){
   var YENI = "https://uygulama.gramermatik.com.tr";
   var uygun = function(k){ return /^(gm_|sb-)/.test(k) && k !== "gm_ekleKapandi"; };
-  var ACIK = false; // yönlendirme anahtarı: test bitince true
+  var ACIK = true; // yönlendirme anahtarı: test bitince true
   if (ACIK && location.hostname === "gramermatik.github.io") {
     document.documentElement.style.visibility = "hidden";
     var v = {}, gitti = false;
