@@ -50,6 +50,11 @@
     const vade = p.filter(k => { const s = kayit[k.en]; return s && !s.w && s.d > 0 && s.d < HEDEF && s.n <= simdi; }).length;
     $("kOgren").textContent = `${bil} / ${p.length}`;
     $("kVade").textContent = vade;
+    // yolda: en az bir kez doğru bilinmiş ama henüz 3/3 olmamış kelimeler (öğrenci emeğinin boşa gitmediğini görsün)
+    const yolda = [0, 0, 0]; p.forEach(k => { const s = kayit[k.en]; if (s && !s.w && s.d > 0 && s.d < HEDEF) yolda[s.d]++; });
+    const yoldaTop = yolda[1] + yolda[2];
+    $("kYolda").textContent = yoldaTop;
+    $("kYoldaNot").textContent = yoldaTop ? `●○○ ${yolda[1]} · ●●○ ${yolda[2]}` + (bil ? "" : " · 3. doğru cevapta öğrenildi sayılır") : "Doğru bildiğin kelimeler burada birikir";
     $("kYanlisSay").textContent = yanlisListesi().length;
     const renk = { B1: "#2a9d5c", B2: "#e09f1f", C1: "var(--kirmizi)" };
     $("kSvIlerleme").innerHTML = ["B1","B2","C1"].map(sv => {
