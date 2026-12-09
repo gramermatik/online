@@ -33,6 +33,7 @@
         if (uygun(k) && localStorage.getItem(k) == null) localStorage.setItem(k, d[k]);
       }
       localStorage.setItem("gm_tasindi", "1");
+      localStorage.setItem("gm_aktarilan", JSON.stringify(d)); // bulut yüklendikten sonra birleştirilir (bulut.js)
     } catch (e) {}
     history.replaceState(null, "", location.pathname + location.search);
   }

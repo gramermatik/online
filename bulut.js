@@ -27,6 +27,41 @@
   addEventListener("pagehide", () => { if (zamanlayici) { clearTimeout(zamanlayici); gonder(); } });
   document.addEventListener("visibilitychange", () => { if (document.hidden && zamanlayici) { clearTimeout(zamanlayici); gonder(); } });
 
+  // Eski adresten (github.io) taşınan veri: buluta gitmemiş son çalışmalar kaybolmasın diye buluttakiyle birleştirilir.
+  // Listeler birleşir, sayılar büyüğü alınır; diğer kayıtlarda bulut esastır (bulutta yoksa eskisi alınır).
+  function birlestir(a, b){
+    if (Array.isArray(a) && Array.isArray(b)) {
+      const sayi = x => typeof x === "number";
+      if (a.length === b.length && a.every(sayi) && b.every(sayi)) return a.map((x, i) => Math.max(x, b[i])); // [doğru, yanlış] gibi sayaçlar
+      if (a.every(x => typeof x === "string") && b.every(x => typeof x === "string")) return [...new Set([...a, ...b])];
+      return b.length > a.length ? b : a;
+    }
+    if (typeof a === "number" && typeof b === "number") return Math.max(a, b);
+    if (a && b && typeof a === "object" && typeof b === "object") { const s = { ...b, ...a }; for (const k in b) if (k in a) s[k] = birlestir(a[k], b[k]); return s; }
+    return a === undefined ? b : a;
+  }
+  function eskiAdresVerisiniBirlestir(){
+    const ham = localStorage.getItem("gm_aktarilan");
+    if (!ham) return false;
+    localStorage.removeItem("gm_aktarilan");
+    let eski; try { eski = JSON.parse(ham); } catch (e) { return false; }
+    if (eski.gm_sahip !== kullanici.id) return false; // başka hesabın verisi karıştırılmaz
+    const BIRLES = ["ogren", "kurulan", "yanlis", "skor", "istat", "ucretsiz"];
+    let degisti = false;
+    ANAHTARLAR.forEach(k => {
+      if (eski["gm_" + k] == null) return;
+      let e; try { e = JSON.parse(eski["gm_" + k]); } catch (x) { return; }
+      const simdiHam = localStorage.getItem("gm_" + k), simdi = simdiHam == null ? undefined : JSON.parse(simdiHam);
+      const sonuc = simdi === undefined ? e : BIRLES.includes(k) ? birlestir(simdi, e) : simdi;
+      const yeni = JSON.stringify(sonuc);
+      if (yeni !== simdiHam) { localStorage.setItem("gm_" + k, yeni); degisti = true; }
+    });
+    // öğrenilmiş olan cümle yanlışlar listesinde kalmasın
+    const og = new Set(JSON.parse(localStorage.getItem("gm_ogren") || "[]")), yn = JSON.parse(localStorage.getItem("gm_yanlis") || "[]");
+    if (yn.some(x => og.has(x))) localStorage.setItem("gm_yanlis", JSON.stringify(yn.filter(x => !og.has(x))));
+    return degisti;
+  }
+
   async function uygulamayiAc(ucretsiz){
     sb.rpc("yonetici_mi").then(({ data }) => { if (data) $("ogretmenBtn").classList.remove("gizli"); });
     window.UCRETSIZ = !!ucretsiz; // kodu olmayan: ücretsiz sürüm (bkz. app.js / seviye.js)
@@ -35,9 +70,10 @@
     if (localStorage.getItem("gm_sahip") !== kullanici.id) { yereleYaz({}); localStorage.setItem("gm_sahip", kullanici.id); }
     const { data, error } = await sb.from("ilerleme").select("veri").eq("kullanici", kullanici.id).maybeSingle();
     if (!error && data) yereleYaz(data.veri); // buluttaki kayıt esastır
+    const eskiyleBirlesti = eskiAdresVerisiniBirlestir();
     $("kilit").classList.add("gizli");
     const s = document.createElement("script"); s.src = "app.js";
-    s.onload = () => { const k = document.createElement("script"); k.src = "kelime-app.js"; k.onload = () => { const v = document.createElement("script"); v.src = "seviye.js"; const p = document.createElement("script"); p.src = "pro-app.js"; p.onload = () => document.body.appendChild(v); document.body.appendChild(p); }; document.body.appendChild(k); basladi = true; if (!data) gonder(); };
+    s.onload = () => { const k = document.createElement("script"); k.src = "kelime-app.js"; k.onload = () => { const v = document.createElement("script"); v.src = "seviye.js"; const p = document.createElement("script"); p.src = "pro-app.js"; p.onload = () => document.body.appendChild(v); document.body.appendChild(p); }; document.body.appendChild(k); basladi = true; if (!data || eskiyleBirlesti) gonder(); };
     document.body.appendChild(s);
   }
 
