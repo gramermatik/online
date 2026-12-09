@@ -47,6 +47,11 @@ td small{display:block;color:var(--soluk);font-weight:600}
 .grafik div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
 .grafik .d{background:var(--yesil);border-radius:3px 3px 0 0}.grafik .y{background:var(--kirmizi)}
 .not{color:var(--soluk);font-size:.88rem}
+.gun-baslik{display:flex;justify-content:space-between;margin:14px 0 4px;font-weight:900}
+.olay{display:grid;grid-template-columns:48px 1fr auto;gap:8px;padding:6px 10px;background:var(--kart);border:1px solid var(--cizgi);border-radius:10px;margin-bottom:4px;font-size:.88rem}
+.olay time{color:var(--soluk);font-variant-numeric:tabular-nums}
+.olay small{color:var(--soluk)}
+.sekme{display:flex;gap:6px;margin:6px 0}.sekme .btn.aktif{background:var(--mavi);border-color:var(--mavi);color:#fff}
 #mesaj{padding:30px;text-align:center;background:var(--kart);border-radius:16px;border:1px solid var(--cizgi)}
 </style>
 </head>
@@ -73,11 +78,11 @@ td small{display:block;color:var(--soluk);font-weight:600}
     <div class="tablo"><table>
       <thead><tr>
         <th data-s="ad">Öğrenci</th><th data-s="tur">Tür</th><th data-s="son">Son çalışma</th>
-        <th data-s="hafta">Son 14 gün</th><th data-s="dogru">Toplam doğru</th><th data-s="basari">Başarı</th><th>En zayıf konu</th>
+        <th data-s="sure">Bu hafta</th><th data-s="hafta">Son 14 gün (soru)</th><th data-s="dogru">Toplam doğru</th><th data-s="basari">Başarı</th><th>En çok kullandığı</th><th>En zayıf konu</th>
       </tr></thead>
       <tbody id="liste"></tbody>
     </table></div>
-    <p class="not">Konu ve günlük istatistikler bu güncellemeden sonra çözülen sorulardan toplanır; eski çalışmalar yalnızca "toplam doğru"da görünür. Bir öğrenciye tıklayınca ayrıntısı açılır.</p>
+    <p class="not">Konu, bölüm ve süre kayıtları bu özellikler eklendikten sonra toplanmaya başladı; eski çalışmalar yalnızca "toplam doğru"da görünür. Bir öğrenciye tıklayınca gün gün ne yaptığı açılır.</p>
   </div>
 </main>
 <div id="detay" class="gizli"><div id="detayIc"></div></div>
@@ -94,8 +99,26 @@ td small{display:block;color:var(--soluk);font-weight:600}
   const sonGunler = n => Array.from({length:n}, (_, i) => { const d = new Date(bugun); d.setDate(d.getDate() - (n - 1 - i)); return gunStr(d); });
   const gunFark = t => t ? Math.floor((bugun - new Date(new Date(t).setHours(0,0,0,0))) / 864e5) : null;
   const ne = g => g === null ? "—" : g === 0 ? "Bugün" : g === 1 ? "Dün" : g + " gün önce";
+  const BOLUM = { kutu: "🧰 Plakalar", alistirma: "🎯 Plaka Pratiği", ilerleme: "📈 İlerleme", kelime: "📚 Kelime Ezberle", pro: "🚀 Pro Plus menüsü",
+    cpratik: "💬 Cümle Pratiği", ileri: "🔥 İleri Cümle Pratiği", zaman: "🧮 Zamanlar", zamanDetay: "🧮 Zamanlar", zpratik: "🧮 Zamanlar",
+    kalip: "🗣️ Kalıplar", kalipDetay: "🗣️ Kalıplar", gunluk: "🏙️ Günlük Cümleler", gunlukDetay: "🏙️ Günlük Cümleler",
+    phrasal: "🔗 Phrasal Verbs", phrasalDetay: "🔗 Phrasal Verbs", hata: "⚠️ Sık Hatalar", hataOyun: "⚠️ Sık Hatalar",
+    kavi: "🔤 Kelime Avı", yakala: "🎯 Kelime Yakala", harf: "🔠 Harf Çemberi", merdiven: "🪜 Kelime Merdiveni", cocuk: "🧒 Çocuklara Özel", cocukTema: "🧒 Çocuklara Özel" };
+  const bolumAd = s => BOLUM[s] || s;
+  const sure = sn => sn < 60 ? (sn ? "<1 dk" : "0 dk") : sn < 3600 ? Math.round(sn / 60) + " dk" : Math.floor(sn / 3600) + " sa " + Math.round(sn % 3600 / 60) + " dk";
+  const saat = dk => String(Math.floor(dk / 60)).padStart(2, "0") + ":" + String(dk % 60).padStart(2, "0");
+  // gün listesindeki kayıtlardan bölüm toplamları: { ad: [saniye, soru, doğru] }
+  function bolumToplam(etk, gunler){
+    const t = {};
+    gunler.forEach(g => (etk[g] || []).forEach(([, s, sn, q, d]) => { const x = t[bolumAd(s)] || (t[bolumAd(s)] = [0, 0, 0]); x[0] += sn; x[1] += q; x[2] += d; }));
+    return Object.entries(t).sort((x, z) => z[1][0] - x[1][0]);
+  }
   let ogr = [], filtre = "hepsi", sirala = "son", ters = false;
 
+  function etkOzet(etk){
+    const b7 = bolumToplam(etk, sonGunler(7));
+    return { etk, sure: b7.reduce((a, [, [sn]]) => a + sn, 0), enCok: b7[0] ? b7[0][0] : null };
+  }
   function hazirla(r){
     const ist = r.istat || {gun:{}, konu:{}}, sk = r.skor || {};
     let d = 0, y = 0; Object.values(ist.konu || {}).forEach(([a, b]) => { d += a; y += b; });
@@ -103,7 +126,7 @@ td small{display:block;color:var(--soluk);font-weight:600}
     const zayif = Object.entries(ist.konu || {}).filter(([, [a, b]]) => a + b >= 5).map(([k, [a, b]]) => [k, a / (a + b)]).sort((x, z) => x[1] - z[1])[0];
     return { ...r, ad: r.ad || (r.email || "").split("@")[0], tur: r.kod ? (r.kod_turu === "kutu" ? "kutu" : "online") : "ucretsiz",
       gun: gunFark(r.son_calisma), dogru: sk.dogru || 0, rekor: sk.rekor || 0, d, y, basari: d + y ? d / (d + y) : null,
-      g14, hafta: g14.reduce((a, b) => a + b, 0), zayif };
+      g14, hafta: g14.reduce((a, b) => a + b, 0), zayif, ...etkOzet(ist.etk || {}) };
   }
 
   function ciz(){
@@ -120,11 +143,13 @@ td small{display:block;color:var(--soluk);font-weight:600}
         <td><b>${kacis(o.ad)}</b><small>${kacis(o.email)}</small></td>
         <td>${tur[o.tur]}${o.bildirim ? " 🔔" : ""}</td>
         <td class="${renk}">${ne(o.gun)}</td>
+        <td>${o.sure ? sure(o.sure) : "—"}</td>
         <td><div class="mini" title="${o.hafta} soru">${o.g14.map(v => `<i style="height:${v / m * 100}%"></i>`).join("")}</div></td>
         <td>${o.dogru}<small>rekor seri ${o.rekor}</small></td>
         <td>${o.basari === null ? "—" : `<div class="cubuk"><i style="width:${Math.round(o.basari * 100)}%"></i></div><small>%${Math.round(o.basari * 100)}</small>`}</td>
+        <td>${o.enCok ? kacis(o.enCok) : "—"}</td>
         <td>${o.zayif ? `${kacis(o.zayif[0])}<small class="kirmizi">%${Math.round(o.zayif[1] * 100)} doğru</small>` : "—"}</td></tr>`;
-    }).join("") || `<tr><td colspan="7" class="not">Kimse yok.</td></tr>`;
+    }).join("") || `<tr><td colspan="9" class="not">Kimse yok.</td></tr>`;
   }
 
   function detay(o){
@@ -142,11 +167,31 @@ td small{display:block;color:var(--soluk);font-weight:600}
         <div class="kart"><small>Rekor seri</small><b>${o.rekor}</b></div>
         <div class="kart"><small>Son 14 gün</small><b>${o.hafta}</b></div>
       </div>
-      <h3>Son 30 gün <span class="not">(yeşil doğru, kırmızı yanlış)</span></h3>
+      <h3>Hangi bölümde ne kadar?</h3>
+      <div class="sekme"><button class="btn aktif" data-ar="7">Son 7 gün</button><button class="btn" data-ar="30">Son 30 gün</button></div>
+      <div id="bolumOzet"></div>
+      <h3>Gün gün ne yaptı?</h3>
+      <div id="cizelge"></div>
+      <h3>Plaka pratiği, son 30 gün <span class="not">(yeşil doğru, kırmızı yanlış)</span></h3>
       <div class="grafik">${g30.map(g => { const [a, b] = ist.gun?.[g] || [0, 0]; return `<div title="${g}: ${a} doğru, ${b} yanlış"><i class="y" style="height:${b / max * 100}%"></i><i class="d" style="height:${a / max * 100}%"></i></div>`; }).join("")}</div>
       <h3>Konular <span class="not">(en zayıftan güçlüye)</span></h3>
       ${konular.length ? konular.map(([k, a, b, r]) => `<div class="konu"><span>${kacis(k)}<br><small class="not">${a} doğru · ${b} yanlış</small></span><div class="cubuk"><i style="width:${Math.round(r * 100)}%;background:${r < .6 ? "var(--kirmizi)" : r < .8 ? "var(--sari)" : "var(--yesil)"}"></i></div><b>%${Math.round(r * 100)}</b></div>`).join("") : '<p class="not">Henüz konu kaydı yok (bu güncellemeden sonra çözülen sorular burada görünür).</p>'}
       ${oyun.length ? `<h3>Oyun rekorları</h3>${oyun.map(([a, p]) => `<div class="konu"><span>${a}</span><span></span><b>${p}</b></div>`).join("")}` : ""}`;
+    const etk = o.etk || {};
+    const ozetCiz = n => {
+      const b = bolumToplam(etk, sonGunler(n)), mx = Math.max(1, ...b.map(([, [sn]]) => sn));
+      $("bolumOzet").innerHTML = b.length ? b.map(([ad, [sn, q, d]]) => `<div class="konu"><span>${kacis(ad)}<br><small class="not">${q ? `${q} ${ad === BOLUM.kutu ? "yeni cümle" : "soru"}${ad !== BOLUM.kutu && d < q ? ` · %${Math.round(d / q * 100)} doğru` : ""}` : "&nbsp;"}</small></span><div class="cubuk"><i style="width:${sn / mx * 100}%;background:var(--mavi)"></i></div><b>${sure(sn)}</b></div>`).join("")
+        : '<p class="not">Bu aralıkta kayıt yok.</p>';
+      document.querySelectorAll("[data-ar]").forEach(x => x.classList.toggle("aktif", +x.dataset.ar === n));
+    };
+    const gunler = Object.keys(etk).sort().reverse().slice(0, 14);
+    $("cizelge").innerHTML = gunler.length ? gunler.map(g => {
+      const l = etk[g], top = l.reduce((a, x) => a + x[2], 0);
+      return `<div class="gun-baslik"><span>${new Date(g + "T12:00").toLocaleDateString("tr", { weekday: "long", day: "numeric", month: "long" })}</span><span class="not">toplam ${sure(top)}</span></div>`
+        + l.map(([dk, s, sn, q, d]) => `<div class="olay"><time>${saat(dk)}</time><span>${kacis(bolumAd(s))}${q ? ` <small>· ${q} ${s === "kutu" ? "yeni cümle" : "soru"}${s !== "kutu" && q ? `, %${Math.round(d / q * 100)} doğru` : ""}</small>` : ""}</span><b>${sure(sn)}</b></div>`).join("");
+    }).join("") : '<p class="not">Henüz etkinlik kaydı yok (bu güncellemeden sonra kullanılan bölümler burada görünür).</p>';
+    ozetCiz(7);
+    document.querySelectorAll("[data-ar]").forEach(x => x.onclick = () => ozetCiz(+x.dataset.ar));
     $("detay").classList.remove("gizli");
     $("kapat").onclick = () => $("detay").classList.add("gizli");
   }

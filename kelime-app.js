@@ -106,7 +106,7 @@
       not = "Yanlışlar listene eklendi. Öğrenildi sayılması için baştan 3 kez doğru bilmelisin.";
       if (navigator.vibrate) navigator.vibrate(120);
     }
-    sakla();
+    sakla(); window.etkinlikSoru && etkinlikSoru(ok);
     if (window.UCRETSIZ) { const ks = uSay.kelime || (uSay.kelime = {}); ks[k.sv] = (ks[k.sv] || 0) + 1; depo.koy("ucretsizPro", uSay); }
     $("kIlerleme").textContent = noktalar(s.d);
     $("kSonuc").innerHTML = `<div class="ipucu kelime-ornek"><b>${k.en}</b> = ${k.tr}<div class="orn">“${k.ornEn}”</div><small>${k.ornTr}</small><div class="kn">${ok ? "✅" : "❌"} ${not}</div></div>`;

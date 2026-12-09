@@ -27,7 +27,27 @@ function istatEkle(ok, a){
   (st.konu[konu] = st.konu[konu] || [0,0])[ok ? 0 : 1]++;
   const gunler = Object.keys(st.gun).sort(); while(gunler.length > 90) delete st.gun[gunler.shift()];
   depo.koy("istat", st);
+  etkinlikSoru(ok);
 }
+// Öğretmen paneli etkinlik çizelgesi: istat.etk = { "YYYY-MM-DD": [[başlangıç dakikası, sayfa, saniye, soru, doğru], ...] } (30 gün)
+let etkSayfa = null, etkBas = 0, etkSoru = 0, etkDogru = 0;
+function etkinlikKapat(){
+  if(!etkSayfa) return;
+  const sn = Math.round((Date.now() - etkBas) / 1000);
+  if(sn >= 5 || etkSoru){
+    const st = depo.al("istat", {gun:{}, konu:{}}), d = new Date(etkBas), g = d.toLocaleDateString("sv"), dk = d.getHours() * 60 + d.getMinutes();
+    const etk = st.etk || (st.etk = {}), l = etk[g] || (etk[g] = []), son = l[l.length - 1];
+    if(son && son[1] === etkSayfa && dk - (son[0] + Math.ceil(son[2] / 60)) <= 2){ son[2] += Math.min(sn, 1800); son[3] += etkSoru; son[4] += etkDogru; }
+    else l.push([dk, etkSayfa, Math.min(sn, 1800), etkSoru, etkDogru]);
+    const gunler = Object.keys(etk).sort(); while(gunler.length > 30) delete etk[gunler.shift()];
+    depo.koy("istat", st);
+  }
+  etkBas = Date.now(); etkSoru = 0; etkDogru = 0;
+}
+function etkinlikBasla(s){ etkinlikKapat(); etkSayfa = s; etkBas = Date.now(); etkSoru = 0; etkDogru = 0; }
+window.etkinlikSoru = ok => { etkSoru++; if(ok) etkDogru++; };
+document.addEventListener("visibilitychange", () => { if(document.hidden){ etkinlikKapat(); window.bulutHemen && bulutHemen(); } else etkBas = Date.now(); });
+addEventListener("pagehide", () => { etkinlikKapat(); window.bulutHemen && bulutHemen(); });
 function pratikSay(){ if (!UCRETSIZ) return; ucretsiz.pratik++; depo.koy("ucretsiz", ucretsiz); ucretsizNotCiz(); }
 const yukselt = sebep => window.yukseltAc && yukseltAc(sebep);
 // (üst çubuktaki cümle sayısı kaldırıldı)
@@ -64,7 +84,7 @@ const kurulan = new Set(depo.al("kurulan", []));
 let sonKurulan = null;
 function kurulanSay(k){
   if(sonKurulan !== null && k !== sonKurulan && !kurulan.has(k)){
-    kurulan.add(k); depo.koy("kurulan", [...kurulan]);
+    kurulan.add(k); depo.koy("kurulan", [...kurulan]); etkinlikSoru(true);
     const r = $("kurulanSay"); r.classList.remove("artti"); void r.offsetWidth; r.classList.add("artti");
   }
   sonKurulan = k;
@@ -395,6 +415,7 @@ async function bildirimCiz(d){
 // --- sayfalar ---
 // Sayfalar: Gramermatik sekmesi = plakalar (kutu) + pratik (alistirma) + ilerleme; Orta-Üst Seviye = kelime
 function sayfaGoster(s){
+  if(s !== etkSayfa) etkinlikBasla(s);
   const sekme = s === "kelime" ? "kelime" : "kutu";
   document.querySelectorAll("nav.alt button").forEach(x=>x.classList.toggle("aktif", x.dataset.sayfa===sekme));
   ["kutu","alistirma","kelime","ilerleme","cocuk","pro","cpratik","ileri","zaman","zamanDetay","zpratik","kalip","kalipDetay","gunluk","gunlukDetay","phrasal","phrasalDetay","hata","hataOyun","cocukTema","kavi","yakala","harf","merdiven"].forEach(id=>$(id).classList.toggle("gizli", id!==s));

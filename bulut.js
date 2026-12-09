@@ -22,6 +22,7 @@
     const { error } = await sb.from("ilerleme").upsert({ kullanici: kullanici.id, veri: yereliTopla(), guncellendi: new Date().toISOString() });
     if (error) console.warn("İlerleme kaydedilemedi:", error.message);
   }
+  window.bulutHemen = () => { if (zamanlayici) { clearTimeout(zamanlayici); gonder(); } };
   window.bulutKaydet = () => { if (basladi && !zamanlayici) zamanlayici = setTimeout(gonder, 1500); };
   addEventListener("pagehide", () => { if (zamanlayici) { clearTimeout(zamanlayici); gonder(); } });
   document.addEventListener("visibilitychange", () => { if (document.hidden && zamanlayici) { clearTimeout(zamanlayici); gonder(); } });

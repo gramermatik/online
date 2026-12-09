@@ -166,7 +166,7 @@
         not = "Yanlışlar listene eklendi.";
         if (navigator.vibrate) navigator.vibrate(120);
       }
-      sakla();
+      sakla(); window.etkinlikSoru && etkinlikSoru(ok);
       if (ucretsizSinir && window.UCRETSIZ) { const u = depo.al("ucretsizPro", {}); u[anahtar] = (u[anahtar] || 0) + 1; depo.koy("ucretsizPro", u); }
       const g = $$("Gir"); g.className = ok ? "dogru" : "yanlis"; g.disabled = true; $$("Kontrol").disabled = true;
       $$("Ilerleme").textContent = noktalar(s.d);
