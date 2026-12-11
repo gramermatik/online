@@ -92,6 +92,21 @@
   }
 
   // --- düğmeler ---
+  // Instagram / Facebook / TikTok içinde açılınca Google girişi çalışmaz (Google bu gömülü tarayıcıları engeller,
+  // ayrıca telefondaki Google oturumunu göremez). Öğrenciyi gerçek tarayıcıya yönlendir.
+  (function(){
+    const ua = navigator.userAgent;
+    if (!/Instagram|FBAN|FBAV|FB_IAB|FBIOS|musical_ly|TikTok|BytedanceWebview|Snapchat|LinkedInApp|Twitter/i.test(ua)) return;
+    const android = /Android/i.test(ua), kutu = $("icTarayici");
+    const adres = location.host + location.pathname;
+    kutu.innerHTML = android
+      ? `<b>⚠️ Instagram içinden Google ile giriş yapılamıyor.</b><br>Uygulamayı Chrome'da aç, Google hesabınla tek dokunuşla gir.<button class="btn ana" type="button" id="chromeAc">Chrome'da aç</button>`
+      : `<b>⚠️ Instagram içinden Google ile giriş yapılamıyor.</b><br>Sağ üstteki <b>•••</b> düğmesine dokun, <b>"Harici tarayıcıda aç"</b> (Safari'de aç) seçeneğini seç.<br><small>Ya da Safari'yi açıp şu adrese git: <b>${adres}</b></small>`;
+    kutu.classList.remove("gizli");
+    const chrome = () => { location.href = `intent://${adres}${location.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(location.href)};end`; };
+    if (android) { $("chromeAc").onclick = chrome; setTimeout(() => { if (!$("adimGiris").classList.contains("gizli")) chrome(); }, 1500); } // sadece giriş ekranı açıksa kendiliğinden geç
+  })();
+
   $("googleGiris").onclick = async () => {
     const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: "select_account" } } });
     if (error) mesaj("Giriş başlatılamadı: " + error.message);
