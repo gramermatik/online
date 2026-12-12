@@ -471,23 +471,39 @@ function ilerlemeCiz(){
     : `<div class="bos">Henüz yanlışın yok 👏</div>`;
 }
 
-// --- hatırlatma bildirimi düğmesi (bulut.js: bildirimDurum/Ac/Kapat) ---
+// --- bildirimler (bulut.js: bildirimDurum/Ac/Kapat) ---
+// ☰ menüde her zaman aç/kapat düğmesi; kapalıyken Orijinal ve Pro Plus ana sayfalarının üstünde şerit (✕ ile 7 gün gizlenir).
 const BILDIRIM_YAZI = {
-  kapali: ["Bir gün çalışmazsan akşam sana kısa bir hatırlatma gönderelim.", "Aç"],
-  acik: ["Açık ✅ Çalışmadığın günler akşam hatırlatacağız.", "Kapat"],
-  engelli: ["Bildirimlere izin verilmemiş. Telefon ayarlarından bu siteye bildirim izni verin.", ""],
-  ios: ["iPhone'da bildirim için önce Paylaş → Ana Ekrana Ekle ile uygulamayı ekleyin, oradan açın.", ""],
-  yok: ["Bu tarayıcı bildirimleri desteklemiyor.", ""],
-  hata: ["Açılamadı, biraz sonra tekrar deneyin.", "Aç"]
+  acik: "Bildirimler açık. Çalışmadığın günlerde hatırlatma, hocan yazınca haber gelir.",
+  kapali: "Bildirimler kapatıldı.",
+  engelli: "Bildirimlere izin verilmemiş. Telefon ayarlarından bu siteye bildirim izni ver.",
+  ios: "iPhone'da önce Paylaş → Ana Ekrana Ekle ile uygulamayı ekle, oradan açıp tekrar dene.",
+  yok: "Bu tarayıcı bildirimleri desteklemiyor.",
+  hata: "Açılamadı, biraz sonra tekrar dene."
 };
+let bildirimHal = null;
+function seritCiz(){
+  const gizlendi = Date.now() - depo.al("seritKapandi", 0) < 7 * 864e5;
+  $("bildirimSerit").classList.toggle("gizli", !(bildirimHal === "kapali" && !gizlendi && ["kutu","pro"].some(x => !$(x).classList.contains("gizli"))));
+}
 async function bildirimCiz(d){
   if(!window.bildirimDurum) return;
-  d = d || await bildirimDurum().catch(() => "yok");
-  const [yazi, dugme] = BILDIRIM_YAZI[d] || BILDIRIM_YAZI.yok;
-  $("bildirimYazi").textContent = yazi;
-  $("bildirimBtn").textContent = dugme; $("bildirimBtn").classList.toggle("gizli", !dugme);
-  $("bildirimBtn").onclick = async () => { $("bildirimBtn").disabled = true; const s = await (d === "acik" ? bildirimKapat() : bildirimAc()).catch(() => "hata"); $("bildirimBtn").disabled = false; bildirimCiz(s); };
+  bildirimHal = d && d !== "hata" ? d : await bildirimDurum().catch(() => "yok");
+  $("bildirimHal").textContent = bildirimHal === "acik" ? "Açık" : "Kapalı"; $("bildirimHal").classList.toggle("acik", bildirimHal === "acik");
+  seritCiz();
 }
+async function bildirimDegistir(){
+  const b = [$("bildirimBtn"), $("seritAc")]; b.forEach(x => x.disabled = true);
+  const s = bildirimHal === "acik" ? await bildirimKapat().catch(() => "hata") : bildirimHal === "kapali" ? await bildirimAc().catch(() => "hata") : bildirimHal || "yok";
+  b.forEach(x => x.disabled = false);
+  $("bildirimYazi").textContent = BILDIRIM_YAZI[s] || BILDIRIM_YAZI.yok; $("bildirimYazi").classList.remove("gizli");
+  await bildirimCiz(s);
+  return s;
+}
+$("bildirimBtn").onclick = bildirimDegistir;
+$("seritAc").onclick = async () => { if(await bildirimDegistir() !== "acik") $("svMenu").classList.remove("kapan"); }; // açılamadıysa nedeni menüde yazar
+$("seritKapat").onclick = () => { depo.koy("seritKapandi", Date.now()); seritCiz(); };
+bildirimCiz();
 
 // --- sayfalar ---
 // Sayfalar: Gramermatik sekmesi = plakalar (kutu) + pratik (alistirma) + ilerleme; Orta-Üst Seviye = kelime
@@ -497,7 +513,8 @@ function sayfaGoster(s){
   document.querySelectorAll("nav.alt button").forEach(x=>x.classList.toggle("aktif", x.dataset.sayfa===sekme));
   ["kutu","alistirma","kelime","ilerleme","cocuk","pro","cpratik","ileri","zaman","zamanDetay","zpratik","kalip","kalipDetay","gunluk","gunlukDetay","phrasal","phrasalDetay","hata","hataOyun","cocukTema","kavi","yakala","harf","merdiven","mesajlar"].forEach(id=>$(id).classList.toggle("gizli", id!==s));
   if(s==="alistirma" && !soruV) yeniSoru();
-  if(s==="ilerleme"){ ilerlemeCiz(); bildirimCiz(); }
+  if(s==="ilerleme"){ ilerlemeCiz(); }
+  seritCiz();
   if(s==="kelime" && window.kelimeSayfasi) kelimeSayfasi();
   if(s==="cpratik" && window.cumleSayfasi) cumleSayfasi();
   if(s==="ileri" && window.ileriSayfasi) ileriSayfasi();
@@ -585,5 +602,5 @@ if(localStorage.getItem("gm_tasindi")){
     <button class="btn ana" id="tasTamam" type="button">Tamam</button></div>`;
   document.body.appendChild(k);
   $("tasTamam").onclick = () => { k.remove(); if(window.ekleYardimci) ekleYardimci(); };
-  if(bildirimVardi) $("tasBildirim").onclick = async () => { const b = $("tasBildirim"); b.disabled = true; const d = await (window.bildirimAc ? bildirimAc() : Promise.resolve("yok")).catch(() => "hata"); b.textContent = d === "acik" ? "✅ Hatırlatmalar açık" : "Hatırlatmaları İlerleme sayfasından açabilirsin"; bildirimCiz(d); };
+  if(bildirimVardi) $("tasBildirim").onclick = async () => { const b = $("tasBildirim"); b.disabled = true; const d = await (window.bildirimAc ? bildirimAc() : Promise.resolve("yok")).catch(() => "hata"); b.textContent = d === "acik" ? "✅ Hatırlatmalar açık" : "Bildirimleri ☰ menüden açabilirsin"; bildirimCiz(d); };
 }

@@ -26,7 +26,7 @@
   document.querySelectorAll("[data-svsec]").forEach(b => b.onclick = () => uygula(b.dataset.svsec));
 
   const menu = $("svMenu");
-  $("menuBtn").onclick = () => menu.classList.remove("kapan");
+  $("menuBtn").onclick = () => { $("bildirimYazi").classList.add("gizli"); menu.classList.remove("kapan"); };
   menu.onclick = e => { if (e.target === menu) menu.classList.add("kapan"); };
   document.querySelectorAll("[data-svmenu]").forEach(b => b.onclick = () => {
     menu.classList.add("kapan");

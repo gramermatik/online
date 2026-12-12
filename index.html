@@ -214,7 +214,10 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 #ilerleme h3{margin:1.2rem 0 .5rem;font-size:1.05rem;font-weight:900}
 #ilerleme h3 small{color:var(--soluk);font-weight:600;font-size:.82rem}
 .ozet{display:flex;align-items:center;gap:1rem;background:var(--kart);border:1px solid var(--cizgi);border-radius:var(--yuvarlak);padding:1rem;margin-top:.4rem}
-.bildirim-kutu{display:flex;align-items:center;gap:.7rem;background:var(--kart);border:2px solid var(--cizgi);border-radius:var(--yuvarlak);padding:.7rem .9rem;margin:.8rem 0}.bildirim-kutu>span{font-size:1.6rem}.bildirim-kutu>div{flex:1}.bildirim-kutu small{display:block;color:var(--soluk);font-size:.82rem}
+.bildirim-serit{display:flex;align-items:center;gap:.5rem;background:var(--kart);border:2px solid var(--sari);border-radius:12px;padding:.35rem .4rem .35rem .7rem;margin:0 var(--bosluk) .4rem;font-size:.88rem;font-weight:800;line-height:1.2}
+.bildirim-serit span{flex:1;min-width:0}.bildirim-serit .btn{flex:none;padding:.4rem .9rem}.bildirim-serit .serit-kapat{flex:none;border:0;background:none;color:var(--soluk);font-size:1rem;padding:.4rem;cursor:pointer}
+.svMenuIc #bildirimBtn b{margin-left:auto;font-size:.82rem;color:var(--soluk)}.svMenuIc #bildirimBtn b.acik{color:#2a9d55}
+.svMenuIc #bildirimYazi{color:var(--soluk);font-size:.82rem;margin:0 .6rem .5rem;line-height:1.35}
 .halka{--y:0;flex:none;width:clamp(76px,24vw,110px);aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--kirmizi) calc(var(--y)*1%),var(--cizgi) 0);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
 .halka::before{content:"";position:absolute;inset:12%;border-radius:50%;background:var(--kart)}
 .halka b,.halka small{position:relative}
@@ -748,6 +751,7 @@ body:not(.mesaj-var) #msjMenu,body:not(.mesaj-var) .msj-hr,body:not(.mesaj-var) 
   <div class="sure" id="bilgiSure"></div>
 </div></div>
 
+<div class="bildirim-serit gizli" id="bildirimSerit"><span>🔔 Hatırlatma ve hocanın mesajları telefonuna gelsin</span><button class="btn ana" id="seritAc" type="button">Aç</button><button class="serit-kapat" id="seritKapat" type="button" aria-label="Gizle">✕</button></div>
 <main class="bekle">
   <section id="kutu">
     <div class="sekmeler" id="sekmeler"></div>
@@ -966,7 +970,6 @@ body:not(.mesaj-var) #msjMenu,body:not(.mesaj-var) .msj-hr,body:not(.mesaj-var) 
       <div class="halka" id="halka"><b id="genelYuzde">%0</b><small>öğrenildi</small></div>
       <div class="ozet-yazi"><b id="ogrenSay">0</b> / <span id="toplamSay"></span> cümle<br><small>Pratikte doğru bildiğin her cümle burada sayılır.</small></div>
     </div>
-    <div class="bildirim-kutu"><span>🔔</span><div><b>Günlük hatırlatma</b><small id="bildirimYazi">Bir gün çalışmazsan akşam sana kısa bir hatırlatma gönderelim.</small></div><button class="btn" id="bildirimBtn" type="button">Aç</button></div>
     <h3>Plakalar</h3>
     <div id="cubuklar"></div>
     <h3>Yanlışlarım <small id="yanlisBaslik"></small></h3>
@@ -1052,6 +1055,7 @@ body:not(.mesaj-var) #msjMenu,body:not(.mesaj-var) .msj-hr,body:not(.mesaj-var) 
   <button data-svmenu="orijinal">🧰 Gramermatik Orijinal</button>
   <button data-svmenu="pro">🚀 Gramermatik Pro Plus</button>
   <hr class="msj-hr"><button id="msjMenu">💬 Mesajlar <i class="msj-sayi gizli"></i></button>
+  <hr><button id="bildirimBtn" type="button">🔔 Bildirimler <b id="bildirimHal"></b></button><p id="bildirimYazi" class="gizli" role="status"></p>
   <hr><button id="ogretmenBtn" class="gizli" onclick="location.href='ogretmen.html'">👩‍🏫 Öğretmen Paneli</button>
   <hr><button id="cikis3">🚪 Çıkış yap</button>
 </div></div>
