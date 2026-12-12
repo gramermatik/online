@@ -73,7 +73,7 @@
     const eskiyleBirlesti = eskiAdresVerisiniBirlestir();
     $("kilit").classList.add("gizli");
     const s = document.createElement("script"); s.src = "app.js";
-    s.onload = () => { const k = document.createElement("script"); k.src = "kelime-app.js"; k.onload = () => { const v = document.createElement("script"); v.src = "seviye.js"; const p = document.createElement("script"); p.src = "pro-app.js"; p.onload = () => document.body.appendChild(v); document.body.appendChild(p); }; document.body.appendChild(k); basladi = true; if (!data || eskiyleBirlesti) gonder(); };
+    s.onload = () => { const k = document.createElement("script"); k.src = "kelime-app.js"; k.onload = () => { const v = document.createElement("script"); v.src = "seviye.js"; v.onload = () => { const m = document.createElement("script"); m.src = "mesaj.js"; document.body.appendChild(m); }; const p = document.createElement("script"); p.src = "pro-app.js"; p.onload = () => document.body.appendChild(v); document.body.appendChild(p); }; document.body.appendChild(k); basladi = true; if (!data || eskiyleBirlesti) gonder(); };
     document.body.appendChild(s);
   }
 

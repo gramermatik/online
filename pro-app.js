@@ -193,6 +193,7 @@
     if ($$("Gir").tagName === "TEXTAREA") $$("Gir").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $$("Form").requestSubmit(); } });
     $$("Goster").onclick = () => { if (soru && !bitti()) sonuclandir({ durum: "yanlis" }, ""); };
     $$("Sonraki").onclick = yeni;
+    $$("Sor").onclick = () => soru && window.hocayaSor && hocayaSor(soru.c.en, soru.c.tr);
     $$("Dinle").onclick = () => { if (soru) bitti() ? soyle(soru.c.en, "en-US") : soyle(soru.c.tr, "tr-TR"); };
     $$("YanlisBtn").onclick = () => { mod = mod === "yanlis" ? "normal" : "yanlis"; $$("YanlisBtn").classList.toggle("aktif", mod === "yanlis"); yeni(); };
 

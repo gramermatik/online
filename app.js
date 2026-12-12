@@ -445,6 +445,7 @@ function okuSonucGoster(v, en){
   }
 }
 $("qSonraki").onclick = yeniSoru;
+$("qSor").onclick = () => soruV && window.hocayaSor && hocayaSor(soruV.dogru.en, soruV.dogru.tr);
 $("qDinle").onclick = () => soruV && (mod==="en" || mod==="dinle" || mod==="oku" ? soyle(soruV.dogru.en,"en-US") : soyle(soruV.dogru.tr,"tr-TR"));
 const modDugmeleri = document.querySelectorAll("[data-mod]");
 modDugmeleri.forEach(b=>b.onclick=()=>{ if(tanima){ try{ tanima.abort(); }catch(e){} } mod=b.dataset.mod; modDugmeleri.forEach(x=>x.classList.toggle("aktif",x===b)); yeniSoru(); });
@@ -494,7 +495,7 @@ function sayfaGoster(s){
   if(s !== etkSayfa) etkinlikBasla(s);
   const sekme = s === "kelime" ? "kelime" : "kutu";
   document.querySelectorAll("nav.alt button").forEach(x=>x.classList.toggle("aktif", x.dataset.sayfa===sekme));
-  ["kutu","alistirma","kelime","ilerleme","cocuk","pro","cpratik","ileri","zaman","zamanDetay","zpratik","kalip","kalipDetay","gunluk","gunlukDetay","phrasal","phrasalDetay","hata","hataOyun","cocukTema","kavi","yakala","harf","merdiven"].forEach(id=>$(id).classList.toggle("gizli", id!==s));
+  ["kutu","alistirma","kelime","ilerleme","cocuk","pro","cpratik","ileri","zaman","zamanDetay","zpratik","kalip","kalipDetay","gunluk","gunlukDetay","phrasal","phrasalDetay","hata","hataOyun","cocukTema","kavi","yakala","harf","merdiven","mesajlar"].forEach(id=>$(id).classList.toggle("gizli", id!==s));
   if(s==="alistirma" && !soruV) yeniSoru();
   if(s==="ilerleme"){ ilerlemeCiz(); bildirimCiz(); }
   if(s==="kelime" && window.kelimeSayfasi) kelimeSayfasi();
@@ -510,6 +511,7 @@ function sayfaGoster(s){
   if(s==="merdiven" && window.merdivenAc) merdivenAc();
   if(s!=="merdiven" && window.merdivenDur) merdivenDur();
   if(s==="zpratik" && window.zamanPratik) zamanPratik(window.zamanSecili || null);
+  if(s==="mesajlar" && window.mesajSayfasi) mesajSayfasi();
   if(s==="kutu") sigdir();
   window.scrollTo(0,0);
 }

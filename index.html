@@ -689,6 +689,25 @@ main.bekle{visibility:hidden} /* seviye belli olana kadar içerik gizli: açıl�
 .yk-kod input{flex:1;min-width:0;padding:.7rem;border-radius:12px;border:2px solid var(--cizgi);font:inherit;font-weight:800;text-align:center;letter-spacing:.06em;background:var(--zemin);color:var(--yazi)}
 .yk-satin{display:block;width:100%;padding:.85rem;font-size:1.1rem;font-weight:900;text-align:center;text-decoration:none;border-radius:14px;background:linear-gradient(135deg,#f4a72a,#e8590c);color:#fff;box-shadow:0 4px 0 #b5470a;border:0;cursor:pointer;font-family:inherit}
 .svMenuIc button em{font-style:normal;font-size:.62rem;font-weight:900;background:var(--sari);color:#1b0a0a;border-radius:6px;padding:.1rem .35rem;margin-left:auto}
+/* ---------- Mesajlar ---------- */
+.menuBtn{position:relative}
+.msj-sayi{font-style:normal;background:var(--kirmizi);color:#fff;border-radius:99px;min-width:1.15rem;padding:0 .3rem;font-size:.72rem;line-height:1.15rem;font-weight:900;text-align:center}
+.menuBtn .msj-sayi{position:absolute;top:-.45rem;right:-.45rem}.svMenuIc .msj-sayi{margin-left:auto}
+body:not(.mesaj-var) #msjMenu,body:not(.mesaj-var) .msj-hr,body:not(.mesaj-var) .sor-btn{display:none}
+.sor-btn{display:block;margin:.7rem auto 0;border:0;background:none;color:var(--soluk);font:inherit;font-size:.9rem;font-weight:800;text-decoration:underline;padding:.4rem;cursor:pointer}
+.dugmeler:has(.ana.gizli)+.sor-btn{display:none}
+.msj-liste{display:flex;flex-direction:column;gap:.45rem;margin-bottom:.7rem}
+.msj{max-width:85%;border-radius:16px;padding:.55rem .8rem;background:var(--kart);border:1px solid var(--cizgi);align-self:flex-start;overflow-wrap:anywhere}
+.msj span{white-space:pre-wrap}.msj time{display:block;text-align:right;font-size:.72rem;opacity:.7}
+.msj q{display:block;quotes:none;border-left:3px solid currentColor;padding-left:.5rem;margin-bottom:.35rem;font-size:.88rem;opacity:.85}
+.msj.ben{align-self:flex-end;background:var(--kirmizi);border-color:var(--kirmizi);color:#fff}
+.msj.duyuru{align-self:stretch;max-width:none;border:2px solid var(--sari)}.msj.duyuru b{display:block;font-size:.85rem}
+.msj-gun{align-self:center;color:var(--soluk);font-size:.78rem;font-weight:800;margin-top:.3rem}
+.msj-form{position:sticky;bottom:calc(-1*var(--bosluk));background:var(--zemin);padding:.5rem 0}
+.msj-satir{display:flex;gap:.5rem;align-items:stretch}
+.msj-satir textarea{flex:1;min-width:0;font:inherit;font-size:1rem;border:2px solid var(--cizgi);border-radius:14px;background:var(--kart);color:var(--yazi);padding:.55rem .75rem;resize:none}
+.msj-ek{display:flex;gap:.5rem;align-items:center;background:var(--kart);border-left:4px solid var(--kirmizi);border-radius:8px;padding:.45rem .6rem;margin-bottom:.4rem;font-size:.9rem}.msj-ek span{flex:1;overflow-wrap:anywhere}.msj-ek button{border:0;background:none;color:var(--yazi);font-size:1rem;padding:.3rem .5rem;cursor:pointer}
+.msj-hata{color:var(--kirmizi);font-size:.88rem;font-weight:800}.msj-not{color:var(--soluk);font-size:.82rem;text-align:center;margin:.3rem 0 0}
 .yk-satin[aria-disabled="true"]{opacity:.6;cursor:default}
 </style>
 </head>
@@ -715,7 +734,7 @@ main.bekle{visibility:hidden} /* seviye belli olana kadar içerik gizli: açıl�
   </div>
 </div>
 </div>
-<header><h1>Gramer<span>matik</span></h1><div class="ust-sag"><button class="yukselt-btn gizli" id="yukseltBtn">⭐ Yükselt</button><button class="cikis" id="cikis2" title="Çıkış yap">Çıkış</button><button class="yardim" id="yardim" aria-label="Nasıl çalışır?">?</button><button class="menuBtn" id="menuBtn" aria-label="Seviye menüsü">☰</button></div></header>
+<header><h1>Gramer<span>matik</span></h1><div class="ust-sag"><button class="yukselt-btn gizli" id="yukseltBtn">⭐ Yükselt</button><button class="cikis" id="cikis2" title="Çıkış yap">Çıkış</button><button class="yardim" id="yardim" aria-label="Nasıl çalışır?">?</button><button class="menuBtn" id="menuBtn" aria-label="Menü">☰<i class="msj-sayi gizli"></i></button></div></header>
 
 <div class="bilgi kapan" id="bilgi" role="dialog" aria-labelledby="bilgiBaslik"><div class="bilgi-kart">
   <button class="kapat" id="bilgiKapat" aria-label="Kapat">✕</button>
@@ -777,6 +796,7 @@ main.bekle{visibility:hidden} /* seviye belli olana kadar içerik gizli: açıl�
     <div class="gunluk ipucu gizli" id="qGunluk" style="border-left-color:#2a9d5c"></div>
     <div class="ipucu gizli" id="qIpucu"></div>
     <div class="dugmeler"><button class="btn" id="qDinle">🔊 Dinle</button><button class="btn ana gizli" id="qSonraki" style="flex:1">Sonraki ▶</button></div>
+    <button class="sor-btn" type="button" id="qSor">💬 Bu cümleyi hocama sor</button>
   </section>
 
   <section id="pro" class="gizli">
@@ -810,6 +830,7 @@ main.bekle{visibility:hidden} /* seviye belli olana kadar içerik gizli: açıl�
     <button class="btn ipucu-btn" type="button" id="cpIpucuBtn"></button><div id="cpIpucu" class="ipucu-kutu"></div>
     <div id="cSonuc"></div>
     <div class="dugmeler"><button class="btn" id="cDinle">🔊 Dinle</button><button class="btn" id="cGoster">💡 Cevabı göster</button><button class="btn ana gizli" id="cSonraki" style="flex:1">Sonraki ▶</button></div>
+    <button class="sor-btn" type="button" id="cSor">💬 Bu cümleyi hocama sor</button>
   </section>
   <section id="ileri" class="gizli">
     <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>🔥 İleri Seviye</b><span style="width:4.5rem"></span></div>
@@ -825,6 +846,7 @@ main.bekle{visibility:hidden} /* seviye belli olana kadar içerik gizli: açıl�
     <button class="btn ipucu-btn" type="button" id="ipIpucuBtn"></button><div id="ipIpucu" class="ipucu-kutu"></div>
     <div id="iSonuc"></div>
     <div class="dugmeler"><button class="btn" id="iDinle">🔊 Dinle</button><button class="btn" id="iGoster">💡 Cevabı göster</button><button class="btn ana gizli" id="iSonraki" style="flex:1">Sonraki ▶</button></div>
+    <button class="sor-btn" type="button" id="iSor">💬 Bu cümleyi hocama sor</button>
   </section>
   <section id="zaman" class="gizli">
     <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>🧮 Zamanlar</b><span style="width:4.5rem"></span></div>
@@ -851,6 +873,7 @@ main.bekle{visibility:hidden} /* seviye belli olana kadar içerik gizli: açıl�
     <button class="btn ipucu-btn" type="button" id="zpIpucuBtn"></button><div id="zpIpucu" class="ipucu-kutu"></div>
     <div id="zSonuc"></div>
     <div class="dugmeler"><button class="btn" id="zDinle">🔊 Dinle</button><button class="btn" id="zGoster">💡 Cevabı göster</button><button class="btn ana gizli" id="zSonraki" style="flex:1">Sonraki ▶</button></div>
+    <button class="sor-btn" type="button" id="zSor">💬 Bu cümleyi hocama sor</button>
   </section>
   <section id="kalip" class="gizli">
     <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>🗣️ Kalıplar</b><span style="width:4.5rem"></span></div>
@@ -949,6 +972,17 @@ main.bekle{visibility:hidden} /* seviye belli olana kadar içerik gizli: açıl�
     <h3>Yanlışlarım <small id="yanlisBaslik"></small></h3>
     <div id="yanlisListe" class="yanlis-liste"></div>
   </section>
+  <section id="mesajlar" class="gizli">
+    <div class="ust-bar"><button class="btn" id="msjGeri">◀ Geri</button><b>💬 Mesajlar</b><span style="width:4.5rem"></span></div>
+    <div id="msjListe" class="msj-liste"></div>
+    <form id="msjForm" class="msj-form">
+      <div class="msj-ek gizli" id="msjEk"><span id="msjEkMetin"></span><button type="button" id="msjEkSil" aria-label="Cümleyi çıkar">✕</button></div>
+      <div class="msj-satir"><textarea id="msjGir" rows="2" maxlength="1000" placeholder="Sorunu yaz…" aria-label="Mesajın"></textarea><button class="btn ana" id="msjGonder">Gönder</button></div>
+      <div class="msj-hata" id="msjHata" role="alert"></div>
+      <p class="msj-not" id="msjNot">Mesajlar genelde 24 saat içinde cevaplanır.</p>
+    </form>
+    <button class="btn ana gizli" id="msjYukselt" style="width:100%">⭐ Hocana soru sormak için yükselt</button>
+  </section>
   <section id="cocuk" class="gizli">
     <div class="ck-banner"><div class="ck-bulut">☁️</div><div class="ck-gunes">🌞</div>
       <h2>Hello! 👋</h2><p>Hadi İngilizce öğrenelim!</p><div class="ck-toplam">⭐ <b id="ckToplam">0</b> yıldız</div></div>
@@ -1017,6 +1051,7 @@ main.bekle{visibility:hidden} /* seviye belli olana kadar içerik gizli: açıl�
   <button data-svmenu="cocuk">🧒 Çocuklara Özel</button>
   <button data-svmenu="orijinal">🧰 Gramermatik Orijinal</button>
   <button data-svmenu="pro">🚀 Gramermatik Pro Plus</button>
+  <hr class="msj-hr"><button id="msjMenu">💬 Mesajlar <i class="msj-sayi gizli"></i></button>
   <hr><button id="ogretmenBtn" class="gizli" onclick="location.href='ogretmen.html'">👩‍🏫 Öğretmen Paneli</button>
   <hr><button id="cikis3">🚪 Çıkış yap</button>
 </div></div>
