@@ -53,6 +53,8 @@ body{margin:0;background:var(--zemin);color:var(--yazi);font-family:"Nunito",sys
 header{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--kart);border-bottom:1px solid var(--cizgi);position:sticky;top:0;z-index:2}
 header img{width:36px;height:36px}
 header h1{font-size:1.15rem;margin:0;flex:1}
+.ust-dugme{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:760px){header{flex-wrap:wrap;padding:10px 14px;gap:8px 10px}.ust-dugme{width:100%;gap:6px;display:grid;grid-template-columns:1fr 1fr}.ust-dugme .btn{padding:7px 6px;font-size:.8rem;white-space:nowrap;text-align:center}}
 main{max-width:1100px;margin:0 auto;padding:18px}
 .btn{font:inherit;font-weight:800;border:2px solid var(--cizgi);background:var(--kart);color:var(--yazi);border-radius:12px;padding:8px 14px;cursor:pointer;text-decoration:none}
 .kartlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
@@ -106,7 +108,7 @@ textarea{width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:2px
 </style>
 </head>
 <body>
-<header><img src="ikon.svg" alt=""><h1>Öğretmen Paneli</h1><a class="btn" href="./">◀ Uygulama</a><button class="btn" id="yenile">↻ Yenile</button></header>
+<header><img src="ikon.svg" alt=""><h1>Öğretmen Paneli</h1><div class="ust-dugme"><button class="btn gizli" id="bildirim"></button><a class="btn" href="./?uygulama">👁 Öğrenci görünümü</a><button class="btn" id="yenile">↻ Yenile</button><button class="btn gizli" id="cikis">Çıkış</button></div></header>
 <main>
   <div id="mesaj">Yükleniyor…</div>
   <div class="bas gizli" id="bas"><button class="btn aktif" data-bas="icerik">👥 Öğrenciler</button><button class="btn" data-bas="msj">💬 Mesajlar <span class="sayi gizli" id="msjSayi"></span></button></div>
@@ -311,12 +313,14 @@ textarea{width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:2px
   async function yukle(){
     $("mesaj").classList.remove("gizli"); $("mesaj").textContent = "Yükleniyor…";
     const { data: { session } } = await sb.auth.getSession();
-    if (!session) { $("mesaj").innerHTML = 'Önce <a href="./">uygulamada</a> yönetici Google hesabınızla giriş yapın, sonra bu sayfayı yenileyin.'; return; }
+    $("cikis").classList.toggle("gizli", !session);
+    if (!session) { $("mesaj").innerHTML = 'Öğretmen hesabınızla giriş yapın; panel kendiliğinden açılır.<br><br><a class="btn mavi" href="./">Giriş yap</a>'; return; }
     const { data: yon } = await sb.rpc("yonetici_mi");
     if (!yon) { $("mesaj").textContent = "Bu hesap (" + session.user.email + ") yönetici değil. ogretmen_paneli.sql dosyasını çalıştırdığınızdan emin olun."; return; }
     const { data, error } = await sb.rpc("ogretmen_ozet");
     if (error) { $("mesaj").textContent = "Veriler alınamadı: " + error.message; return; }
-    ogr = data.map(hazirla);
+    ogr = data.filter(r => r.id !== session.user.id).map(hazirla); // öğretmenin kendisi öğrenci sayılmaz
+    bildirimCiz();
     $("kToplam").textContent = ogr.length;
     $("kKodlu").textContent = ogr.filter(o => o.kod).length;
     $("kBugun").textContent = ogr.filter(o => o.gun === 0).length;
@@ -333,6 +337,33 @@ textarea{width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:2px
   $("liste").onclick = e => { const tr = e.target.closest("tr[data-id]"); if (tr) detay(ogr.find(o => o.id === tr.dataset.id)); };
   $("detay").onclick = e => { if (e.target.id === "detay") detayKapat(); };
   $("yenile").onclick = yukle;
+  $("cikis").onclick = async () => { await sb.auth.signOut(); localStorage.removeItem("gm_sahip"); localStorage.removeItem("gm_erisim"); location.href = "./"; };
+
+  // --- öğrenci yazınca bu cihaza bildirim ---
+  const pushVar = "serviceWorker" in navigator && "PushManager" in window && AYAR.VAPID_PUBLIC;
+  const abone = async () => { const k = await navigator.serviceWorker.getRegistration(); return k && k.pushManager.getSubscription(); };
+  async function bildirimCiz(){
+    if (!pushVar) return;
+    $("bildirim").textContent = await abone() && Notification.permission === "granted" ? "🔔 Bildirim açık" : "🔕 Bildirimi aç";
+    $("bildirim").classList.remove("gizli");
+  }
+  $("bildirim").onclick = async () => {
+    const b = $("bildirim"); b.disabled = true;
+    try {
+      const a = await abone();
+      if (a && Notification.permission === "granted") {
+        if (confirm("Öğrenci mesaj yazınca bu cihaza gelen bildirimler kapatılsın mı?")) { await sb.rpc("push_sil", { p_endpoint: a.endpoint }); await a.unsubscribe(); }
+      } else if (await Notification.requestPermission() !== "granted") alert("Bildirimlere izin verilmemiş. Tarayıcı ayarlarından bu siteye bildirim izni verin.");
+      else {
+        const s = AYAR.VAPID_PUBLIC, ham = atob((s + "=".repeat((4 - s.length % 4) % 4)).replace(/-/g, "+").replace(/_/g, "/"));
+        const y = await (await navigator.serviceWorker.ready).pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(ham, c => c.charCodeAt(0)) });
+        const { data, error } = await sb.rpc("push_kaydet", { p_abonelik: y.toJSON() });
+        if (error || data !== "tamam") { await y.unsubscribe(); throw 0; }
+      }
+    } catch (e) { alert("Bildirim ayarı değiştirilemedi, tekrar deneyin."); }
+    b.disabled = false; bildirimCiz();
+  };
+  if (pushVar && !/^(localhost|127\.)/.test(location.hostname)) navigator.serviceWorker.register("sw.js").catch(() => {});
   yukle();
 })();
 </script>

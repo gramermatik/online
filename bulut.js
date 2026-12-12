@@ -63,7 +63,7 @@
   }
 
   async function uygulamayiAc(ucretsiz){
-    sb.rpc("yonetici_mi").then(({ data }) => { if (data) $("ogretmenBtn").classList.remove("gizli"); });
+    sb.rpc("yonetici_mi").then(({ data }) => { if (data) { $("ogretmenBtn").classList.remove("gizli"); document.body.classList.add("yonetici"); } });
     window.UCRETSIZ = !!ucretsiz; // kodu olmayan: ücretsiz sürüm (bkz. app.js / seviye.js)
     $("yukseltBtn").classList.toggle("gizli", !ucretsiz);
     // başka hesabın verisi bu cihazda kalmasın
@@ -85,7 +85,9 @@
     const { data: { session } } = await sb.auth.getSession().catch(() => ({ data: {} }));
     kullanici = session ? session.user : null;
     if (!kullanici) { if (!navigator.onLine && cevrimdisiAc()) return; goster("adimGiris"); return; }
-    const { data: var_, error } = await sb.rpc("erisim_var");
+    // Öğretmen (yönetici) hesabı doğrudan öğretmen paneline gider; paneldeki "Öğrenci görünümü" ?uygulama ile buraya döner
+    const [{ data: var_, error }, { data: yonetici }] = await Promise.all([sb.rpc("erisim_var"), sb.rpc("yonetici_mi")]);
+    if (yonetici && !new URLSearchParams(location.search).has("uygulama")) return location.replace("ogretmen.html");
     if (error) { if (sahip === kullanici.id && cevrimdisiAc()) return; goster("adimGiris"); mesaj("Sunucuya ulaşılamadı. Tekrar deneyin."); return; }
     localStorage.setItem("gm_erisim", var_ ? "1" : "0");
     return uygulamayiAc(!var_); // kodu yoksa ücretsiz sürümle açılır; kod Yükselt penceresinden girilir

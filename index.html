@@ -697,6 +697,7 @@ main.bekle{visibility:hidden} /* seviye belli olana kadar içerik gizli: açıl�
 .msj-sayi{font-style:normal;background:var(--kirmizi);color:#fff;border-radius:99px;min-width:1.15rem;padding:0 .3rem;font-size:.72rem;line-height:1.15rem;font-weight:900;text-align:center}
 .menuBtn .msj-sayi{position:absolute;top:-.45rem;right:-.45rem}.svMenuIc .msj-sayi{margin-left:auto}
 body:not(.mesaj-var) #msjMenu,body:not(.mesaj-var) .msj-hr,body:not(.mesaj-var) .sor-btn{display:none}
+body.yonetici #msjMenu,body.yonetici .msj-hr,body.yonetici .sor-btn,body.yonetici .menuBtn .msj-sayi{display:none!important} /* öğretmen kendine yazmaz, panelden yazar */
 .sor-btn{display:block;margin:.7rem auto 0;border:0;background:none;color:var(--soluk);font:inherit;font-size:.9rem;font-weight:800;text-decoration:underline;padding:.4rem;cursor:pointer}
 .dugmeler:has(.ana.gizli)+.sor-btn{display:none}
 .msj-liste{display:flex;flex-direction:column;gap:.45rem;margin-bottom:.7rem}
