@@ -62,24 +62,10 @@
     return degisti;
   }
 
-  // Süreli paket: menüde bitiş tarihi, son 3 gün ve bitince birer hatırlatma
-  function paketGoster(ucretsiz){
-    const ham = localStorage.getItem("gm_bitis"); if (!ham) return;
-    const t = new Date(ham), tarih = t.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
-    const anahtar = (ucretsiz ? "bitti " : "yakin ") + ham, yakin = t - Date.now() < 3 * 864e5;
-    $("paketMenu").classList.remove("gizli"); document.querySelector(".paket-hr").classList.remove("gizli");
-    $("paketHal").textContent = ucretsiz ? "Süresi doldu" : t.toLocaleDateString("tr-TR");
-    $("paketMenu").onclick = () => { $("svMenu").classList.add("kapan"); yukseltAc(ucretsiz ? `Paketinin süresi ${tarih} tarihinde doldu. İlerlemen duruyor.` : `Paketin ${tarih} tarihine kadar açık. Şimdi yenilersen kalan günlerin yanmaz, üstüne eklenir.`); };
-    if ((!ucretsiz && !yakin) || localStorage.getItem("gm_paketUyari") === anahtar) return;
-    localStorage.setItem("gm_paketUyari", anahtar);
-    setTimeout(() => $("paketMenu").onclick(), 1500);
-  }
-
   async function uygulamayiAc(ucretsiz){
     sb.rpc("yonetici_mi").then(({ data }) => { if (data) { $("ogretmenBtn").classList.remove("gizli"); document.body.classList.add("yonetici"); } });
     window.UCRETSIZ = !!ucretsiz; // kodu olmayan: ücretsiz sürüm (bkz. app.js / seviye.js)
     $("yukseltBtn").classList.toggle("gizli", !ucretsiz);
-    paketGoster(ucretsiz);
     // başka hesabın verisi bu cihazda kalmasın
     if (localStorage.getItem("gm_sahip") !== kullanici.id) { yereleYaz({}); localStorage.setItem("gm_sahip", kullanici.id); }
     const { data, error } = await sb.from("ilerleme").select("veri").eq("kullanici", kullanici.id).maybeSingle();
@@ -94,18 +80,16 @@
   async function durumuKontrolEt(){
     mesaj("");
     // İnternetsiz açılış: bu cihazda daha önce giriş yapılmışsa son bilinen erişimle aç (ilerleme internet gelince yüklenir)
-    const sahip = localStorage.getItem("gm_sahip"), bitisK = localStorage.getItem("gm_bitis"),
-      bilinen = bitisK && new Date(bitisK) < new Date() ? "0" : localStorage.getItem("gm_erisim"); // süreli paket internetsizken de biter
+    const sahip = localStorage.getItem("gm_sahip"), bilinen = localStorage.getItem("gm_erisim");
     const cevrimdisiAc = () => { if (!sahip || bilinen == null) return false; kullanici = kullanici || { id: sahip }; uygulamayiAc(bilinen !== "1"); return true; };
     const { data: { session } } = await sb.auth.getSession().catch(() => ({ data: {} }));
     kullanici = session ? session.user : null;
     if (!kullanici) { if (!navigator.onLine && cevrimdisiAc()) return; goster("adimGiris"); return; }
     // Öğretmen (yönetici) hesabı doğrudan öğretmen paneline gider; paneldeki "Öğrenci görünümü" ?uygulama ile buraya döner
-    const [{ data: var_, error }, { data: yonetici }, { data: bilgi }] = await Promise.all([sb.rpc("erisim_var"), sb.rpc("yonetici_mi"), sb.rpc("erisim_bilgi")]);
+    const [{ data: var_, error }, { data: yonetici }] = await Promise.all([sb.rpc("erisim_var"), sb.rpc("yonetici_mi")]);
     if (yonetici && !new URLSearchParams(location.search).has("uygulama")) return location.replace("ogretmen.html");
     if (error) { if (sahip === kullanici.id && cevrimdisiAc()) return; goster("adimGiris"); mesaj("Sunucuya ulaşılamadı. Tekrar deneyin."); return; }
     localStorage.setItem("gm_erisim", var_ ? "1" : "0");
-    if (bilgi && bilgi.bitis) localStorage.setItem("gm_bitis", bilgi.bitis); else localStorage.removeItem("gm_bitis");
     return uygulamayiAc(!var_); // kodu yoksa ücretsiz sürümle açılır; kod Yükselt penceresinden girilir
   }
 
@@ -129,7 +113,7 @@
     const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: "select_account" } } });
     if (error) mesaj("Giriş başlatılamadı: " + error.message);
   };
-  const cikis = async e => { e && e.preventDefault(); if (zamanlayici) { clearTimeout(zamanlayici); await gonder(); } await sb.auth.signOut(); yereleYaz({}); localStorage.removeItem("gm_sahip"); localStorage.removeItem("gm_erisim"); localStorage.removeItem("gm_bitis"); location.reload(); };
+  const cikis = async e => { e && e.preventDefault(); if (zamanlayici) { clearTimeout(zamanlayici); await gonder(); } await sb.auth.signOut(); yereleYaz({}); localStorage.removeItem("gm_sahip"); localStorage.removeItem("gm_erisim"); location.reload(); };
   $("cikis1").onclick = cikis;
   $("cikis2").onclick = cikis;
   window.cikisYap = cikis;
@@ -146,14 +130,7 @@
   const satin = $("ykSatin");
   if (AYAR.SATIN_AL_URL) satin.href = AYAR.SATIN_AL_URL;
   else { satin.setAttribute("aria-disabled", "true"); satin.textContent = "🛒 Satın alma çok yakında"; satin.onclick = e => e.preventDefault(); }
-  const planlar = (AYAR.PLANLAR || []).filter(p => p.fiyat && p.url);
-  if (planlar.length) {
-    satin.classList.add("gizli"); $("ykTek").classList.add("gizli"); $("ykPlanlar").classList.remove("gizli");
-    $("ykPlanlar").innerHTML = planlar.map(p => `<a class="yk-plan ${p.one ? "one" : ""}" href="${p.url}" target="_blank" rel="noopener"><b>${p.ad}</b><strong>${p.fiyat}</strong><small>${p.not}</small><span>Satın al</span></a>`).join("");
-    $("ykPlanNot").classList.remove("gizli");
-  }
   window.yukseltAc = sebep => {
-    $("yukseltBaslik").textContent = window.UCRETSIZ ? "⭐ Gramermatik'in tamamını aç" : "⭐ Paketini yenile";
     $("yukseltSebep").textContent = sebep || "";
     $("yukseltSebep").classList.toggle("gizli", !sebep);
     $("ykMesaj").textContent = "";
@@ -177,7 +154,7 @@
       return setTimeout(() => location.reload(), 900);
     }
     b.disabled = false;
-    hata(data === "kullanilmis" ? "Bu kod daha önce kullanılmış." : "Bu kod geçerli değil. Lütfen kontrol edin.");
+    hata(data === "kullanilmis" ? "Bu kod başka bir hesapta kullanılmış." : "Bu kod geçerli değil. Lütfen kontrol edin.");
   };
   $("adimKod").onsubmit = async e => {
     e.preventDefault();
@@ -189,7 +166,7 @@
     b.disabled = false;
     if (error) return hata("Sunucuya ulaşılamadı. Tekrar deneyin.");
     if (data === "tamam" || data === "zaten") return uygulamayiAc();
-    hata(data === "kullanilmis" ? "Bu kod daha önce kullanılmış." : "Bu kod geçerli değil. Lütfen kontrol edin.");
+    hata(data === "kullanilmis" ? "Bu kod başka bir hesapta kullanılmış." : "Bu kod geçerli değil. Lütfen kontrol edin.");
   };
 
   // --- Hatırlatma bildirimi (Web Push) ---
