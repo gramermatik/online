@@ -5,5 +5,10 @@ window.AYAR = {
   // "Satın al" düğmesinin gideceği ikas ürün sayfası. Boşken düğme "yakında" der.
   // Bildirim (Web Push) açık anahtarı. Gizli eşi yalnızca Supabase Edge Function sırlarında durur.
   VAPID_PUBLIC: "BIAG0gMUETtK8s0hIWY_ZLzkZE1odciwXtVob722Lvdv18VOM5B421mgNs2rVmaX8rWIiiOTP3F455mb0Tdt4bg",
-  SATIN_AL_URL: "https://gramermatik.com.tr/online-gramermatik"
+  SATIN_AL_URL: "https://gramermatik.com.tr/online-gramermatik",
+  // Yükselt penceresindeki paketler. Fiyatı ve satış (Shopier) bağlantısı dolu olanlar görünür; hepsi boşken eski tek "Satın al" düğmesi kalır.
+  PLANLAR: [
+    { ad: "Aylık",    fiyat: "249 ₺", not: "1 ay erişim",   url: "" },
+    { ad: "Süresiz",  fiyat: "1.900 ₺", not: "Bir kez öde, hep senin", url: "", one: true }
+  ]
 };
