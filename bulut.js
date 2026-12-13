@@ -64,6 +64,9 @@
 
   async function uygulamayiAc(ucretsiz){
     sb.rpc("yonetici_mi").then(({ data }) => { if (data) { $("ogretmenBtn").classList.remove("gizli"); document.body.classList.add("yonetici"); } });
+    const tur = localStorage.getItem("gm_tur");
+    window.UYE = !ucretsiz && tur === "uye"; // YouTube üyesi: Çocuklara Özel ve hocaya mesaj ömür boyu sürümde
+    if (ucretsiz && tur === "kapali" && !sessionStorage.getItem("gm_uyeBitti")) { sessionStorage.setItem("gm_uyeBitti", "1"); setTimeout(() => yukseltAc("YouTube üyeliğin sona ermiş görünüyor, uygulama ücretsiz sürüme döndü. İlerlemen duruyor. Üyeliğin devam ediyorsa hocana yaz."), 1500); }
     window.UCRETSIZ = !!ucretsiz; // kodu olmayan: ücretsiz sürüm (bkz. app.js / seviye.js)
     $("yukseltBtn").classList.toggle("gizli", !ucretsiz);
     // başka hesabın verisi bu cihazda kalmasın
@@ -86,10 +89,11 @@
     kullanici = session ? session.user : null;
     if (!kullanici) { if (!navigator.onLine && cevrimdisiAc()) return; goster("adimGiris"); return; }
     // Öğretmen (yönetici) hesabı doğrudan öğretmen paneline gider; paneldeki "Öğrenci görünümü" ?uygulama ile buraya döner
-    const [{ data: var_, error }, { data: yonetici }] = await Promise.all([sb.rpc("erisim_var"), sb.rpc("yonetici_mi")]);
+    const [{ data: var_, error }, { data: yonetici }, { data: tur }] = await Promise.all([sb.rpc("erisim_var"), sb.rpc("yonetici_mi"), sb.rpc("erisim_turu")]);
     if (yonetici && !new URLSearchParams(location.search).has("uygulama")) return location.replace("ogretmen.html");
     if (error) { if (sahip === kullanici.id && cevrimdisiAc()) return; goster("adimGiris"); mesaj("Sunucuya ulaşılamadı. Tekrar deneyin."); return; }
     localStorage.setItem("gm_erisim", var_ ? "1" : "0");
+    if (tur) localStorage.setItem("gm_tur", tur); // omur | uye (YouTube Katıl) | kapali | yok
     return uygulamayiAc(!var_); // kodu yoksa ücretsiz sürümle açılır; kod Yükselt penceresinden girilir
   }
 
@@ -113,7 +117,7 @@
     const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: "select_account" } } });
     if (error) mesaj("Giriş başlatılamadı: " + error.message);
   };
-  const cikis = async e => { e && e.preventDefault(); if (zamanlayici) { clearTimeout(zamanlayici); await gonder(); } await sb.auth.signOut(); yereleYaz({}); localStorage.removeItem("gm_sahip"); localStorage.removeItem("gm_erisim"); location.reload(); };
+  const cikis = async e => { e && e.preventDefault(); if (zamanlayici) { clearTimeout(zamanlayici); await gonder(); } await sb.auth.signOut(); yereleYaz({}); localStorage.removeItem("gm_sahip"); localStorage.removeItem("gm_erisim"); localStorage.removeItem("gm_tur"); location.reload(); };
   $("cikis1").onclick = cikis;
   $("cikis2").onclick = cikis;
   window.cikisYap = cikis;
@@ -130,7 +134,12 @@
   const satin = $("ykSatin");
   if (AYAR.SATIN_AL_URL) satin.href = AYAR.SATIN_AL_URL;
   else { satin.setAttribute("aria-disabled", "true"); satin.textContent = "🛒 Satın alma çok yakında"; satin.onclick = e => e.preventDefault(); }
+  $("ykFiyat").textContent = AYAR.SATIN_AL_FIYAT || "";
+  $("ykUyeFiyat").textContent = AYAR.KATIL_FIYAT || "";
+  if (AYAR.KATIL_URL) $("ykKatil").href = AYAR.KATIL_URL;
   window.yukseltAc = sebep => {
+    const ikili = !!AYAR.KATIL_URL && !window.UYE; // zaten üye olana yalnız ömür boyu gösterilir
+    $("ykUyeKart").classList.toggle("gizli", !ikili); $("ykSecenek").classList.toggle("tek", !ikili);
     $("yukseltSebep").textContent = sebep || "";
     $("yukseltSebep").classList.toggle("gizli", !sebep);
     $("ykMesaj").textContent = "";
@@ -154,7 +163,7 @@
       return setTimeout(() => location.reload(), 900);
     }
     b.disabled = false;
-    hata(data === "kullanilmis" ? "Bu kod başka bir hesapta kullanılmış." : "Bu kod geçerli değil. Lütfen kontrol edin.");
+    hata(data === "kullanilmis" ? "Bu kod başka bir hesapta kullanılmış." : data === "kapali" ? "Bu üyelik kodu kapalı. YouTube üyeliğin devam ediyorsa hocana yaz." : "Bu kod geçerli değil. Lütfen kontrol edin.");
   };
   $("adimKod").onsubmit = async e => {
     e.preventDefault();
@@ -166,7 +175,7 @@
     b.disabled = false;
     if (error) return hata("Sunucuya ulaşılamadı. Tekrar deneyin.");
     if (data === "tamam" || data === "zaten") return uygulamayiAc();
-    hata(data === "kullanilmis" ? "Bu kod başka bir hesapta kullanılmış." : "Bu kod geçerli değil. Lütfen kontrol edin.");
+    hata(data === "kullanilmis" ? "Bu kod başka bir hesapta kullanılmış." : data === "kapali" ? "Bu üyelik kodu kapalı. YouTube üyeliğin devam ediyorsa hocana yaz." : "Bu kod geçerli değil. Lütfen kontrol edin.");
   };
 
   // --- Hatırlatma bildirimi (Web Push) ---
