@@ -3,7 +3,6 @@
 (function(){
   const AD = { cocuk: "Çocuklara Özel", orijinal: "Gramermatik Orijinal", pro: "Gramermatik Pro Plus" };
   const SAYFA = { cocuk: "cocuk", orijinal: "kutu", pro: "pro" };
-  const COCUK_ACIK = false; // Çocuklara Özel askıda: kimseye görünmez, kayıtlı yıldızlar silinmez (index.html [data-cocuk] ile birlikte)
   let hedef = null, karsilandi = false;
 
   // ücretsiz sürümde Orijinal ve Pro Plus açık (Pro Plus'ta yalnız birkaç bölüm, bkz. pro-app.js ACIK_PRO); Çocuklara Özel Yükselt penceresini açar
@@ -44,5 +43,5 @@
   $("cikis3").onclick = e => window.cikisYap && cikisYap(e);
 
   const kayitli = depo.al("seviye", null);
-  if (AD[kayitli] && !kilitli(kayitli) && (COCUK_ACIK || kayitli !== "cocuk")) uygula(kayitli); else { $("svSecim").classList.remove("kapan"); document.querySelector("main").classList.remove("bekle"); }
+  if (AD[kayitli] && !kilitli(kayitli)) uygula(kayitli); else { $("svSecim").classList.remove("kapan"); document.querySelector("main").classList.remove("bekle"); }
 })();

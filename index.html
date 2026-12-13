@@ -248,7 +248,6 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 .bilgi-kart .sure{position:absolute;left:0;bottom:0;height:5px;width:100%;background:var(--kirmizi);transform-origin:left}
 .menuBtn{flex:none;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);width:2.1rem;height:2.1rem;border-radius:10px;font-size:1.15rem;font-weight:900;cursor:pointer;line-height:1}
 .svSecim{position:fixed;inset:0;z-index:30;background:var(--zemin);display:flex;align-items:center;justify-content:center;padding:var(--bosluk);overflow:auto}
-[data-cocuk]{display:none!important} /* Çocuklara Özel askıda (2026-12-13): geri açmak için bu satırı sil + seviye.js COCUK_ACIK = true */
 .svSecim.kapan{display:none}
 .svIc{max-width:30rem;width:100%;text-align:center}
 .svIc h2{font-size:1.6rem;font-weight:900;margin:.2rem 0 .3rem}
@@ -1035,7 +1034,7 @@ body.yonetici #msjMenu,body.yonetici .msj-hr,body.yonetici .sor-btn,body.yonetic
     <li>🧰 <span><b>Tüm kelime çubukları:</b> 100 fiil, 50 sıfat, 50 isim</span></li>
     <li>🎯 <span><b>5.029 cümlenin hepsiyle</b> sınırsız pratik</span></li>
     <li>🚀 <span><b>Pro Plus:</b> 2.505 kelime, cümle pratiği, zamanlar, kalıplar, phrasal verbs, Kelime Avı, Kelime Yakala, Harf Çemberi, Kelime Merdiveni ve daha fazlası</span></li>
-    <li data-cocuk>🧒 <span><b>Çocuklara Özel:</b> resimli, sesli, oyunlu bölüm</span></li>
+    <li>🧒 <span><b>Çocuklara Özel:</b> resimli, sesli, oyunlu bölüm</span></li>
     <li>♾️ <span>Tek seferlik ödeme, <b>ömür boyu</b> erişim</span></li>
   </ul>
   <a class="yk-satin" id="ykSatin" target="_blank" rel="noopener">🛒 Satın al</a>
@@ -1047,13 +1046,13 @@ body.yonetici #msjMenu,body.yonetici .msj-hr,body.yonetici .sor-btn,body.yonetic
 </div></div>
 <div class="svSecim kapan" id="svSecim"><div class="svIc">
   <h2>Hoş geldin! 👋</h2><p>Hangi seviyeyle başlamak istersin? Daha sonra sağ üstteki ☰ menüden değiştirebilirsin.</p>
-  <button class="svKart" data-cocuk data-svsec="cocuk"><i>🧒</i><span><b>Çocuklara Özel</b><small>Resimli, sesli ve oyunlu ilk İngilizce</small></span></button>
+  <button class="svKart" data-svsec="cocuk"><i>🧒</i><span><b>Çocuklara Özel</b><small>Resimli, sesli ve oyunlu ilk İngilizce</small></span></button>
   <button class="svKart" data-svsec="orijinal"><i>🧰</i><span><b>Gramermatik Orijinal</b><small>Plakalarla cümle kur, 5.000+ cümle pratiğiyle temel ifadelerde profesyonelleş</small></span></button>
   <button class="svKart" data-svsec="pro"><i>🚀</i><span><b>Gramermatik Pro Plus</b><small>Günlük hayatta kullanılan cümleleri konu konu ayrılmış binlerce örnekle pratik yap</small></span></button>
 </div></div>
 <div class="svMenu kapan" id="svMenu"><div class="svMenuIc">
   <h3>Seviye</h3>
-  <button data-cocuk data-svmenu="cocuk">🧒 Çocuklara Özel</button>
+  <button data-svmenu="cocuk">🧒 Çocuklara Özel</button>
   <button data-svmenu="orijinal">🧰 Gramermatik Orijinal</button>
   <button data-svmenu="pro">🚀 Gramermatik Pro Plus</button>
   <hr class="msj-hr"><button id="msjMenu">💬 Mesajlar <i class="msj-sayi gizli"></i></button>
