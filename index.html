@@ -688,13 +688,6 @@ main.bekle{visibility:hidden} /* seviye belli olana kadar içerik gizli: açıl�
 .ucretsiz-not{margin:.4rem 0;padding:.55rem .75rem;border-radius:12px;background:#fff4e0;color:#7a4a00;font-weight:800;font-size:.88rem;text-align:center;cursor:pointer;border:1px dashed #f4a72a}
 .yk-liste{margin:.2rem 0 1rem;padding:0;list-style:none;display:flex;flex-direction:column;gap:.45rem;font-size:.95rem}
 .bilgi-kart .yk-liste li span{width:auto;height:auto;display:block;flex:1;font-weight:600;color:inherit;border-radius:0}
-#yukselt{z-index:40} /* seviye seçim ekranının (30) üstünde */
-.yk-secenek{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.9rem}.yk-secenek.tek{grid-template-columns:1fr}.yk-secenek.tek em{display:none}
-.yk-kart{position:relative;display:flex;flex-direction:column;border:2px solid var(--cizgi);border-radius:16px;padding:.9rem .7rem .7rem;min-width:0}.yk-kart.one{border-color:var(--sari)}
-.yk-kart em{position:absolute;top:-.7rem;left:50%;transform:translateX(-50%);background:var(--sari);color:#1b0a0a;font-style:normal;font-size:.7rem;font-weight:900;border-radius:99px;padding:.1rem .6rem;white-space:nowrap}
-.yk-ad{font-weight:900;font-size:.98rem}.yk-fiyat{font-size:.82rem;color:var(--soluk);font-weight:700;margin:.1rem 0 .4rem}.yk-fiyat b{font-size:1.45rem;font-weight:900;color:var(--yazi);white-space:nowrap}
-.bilgi-kart .yk-kart ul{margin:0 0 .7rem;padding:0;list-style:none;font-size:.83rem;line-height:1.3;flex:1}.bilgi-kart .yk-kart li{display:block;font-size:inherit;line-height:inherit;padding:.16rem 0 .16rem 1.1rem;position:relative}.yk-kart li::before{content:"✓";position:absolute;left:0;color:#2a9d55;font-weight:900}
-.yk-kart .yk-satin{font-size:1rem;padding:.7rem .3rem}.yk-satin.yk-yt{background:#c4161c;box-shadow:0 4px 0 #8d0f14}
 .yk-kod{display:flex;gap:.5rem;margin-top:.5rem}
 .yk-kod input{flex:1;min-width:0;padding:.7rem;border-radius:12px;border:2px solid var(--cizgi);font:inherit;font-weight:800;text-align:center;letter-spacing:.06em;background:var(--zemin);color:var(--yazi)}
 .yk-satin{display:block;width:100%;padding:.85rem;font-size:1.1rem;font-weight:900;text-align:center;text-decoration:none;border-radius:14px;background:linear-gradient(135deg,#f4a72a,#e8590c);color:#fff;box-shadow:0 4px 0 #b5470a;border:0;cursor:pointer;font-family:inherit}
@@ -1041,21 +1034,10 @@ body.yonetici #msjMenu,body.yonetici .msj-hr,body.yonetici .sor-btn,body.yonetic
     <li>🧰 <span><b>Tüm kelime çubukları:</b> 100 fiil, 50 sıfat, 50 isim</span></li>
     <li>🎯 <span><b>5.029 cümlenin hepsiyle</b> sınırsız pratik</span></li>
     <li>🚀 <span><b>Pro Plus:</b> 2.505 kelime, cümle pratiği, zamanlar, kalıplar, phrasal verbs, Kelime Avı, Kelime Yakala, Harf Çemberi, Kelime Merdiveni ve daha fazlası</span></li>
+    <li>🧒 <span><b>Çocuklara Özel:</b> resimli, sesli, oyunlu bölüm</span></li>
+    <li>♾️ <span>Tek seferlik ödeme, <b>ömür boyu</b> erişim</span></li>
   </ul>
-  <div class="yk-secenek" id="ykSecenek">
-    <div class="yk-kart one">
-      <em>En avantajlı</em><b class="yk-ad">♾️ Ömür Boyu</b>
-      <div class="yk-fiyat"><b id="ykFiyat"></b> tek ödeme</div>
-      <ul><li>Bir kez öde, hep senin</li><li>Çocuklara Özel bölümü</li><li>Hocana soru sorma</li></ul>
-      <a class="yk-satin" id="ykSatin" target="_blank" rel="noopener">🛒 Satın al</a>
-    </div>
-    <div class="yk-kart" id="ykUyeKart">
-      <b class="yk-ad">▶️ YouTube Üyesi</b>
-      <div class="yk-fiyat"><b id="ykUyeFiyat"></b> aylık</div>
-      <ul><li>Üyeliğin sürdükçe açık</li><li>İstediğin zaman bırak</li><li>Katıldıktan sonra kodun verilir</li></ul>
-      <a class="yk-satin yk-yt" id="ykKatil" target="_blank" rel="noopener">Katıl</a>
-    </div>
-  </div>
+  <a class="yk-satin" id="ykSatin" target="_blank" rel="noopener">🛒 Satın al</a>
   <form class="yk-kod" id="ykKodForm" autocomplete="off">
     <input id="ykKod" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="Kodum var: GM-XXXX-XXXX" maxlength="14" aria-label="Erişim kodu">
     <button class="btn ana" type="submit" id="ykKodBtn">Aç</button>

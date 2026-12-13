@@ -1,12 +1,11 @@
 // --- Mesajlar: öğrenci ↔ öğretmen yazışması + duyurular (sunucu: supabase/mesaj.sql) ---
-// Sunucu tarafı kurulu değilse hiçbir şey görünmez. Yazmak için ömür boyu kod gerekir; ücretsiz hesap ve YouTube üyesi yalnız okur.
+// Sunucu tarafı kurulu değilse hiçbir şey görünmez. Yazmak için kod gerekir; ücretsiz hesap yalnız duyuruları okur.
 (function(){
   const sb = window.gmSb;
   if (!sb) return;
-  const YAZAMAZ = window.UCRETSIZ || window.UYE; // yazmak ömür boyu sürüme özel
   const acik = () => !$("mesajlar").classList.contains("gizli");
   const kac = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
-  const yukseltIste = () => window.yukseltAc && yukseltAc("Hocana soru sormak ömür boyu sürümde açılır.");
+  const yukseltIste = () => window.yukseltAc && yukseltAc("Hocana soru sormak tam sürümde açılır.");
   let ekCumle = null, sonHal = "";
 
   async function rozet(){
@@ -27,7 +26,7 @@
       $("msjListe").innerHTML = data.map(m => {
         const d = new Date(m.zaman), g = gunAd(d), bas = g !== gun ? `<div class="msj-gun">${gun = g}</div>` : "";
         return `${bas}<div class="msj ${m.tur}">${m.tur === "duyuru" ? "<b>📢 Duyuru</b>" : ""}${m.cumle ? `<q>${kac(m.cumle)}</q>` : ""}<span>${kac(m.metin)}</span><time>${d.toLocaleTimeString("tr", { hour: "2-digit", minute: "2-digit" })}</time></div>`;
-      }).join("") || `<div class="bos">${YAZAMAZ ? "Henüz duyuru yok." : "Takıldığın bir yer mi var? Aşağıya yaz, hocan cevaplasın."}</div>`;
+      }).join("") || `<div class="bos">${UCRETSIZ ? "Henüz duyuru yok." : "Takıldığın bir yer mi var? Aşağıya yaz, hocan cevaplasın."}</div>`;
       const m = document.querySelector("main"); m.scrollTop = m.scrollHeight; // en yeni mesaj altta
     }
     if (acik() && !document.hidden) { await sb.rpc("mesaj_okudum"); rozet(); }
@@ -39,16 +38,16 @@
   }
   window.mesajSayfasi = () => { sonHal = ""; ekCiz(); yukle(); };
   window.hocayaSor = (en, tr) => {
-    if (YAZAMAZ) return yukseltIste();
+    if (UCRETSIZ) return yukseltIste();
     ekCumle = `${en} (${tr})`.slice(0, 600);
     sayfaAc("mesajlar");
     $("msjGir").focus();
   };
 
   $("msjEkSil").onclick = () => { ekCumle = null; ekCiz(); };
-  $("msjForm").classList.toggle("gizli", YAZAMAZ);
-  $("msjNot").classList.toggle("gizli", YAZAMAZ);
-  $("msjYukselt").classList.toggle("gizli", !YAZAMAZ);
+  $("msjForm").classList.toggle("gizli", UCRETSIZ);
+  $("msjNot").classList.toggle("gizli", UCRETSIZ);
+  $("msjYukselt").classList.toggle("gizli", !UCRETSIZ);
   $("msjYukselt").onclick = yukseltIste;
   $("msjForm").onsubmit = async e => {
     e.preventDefault();
