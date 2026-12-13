@@ -9,6 +9,8 @@ window.AYAR = {
   // Yükselt penceresindeki paketler. Fiyatı ve satış (Shopier) bağlantısı dolu olanlar görünür; hepsi boşken eski tek "Satın al" düğmesi kalır.
   PLANLAR: [
     { ad: "Aylık",    fiyat: "249 ₺", not: "1 ay erişim",   url: "" },
+    { ad: "3 Aylık",  fiyat: "", not: "3 ay erişim",   url: "" },
+    { ad: "Yıllık",   fiyat: "", not: "12 ay erişim",  url: "" },
     { ad: "Süresiz",  fiyat: "1.900 ₺", not: "Bir kez öde, hep senin", url: "", one: true }
   ]
 };
