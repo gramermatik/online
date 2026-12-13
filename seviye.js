@@ -9,7 +9,6 @@
   const KILITLI_AD = { cocuk: "Çocuklara Özel", pro: "Gramermatik Pro Plus" };
   const kilitli = sv => window.UCRETSIZ && sv === "cocuk";
   if (window.UCRETSIZ) document.querySelectorAll('[data-svsec="cocuk"] b,[data-svmenu="cocuk"]').forEach(b => b.insertAdjacentHTML("beforeend", " <em>🔒 Tam sürüm</em>"));
-  if (window.UCRETSIZ) document.querySelectorAll('[data-svsec="pro"] b,[data-svmenu="pro"]').forEach(b => b.insertAdjacentHTML("beforeend", " <em>🎁 3 bölüm ücretsiz</em>"));
   const yukselt = sv => window.yukseltAc && yukseltAc(`${KILITLI_AD[sv]} tam sürümde açılır.`);
 
   function uygula(sv){
