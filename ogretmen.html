@@ -60,8 +60,8 @@ header h1{font-size:1.1rem;margin:0;flex:1}
 .menu{position:absolute;z-index:2;right:max(16px,calc((100vw - 900px)/2 + 16px));top:56px;background:var(--kart);border:1px solid var(--cizgi);border-radius:14px;box-shadow:0 14px 40px #0004;padding:6px;min-width:220px}
 .menu button,.menu a{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;text-decoration:none;font-weight:700;padding:11px 12px;border-radius:10px;cursor:pointer}
 .menu button:hover,.menu a:hover{background:var(--zemin)}
-nav{display:grid;grid-template-columns:repeat(5,1fr);max-width:900px;margin:0 auto;padding:0 8px}
-nav button{position:relative;border:0;background:none;color:var(--soluk);font-weight:800;font-size:clamp(.74rem,3.3vw,.86rem);padding:6px 2px 9px;border-bottom:3px solid transparent;cursor:pointer}
+nav{display:grid;grid-template-columns:repeat(6,auto);max-width:900px;margin:0 auto;padding:0 8px}
+nav button{position:relative;border:0;background:none;color:var(--soluk);font-weight:800;font-size:clamp(.68rem,3.1vw,.86rem);padding:6px 1px 9px;border-bottom:3px solid transparent;cursor:pointer}
 nav button i{display:block;font-style:normal;font-size:1.2rem}
 nav button.aktif{color:var(--mavi);border-color:var(--mavi)}
 .sayi{background:var(--kirmizi);color:#fff;border-radius:99px;padding:1px 7px;font-size:.76rem;font-weight:900;line-height:1.35}
@@ -116,6 +116,7 @@ summary{display:flex;justify-content:space-between;gap:8px;padding:10px 0;cursor
 .satir input{flex:1;min-width:0;background:var(--zemin)}
 .yeni-kod{margin-top:12px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--yesil) 14%,var(--kart))}.yeni-kod b{font-size:1.3rem;letter-spacing:.04em;user-select:all}
 .kodk{background:var(--kart);border:1px solid var(--cizgi);border-radius:14px;padding:12px 13px;min-width:0}.kodk p{margin:4px 0 8px;font-size:.87rem;color:var(--soluk);overflow-wrap:anywhere}.kodk .btn{padding:6px 12px;font-size:.86rem}
+nav .sayi.y{background:var(--yesil)}.nokta{flex:none;width:11px;height:11px;border-radius:50%;background:var(--yesil);box-shadow:0 0 0 4px color-mix(in srgb,var(--yesil) 25%,transparent)}
 #mesaj{padding:30px;text-align:center;background:var(--kart);border-radius:16px;border:1px solid var(--cizgi)}
 </style>
 </head>
@@ -130,6 +131,7 @@ summary{display:flex;justify-content:space-between;gap:8px;padding:10px 0;cursor
   </div>
   <nav id="nav" class="gizli">
     <button data-sayfa="sOzet" class="aktif"><i>🏠</i>Özet</button>
+    <button data-sayfa="sCanli"><i>🟢</i>Canlı<span class="sayi y gizli" id="canliSayi"></span></button>
     <button data-sayfa="sOgr"><i>👥</i>Öğrenciler</button>
     <button data-sayfa="sKod"><i>🔑</i>Kodlar</button>
     <button data-sayfa="sMsj"><i>💬</i>Mesajlar<span class="sayi gizli" id="msjSayi"></span></button>
@@ -143,6 +145,12 @@ summary{display:flex;justify-content:space-between;gap:8px;padding:10px 0;cursor
     <div class="kartlar" id="sayilar"></div>
     <h2>Bugün çalışanlar</h2><div class="liste" id="bugunListe"></div>
     <h2>Uzun süredir girmeyen kodlu öğrenciler</h2><div class="liste" id="kayipListe"></div>
+  </section>
+
+  <section id="sCanli" class="gizli">
+    <h2 id="canliBaslik" style="margin-top:4px">Şu an uygulamada</h2><div class="liste" id="canliListe"></div>
+    <h2>Son 24 saatte girip çıkanlar</h2><div class="liste" id="cikanListe"></div>
+    <p class="not">Liste kendiliğinden yenilenir. Uygulamayı kapatan ya da başka uygulamaya geçen öğrenci en geç 2-3 dakika içinde aşağıya iner.</p>
   </section>
 
   <section id="sOgr" class="gizli">
@@ -227,7 +235,7 @@ summary{display:flex;justify-content:space-between;gap:8px;padding:10px 0;cursor
     document.querySelectorAll("[data-sayfa]").forEach(b => { b.classList.toggle("aktif", b.dataset.sayfa === s); $(b.dataset.sayfa).classList.toggle("gizli", b.dataset.sayfa !== s); });
     scrollTo(0, 0);
   }
-  document.querySelectorAll("[data-sayfa]").forEach(b => b.onclick = () => { sayfa(b.dataset.sayfa); if (b.dataset.sayfa === "sKod") kodlariYukle(); });
+  document.querySelectorAll("[data-sayfa]").forEach(b => b.onclick = () => { sayfa(b.dataset.sayfa); if (b.dataset.sayfa === "sKod") kodlariYukle(); if (b.dataset.sayfa === "sCanli") canliYukle(); });
 
   const FILTRE = { hepsi: ["Hepsi", () => true], kodlu: ["Kodlu", o => o.kod], ucretsiz: ["Ücretsiz", o => !o.kod], hafta: ["Bu hafta çalışan", o => o.gun !== null && o.gun < 7], kayip: ["7+ gün yok", o => o.gun === null || o.gun >= 7] };
   function ozetCiz(){
@@ -250,7 +258,7 @@ summary{display:flex;justify-content:space-between;gap:8px;padding:10px 0;cursor
 
   // --- öğrenci penceresi ---
   const kisiAc = sekme => e => { const k = e.target.closest("[data-id]"), o = k && ogr.find(x => x.id === k.dataset.id); if (o) detay(o, sekme); };
-  ["liste", "bugunListe", "kayipListe"].forEach(x => $(x).onclick = kisiAc("dCalisma"));
+  ["liste", "bugunListe", "kayipListe", "canliListe", "cikanListe"].forEach(x => $(x).onclick = kisiAc("dCalisma"));
   $("kisiler").onclick = kisiAc("dMesaj");
   function detay(o, sekme){
     acik = o.id; sohbetHal = ""; $("sohbet").innerHTML = ""; $("cevap").value = ""; $("cevapDurum").textContent = "";
@@ -324,6 +332,25 @@ summary{display:flex;justify-content:space-between;gap:8px;padding:10px 0;cursor
     const o = ogr.find(x => x.id === id); $("cevapDurum").textContent = o && !o.bildirim ? "✅ Gönderildi. Bu öğrencinin bildirimi kapalı, uygulamayı açınca görecek." : "✅ Gönderildi";
   };
 
+  // --- canlı (supabase/canli.sql) ---
+  let canliDenenen = "";
+  async function canliYukle(){
+    const { data, error } = await sb.rpc("ogretmen_canli");
+    if (error || !data) { $("canliSayi").classList.add("gizli"); $("canliBaslik").textContent = "Şu an uygulamada"; $("canliListe").innerHTML = `<p class="not">${error && error.code === "PGRST202" ? "Bu sekme için canli.sql henüz çalıştırılmamış." : "Canlı liste alınamadı, birazdan yeniden denenecek."}</p>`; $("cikanListe").innerHTML = ""; return; }
+    const yeni = data.filter(c => !ogr.some(o => o.id === c.ogrenci)).map(c => c.ogrenci).join();
+    if (yeni && yeni !== canliDenenen) { canliDenenen = yeni; return yukle(); } // panel açıkken ilk kez kaydolan öğrenci
+    const once = sn => sn < 60 ? "az önce" : sn < 3600 ? Math.floor(sn / 60) + " dk önce" : Math.floor(sn / 3600) + " sa önce";
+    const sa = sn => new Date(Date.now() - sn * 1000).toLocaleTimeString("tr", { hour: "2-digit", minute: "2-digit" });
+    const kart = c => { const o = ogr.find(x => x.id === c.ogrenci); return !o ? "" : `<button class="kisi" data-id="${o.id}">${harf(o.ad)}<span class="orta"><b>${kacis(o.ad)}</b><p>${c.acik ? kacis(bolumAd(c.sayfa)) : TUR[o.tur]}</p></span><span class="sag">${c.acik ? `<b class="yesil">${c.giris_sn < 60 ? "Yeni girdi" : sure(c.giris_sn)}</b>${sa(c.giris_sn)} girişi` : `<b>${once(c.son_sn)}</b>${sa(c.giris_sn)} – ${sa(c.son_sn)}`}</span>${c.acik ? '<span class="nokta"></span>' : ""}</button>`; };
+    const ac = data.filter(c => c.acik).sort((a, b) => a.giris_sn - b.giris_sn), cik = data.filter(c => !c.acik);
+    $("canliSayi").textContent = ac.length; $("canliSayi").classList.toggle("gizli", !ac.length);
+    $("canliBaslik").textContent = `Şu an uygulamada: ${ac.length} öğrenci`;
+    $("canliListe").innerHTML = ac.map(kart).join("") || '<p class="not">Şu an uygulamada kimse yok.</p>';
+    $("cikanListe").innerHTML = cik.map(kart).join("") || '<p class="not">Kayıt yok.</p>';
+  }
+  setInterval(() => { if (!document.hidden && !$("nav").classList.contains("gizli")) canliYukle(); }, 20000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("nav").classList.contains("gizli")) canliYukle(); });
+
   // --- kodlar (supabase/abonelik.sql) ---
   const PLAN = { aylik: "Aylık", "3aylik": "3 Aylık", yillik: "Yıllık", suresiz: "Süresiz" };
   let secPlan = "aylik";
@@ -379,7 +406,7 @@ summary{display:flex;justify-content:space-between;gap:8px;padding:10px 0;cursor
     ozetCiz(); listeCiz(); bildirimCiz();
     $("mesaj").classList.add("gizli"); $("nav").classList.remove("gizli");
     if (ilk) sayfa("sOzet");
-    mesajlariYukle(); duyurulariYukle();
+    mesajlariYukle(); duyurulariYukle(); canliYukle();
   }
 
   // --- ☰ menü ---

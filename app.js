@@ -44,7 +44,7 @@ function etkinlikKapat(){
   }
   etkBas = Date.now(); etkSoru = 0; etkDogru = 0;
 }
-function etkinlikBasla(s){ etkinlikKapat(); etkSayfa = s; etkBas = Date.now(); etkSoru = 0; etkDogru = 0; }
+function etkinlikBasla(s){ etkinlikKapat(); etkSayfa = s; etkBas = Date.now(); etkSoru = 0; etkDogru = 0; window.canliBildir && canliBildir(s); }
 window.etkinlikSoru = ok => { etkSoru++; if(ok) etkDogru++; };
 document.addEventListener("visibilitychange", () => { if(document.hidden){ etkinlikKapat(); window.bulutHemen && bulutHemen(); } else etkBas = Date.now(); });
 addEventListener("pagehide", () => { etkinlikKapat(); window.bulutHemen && bulutHemen(); });

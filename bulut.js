@@ -75,6 +75,22 @@
     setTimeout(() => $("paketMenu").onclick(), 1500);
   }
 
+  // Öğretmen panelindeki Canlı sekmesi: uygulama açık ve ekrandayken dakikada bir "buradayım" (supabase/canli.sql)
+  let canliSayfa = null, canliSon = 0, canliZaman = null, canliKapali = false;
+  async function canliGonder(sayfa){
+    clearTimeout(canliZaman); canliZaman = null;
+    if (canliKapali || !kullanici || !navigator.onLine) return;
+    canliSon = Date.now();
+    const { error } = await sb.rpc("canli_isaret", { p_sayfa: sayfa });
+    if (error && error.code === "PGRST202") canliKapali = true; // sunucuda henüz kurulmamış
+  }
+  window.canliBildir = s => { // bölüm değişince; peş peşe geçişlerde yalnız sonuncusu gider
+    canliSayfa = s;
+    if (!document.hidden && !canliZaman) canliZaman = setTimeout(() => canliGonder(document.hidden ? null : canliSayfa), Math.max(500, 10000 - (Date.now() - canliSon)));
+  };
+  setInterval(() => { if (canliSayfa && !document.hidden && Date.now() - canliSon > 50000) canliGonder(canliSayfa); }, 10000);
+  document.addEventListener("visibilitychange", () => { if (canliSayfa) canliGonder(document.hidden ? null : canliSayfa); });
+
   async function uygulamayiAc(ucretsiz){
     sb.rpc("yonetici_mi").then(({ data }) => { if (data) { $("ogretmenBtn").classList.remove("gizli"); document.body.classList.add("yonetici"); } });
     window.UCRETSIZ = !!ucretsiz; // kodu olmayan: ücretsiz sürüm (bkz. app.js / seviye.js)
