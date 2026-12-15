@@ -222,7 +222,7 @@ nav .sayi.y{background:var(--yesil)}.nokta{flex:none;width:11px;height:11px;bord
 
   function hazirla(r){
     const ist = r.istat || {}, sk = r.skor || {}, etk = ist.etk || {};
-    return { ...r, ad: r.ad || (r.email || "").split("@")[0], tur: r.kod ? (r.kod_turu === "kutu" ? "kutu" : "online") : "ucretsiz",
+    return { ...r, ad: r.ad || (r.email || "").split("@")[0] || "Misafir", tur: r.kod ? (r.kod_turu === "kutu" ? "kutu" : "online") : "ucretsiz",
       gun: gunFark(r.son_calisma), dogru: sk.dogru || 0, rekor: sk.rekor || 0, etk, konu: ist.konu || {},
       sure: bolumToplam(etk, sonGunler(7)).reduce((a, [, [sn]]) => a + sn, 0), bugunSure: bolumToplam(etk, sonGunler(1)).reduce((a, [, [sn]]) => a + sn, 0) };
   }
@@ -263,7 +263,7 @@ nav .sayi.y{background:var(--yesil)}.nokta{flex:none;width:11px;height:11px;bord
   function detay(o, sekme){
     acik = o.id; sohbetHal = ""; $("sohbet").innerHTML = ""; $("cevap").value = ""; $("cevapDurum").textContent = "";
     $("oAd").textContent = o.ad;
-    $("oBilgi").innerHTML = `${kacis(o.email)}<br>${TUR[o.tur]} Son çalışma: <b>${ne(o.gun).toLocaleLowerCase("tr")}</b>`;
+    $("oBilgi").innerHTML = `${o.email ? kacis(o.email) : "👤 Misafir hesap"}<br>${TUR[o.tur]} Son çalışma: <b>${ne(o.gun).toLocaleLowerCase("tr")}</b>`;
     calismaCiz(o, 7); konuCiz(o);
     $("detay").classList.remove("gizli"); document.body.style.overflow = "hidden";
     history.pushState({ detay: 1 }, "");

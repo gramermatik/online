@@ -2,7 +2,7 @@
 (function(){
   const $ = id => document.getElementById(id);
   const ANAHTARLAR = ["durum", "skor", "ogren", "yanlis", "kelime", "kelimeBilgi", "surukleBilgi", "seviye", "cumle", "ileri", "zaman", "hataOyun", "cocuk", "kelimeAvi", "ucretsiz", "istat", "kurulan", "kelimeSay"];
-  const goster = ad => ["adimYukle","adimGiris","adimKod"].forEach(x => $(x).classList.toggle("gizli", x !== ad));
+  const goster = ad => ["adimYukle","adimGiris","adimKod","adimMisafir"].forEach(x => $(x).classList.toggle("gizli", x !== ad));
   const mesaj = t => { $("genelMesaj").textContent = t || ""; };
 
   if (!window.supabase || !AYAR.SUPABASE_URL || AYAR.SUPABASE_URL.includes("PROJE-KODUN")) {
@@ -140,6 +140,24 @@
     const chrome = () => { location.href = `intent://${adres}${location.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(location.href)};end`; };
     if (android) { $("chromeAc").onclick = chrome; setTimeout(() => { if (!$("adimGiris").classList.contains("gizli")) chrome(); }, 1500); } // sadece giriş ekranı açıksa kendiliğinden geç
   })();
+
+  // --- Misafir girişi: ad + seviye sorulur, Google'sız (Supabase anonim oturum) ---
+  let seviye = null;
+  $("misafirGiris").onclick = () => { mesaj(""); goster("adimMisafir"); setTimeout(() => $("misafirAd").focus(), 50); };
+  $("misafirGeri").onclick = e => { e.preventDefault(); goster("adimGiris"); };
+  $("seviyeSec").onclick = e => { const b = e.target.closest("button"); if (!b) return; seviye = b.dataset.s;
+    [...$("seviyeSec").children].forEach(x => x.classList.toggle("secili", x === b)); $("misafirMesaj").textContent = ""; };
+  $("adimMisafir").onsubmit = async e => {
+    e.preventDefault();
+    const ad = $("misafirAd").value.trim().replace(/\s+/g, " "), m = $("misafirMesaj"), btn = $("misafirBtn");
+    if (ad.length < 2) { m.textContent = "Adını yazar mısın?"; return $("misafirAd").focus(); }
+    if (!seviye) { m.textContent = "Seviyeni seç."; return; }
+    btn.disabled = true; m.textContent = "";
+    const { error } = await sb.auth.signInAnonymously({ options: { data: { full_name: ad, seviye, misafir: true } } });
+    if (error) { btn.disabled = false; m.textContent = /disabled/i.test(error.message) ? "Misafir girişi şu an kapalı. Google ile giriş yapın." : "Giriş yapılamadı. Tekrar deneyin."; return; }
+    localStorage.setItem("gm_seviye", seviye);
+    goster("adimYukle"); durumuKontrolEt();
+  };
 
   $("googleGiris").onclick = async () => {
     const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: "select_account" } } });
