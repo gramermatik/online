@@ -661,6 +661,30 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 @keyframes hgDans{from{transform:translateY(0) scaleY(1)}to{transform:translateY(-22px) scaleY(1.12)}}
 @keyframes hgYazi{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#pratikYap::after,.seri-ates .alev,.hg-logo i,.hosgeldin p{animation:none}.btn:active,nav.alt button:active,#qSec button:active,.svKart:active{transform:none}}
+/* --- Çengel Bulmaca --- */
+.cg-seviye{background:var(--kart);border:2px solid var(--cizgi);border-radius:16px;padding:.9rem;margin:.7rem 0}
+.cg-seviye>b{font-size:1.2rem;font-weight:900}.cg-seviye>small{display:block;color:var(--soluk);font-weight:700;margin-bottom:.6rem}
+.cg-svler{display:grid;grid-template-columns:repeat(auto-fit,minmax(5.5rem,1fr));gap:.5rem}
+.cg-svler .btn{display:flex;flex-direction:column;align-items:center;font-size:1.2rem;font-weight:900;padding:.6rem}.cg-svler .btn small{font-size:.72rem;font-weight:700;color:var(--soluk)}
+.cg-ust{display:flex;justify-content:space-between;align-items:center;font-weight:800;color:var(--soluk);margin-bottom:.4rem}
+.cg-ipucu{min-height:2.6rem;background:#fff8e6;border:2px solid #f4a72a;border-radius:12px;padding:.45rem .7rem;margin-bottom:.5rem;font-size:.95rem}
+.cg-izgara{display:grid;grid-template-columns:repeat(var(--g),1fr);gap:2px;background:#1d1d1f;border:2px solid #1d1d1f;border-radius:6px;max-width:30rem;margin:0 auto;user-select:none}
+.cg-h{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:#fff;min-width:0;overflow:hidden}
+.cg-bos{background:#2b2b2e}
+.cg-ip{background:#fde9a9;flex-direction:column;padding:1px;cursor:pointer}
+.cg-ip span{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:.5rem;line-height:1.05;font-weight:800;color:#5a4300;overflow-wrap:anywhere;hyphens:auto}
+.cg-ip span i{font-style:normal;font-size:.62rem;color:var(--kirmizi);line-height:1}
+.cg-ip.iki span+span{border-top:1px solid #d9b74a}
+.cg-ip span.aktif{background:#f4a72a;color:#fff;border-radius:3px}.cg-ip span.aktif i{color:#fff}
+.cg-harf{font-size:1.25rem;font-weight:900;color:var(--yazi);cursor:pointer;text-transform:uppercase}
+.cg-harf.aktif{background:#dbeefa}.cg-harf.secili{background:#7cc6e8}.cg-harf.yanlis{color:var(--kirmizi);background:#fde2e2}.cg-harf.tamam{background:#d6f5e3}
+.cg-klavye{margin-top:.7rem;display:grid;gap:.3rem}
+.cg-klavye div{display:flex;gap:.25rem;justify-content:center}
+.cg-klavye button{flex:1;max-width:2.6rem;padding:.65rem 0;border:0;border-radius:8px;background:var(--kart);box-shadow:0 2px 0 var(--cizgi);font:inherit;font-weight:900;font-size:1rem;color:var(--yazi);cursor:pointer}
+.cg-klavye button:active{transform:translateY(2px);box-shadow:none}
+.cg-dug .btn{flex:1;font-size:.85rem}
+.cg-tebrik{text-align:center;font-size:1.3rem;font-weight:900;margin:.8rem 0;display:grid;gap:.5rem}
+@media(min-width:600px){.cg-ip span{font-size:.62rem}}
 .kilit-logo{display:flex;justify-content:center;gap:.4rem;margin-bottom:1rem}
 .kilit-logo i{width:1.1rem;height:4.2rem;border-radius:.4rem;box-shadow:0 4px 0 rgba(0,0,0,.25)}
 .kilit h1{margin:0;font-size:2rem;font-weight:900}
@@ -875,6 +899,7 @@ body.yonetici #msjMenu,body.yonetici .msj-hr,body.yonetici .sor-btn,body.yonetic
       <button class="pro-kart" data-pro="yakala"><i>🎯</i><b>Kelime Yakala</b><small>Düşen kelimelerden doğrusunu yakala, hızlan, rekor kır</small></button>
       <button class="pro-kart" data-pro="harf"><i>🔠</i><b>Harf Çemberi</b><small>A'dan Z'ye her harf bir kelime, pas geç, süreyi yen</small></button>
       <button class="pro-kart" data-pro="merdiven"><i>🪜</i><b>Kelime Merdiveni</b><small>12 basamak, 3 joker, 2 baraj: zirveye çık</small></button>
+      <button class="pro-kart" data-pro="cengel"><i>🧩</i><b>Çengel Bulmaca</b><small>Gazete bulmacası gibi: Türkçesi kutuda, İngilizcesini sen yaz</small></button>
       <button class="pro-kart" data-pro="hata"><i>⚠️</i><b>Sık Yaptığımız Hatalar</b><small>Hatanı bul, doğrusunu öğren, oyunla pekiştir</small></button>
     </div>
   </section>
@@ -1011,6 +1036,10 @@ body.yonetici #msjMenu,body.yonetici .msj-hr,body.yonetici .sor-btn,body.yonetic
   <section id="harf" class="gizli">
     <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>🔠 Harf Çemberi</b><span class="kv-rekor" id="hcRekor"></span></div>
     <div id="hcAlan"></div>
+  </section>
+  <section id="cengel" class="gizli">
+    <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b id="cgBaslik">🧩 Çengel Bulmaca</b><span style="width:4.5rem"></span></div>
+    <div id="cgAlan"></div>
   </section>
   <section id="merdiven" class="gizli">
     <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>🪜 Kelime Merdiveni</b><span class="kv-rekor" id="kmRekor"></span></div>
