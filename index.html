@@ -961,10 +961,24 @@ body.yonetici #msjMenu,body.yonetici .msj-hr,body.yonetici .sor-btn,body.yonetic
   <section id="phrasal" class="gizli">
     <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>🔗 Phrasal Verbs</b><span style="width:4.5rem"></span></div>
     <p class="z-giris">Günlük İngilizcede en sık kullanılan öbek fiiller. Edatın rengi ve oku sana anlamı hakkında ipucu verir.</p>
+    <button class="btn ana z-karisik" id="ptBasla">🎮 Bu phrasal verb'lerin testini yap</button>
     <input class="p-ara" id="pAra" placeholder="🔎 Ara: get, up, kalkmak…" autocomplete="off">
     <div class="p-ekler" id="pEkler"></div>
     <div class="p-ekbilgi" id="pEkBilgi"></div>
     <div class="p-izgara" id="pListe"></div>
+  </section>
+  <section id="phrasalTest" class="gizli">
+    <div class="ust-bar"><button class="btn" data-git="phrasal">◀ Phrasal Verbs</button><b id="ptBaslik">🎮 Phrasal Verb Testi</b><span style="width:4.5rem"></span></div>
+    <button class="btn tekrar-btn" id="ptYanlisBtn">🔁 Yanlış yaptıklarım <span id="ptYanlisSay">0</span></button>
+    <div class="puan"><div><b id="ptOgren">0</b>öğrenildi</div><div><b id="ptYolda">0</b>öğreniliyor</div><div><b id="ptVade">0</b>sırası gelen</div></div>
+    <div class="soru-kart">
+      <div class="kelime-uyari gizli" id="ptUyari">⚠️ Bunu daha önce yanlış yapmıştın</div>
+      <div class="etiket">Bunun İngilizcesi hangisi? <span class="nokta" id="ptNokta"></span></div>
+      <div class="metin" id="ptMetin"></div>
+    </div>
+    <div class="secenekler" id="ptSec"></div>
+    <div id="ptSonuc"></div>
+    <div class="dugmeler"><button class="btn" id="ptDinle">🔊 Dinle</button><button class="btn ana gizli" id="ptSonraki" style="flex:1">Sonraki ▶</button></div>
   </section>
   <section id="phrasalDetay" class="gizli">
     <div class="ust-bar"><button class="btn" data-git="phrasal">◀ Phrasal Verbs</button><b id="pdSira"></b><span style="width:4.5rem"></span></div>

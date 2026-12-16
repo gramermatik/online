@@ -414,6 +414,87 @@
     liste[secili].o.forEach(([en]) => { const u = new SpeechSynthesisUtterance(en); u.lang = "en-US"; u.rate = .9; speechSynthesis.speak(u); });
   };
   ekCiz(); listeCiz();
+
+  // --- Test: Türkçe anlam verilir, doğru phrasal verb seçilir. Öğrenildi = 3 kez, aralıklı doğru (Kelime Ezberle ile aynı kural) ---
+  const HEDEF = 3, ARA_AZ = 5, ARA_COK = 80;
+  let havuz = liste, kayit = depo.al("phrasal", {}), say = depo.al("phrasalSay", 0), soru = null, tmod = "normal";
+  const ara2 = () => ARA_AZ + rastgele(ARA_COK - ARA_AZ + 1);
+  const sirasi = s => (s.q || 0) <= say;
+  const ogrenildi = pv => kayit[pv] && kayit[pv].d >= HEDEF;
+  const yanlislar = () => havuz.filter(x => kayit[x.pv] && kayit[x.pv].w);
+  const vadeli = () => havuz.filter(x => { const s = kayit[x.pv]; return s && !s.w && s.d > 0 && s.d < HEDEF && sirasi(s); });
+  const noktalar = d => "●".repeat(Math.min(d, HEDEF)) + "○".repeat(Math.max(0, HEDEF - d));
+  function testSec(){
+    if (tmod === "yanlis") { const y = yanlislar(); return y.length ? y[rastgele(y.length)] : null; }
+    const v = vadeli(), y = yanlislar(), yeni = havuz.filter(x => !kayit[x.pv]), r = Math.random();
+    if (v.length && r < .5) return v[rastgele(v.length)];
+    if (y.length && r < .75) return y[rastgele(y.length)];
+    if (yeni.length) return yeni[rastgele(yeni.length)];
+    if (v.length) return v[rastgele(v.length)];
+    if (y.length) return y[rastgele(y.length)];
+    const k = havuz.filter(x => !ogrenildi(x.pv)); const l = k.length ? k : havuz; return l[rastgele(l.length)];
+  }
+  const anlamlar = tr => new Set(kucuk(tr).replace(/\(.*?\)/g, "").split(/[,;]/).map(s => s.trim()).filter(Boolean));
+  function celdirici(x){
+    const benim = anlamlar(x.tr), [f] = parca(x.pv);
+    const uygun = y => y.pv !== x.pv && ![...anlamlar(y.tr)].some(a => benim.has(a));
+    // önce aynı fiil farklı edat (give up / give in), sonra aynı edat farklı fiil, sonra rastgele
+    const gruplar = [liste.filter(y => uygun(y) && parca(y.pv)[0] === f), liste.filter(y => uygun(y) && y.ek === x.ek), liste.filter(uygun)];
+    const sonuc = [];
+    for (const g of gruplar) { const a = g.filter(y => !sonuc.includes(y)); while (sonuc.length < 3 && a.length) { const y = a.splice(rastgele(a.length), 1)[0]; if (sonuc.length < (g === gruplar[0] ? 2 : 3)) sonuc.push(y); } }
+    return sonuc.slice(0, 3);
+  }
+  function ustTest(){
+    $("ptOgren").textContent = `${havuz.filter(x => ogrenildi(x.pv)).length} / ${havuz.length}`;
+    $("ptYolda").textContent = havuz.filter(x => { const s = kayit[x.pv]; return s && !s.w && s.d > 0 && s.d < HEDEF; }).length;
+    $("ptVade").textContent = vadeli().length;
+    $("ptYanlisSay").textContent = yanlislar().length;
+  }
+  function yeniTest(){
+    ustTest(); $("ptSonuc").innerHTML = ""; $("ptSonraki").classList.add("gizli");
+    const x = testSec();
+    if (!x) { soru = null; $("ptUyari").classList.add("gizli"); $("ptNokta").textContent = ""; $("ptMetin").textContent = "🎉 Tekrar edilecek yanlışın yok!"; $("ptSec").innerHTML = `<div class="bos">Yanlış yaptığın phrasal verb'ler buraya gelir. Doğru bildikçe listeden çıkar.</div>`; return; }
+    const s = kayit[x.pv], dort = [x, ...celdirici(x)].sort(() => Math.random() - .5);
+    soru = { x, dort };
+    $("ptMetin").innerHTML = `<span class="pt-emoji">${x.emoji}</span> ${kac(x.tr)}`;
+    $("ptNokta").textContent = s ? noktalar(s.d) : "";
+    $("ptUyari").classList.toggle("gizli", !(s && s.y > 0));
+    $("ptSec").innerHTML = dort.map((y, i) => `<button data-i="${i}">${kac(y.pv)}</button>`).join("");
+  }
+  $("ptSec").onclick = e => {
+    const b = e.target.closest("button"); if (!b || !soru || !$("ptSonraki").classList.contains("gizli")) return;
+    const x = soru.x, ok = soru.dort[+b.dataset.i].pv === x.pv;
+    say++; depo.koy("phrasalSay", say);
+    [...$("ptSec").children].forEach((el, i) => { if (soru.dort[i].pv === x.pv) el.classList.add("dogru"); });
+    const s = kayit[x.pv] || (kayit[x.pv] = { d: 0, q: 0, w: 0, y: 0 });
+    let not;
+    if (ok) {
+      if (s.w) { s.w = 0; s.d = 1; s.q = say + ara2(); not = "Yanlışlar listenden çıktı. İleride tekrar karşına çıkacak."; }
+      else if (s.d === 0 || sirasi(s)) { s.d++; if (s.d >= HEDEF) not = "🏆 Bunu öğrendin!"; else { s.q = say + ara2(); not = "İleride rastgele bir anda tekrar karşına çıkacak."; } }
+      else not = "Güzel! Sayaç, sırası gelip tekrar karşına çıktığında artar.";
+    } else {
+      b.classList.add("yanlis"); s.d = 0; s.w = 1; s.y++; s.q = say;
+      not = "Yanlışlar listene eklendi. Öğrenildi sayılması için baştan 3 kez doğru bilmelisin.";
+      if (navigator.vibrate) navigator.vibrate(120);
+    }
+    depo.koy("phrasal", kayit); window.etkinlikSoru && etkinlikSoru(ok);
+    $("ptNokta").textContent = noktalar(s.d);
+    const [en, tr] = x.o[rastgele(x.o.length)];
+    $("ptSonuc").innerHTML = `<div class="ipucu kelime-ornek"><b>${kac(x.pv)}</b> = ${kac(x.tr)}<div class="orn">“${vurgula(en, x.pv)}”</div><small>${kac(tr)}</small><div class="kn">${ok ? "✅" : "❌"} ${not}</div></div>`;
+    soyle(en, "en-US");
+    $("ptSonraki").classList.remove("gizli");
+    ustTest();
+  };
+  $("ptSonraki").onclick = yeniTest;
+  $("ptDinle").onclick = () => { if (!soru) return; $("ptSonraki").classList.contains("gizli") ? soyle(soru.x.tr, "tr-TR") : soyle(soru.x.pv, "en-US"); };
+  $("ptYanlisBtn").onclick = () => { tmod = tmod === "yanlis" ? "normal" : "yanlis"; $("ptYanlisBtn").classList.toggle("aktif", tmod === "yanlis"); yeniTest(); };
+  // Test, listede o an görünen phrasal verb'lerle yapılır (grup ya da arama seçiliyse yalnız onlar)
+  $("ptBasla").onclick = () => {
+    havuz = gorunen.length ? gorunen : liste;
+    $("ptBaslik").textContent = havuz.length === liste.length ? "🎮 Phrasal Verb Testi" : `🎮 Test (${havuz.length})`;
+    tmod = "normal"; $("ptYanlisBtn").classList.remove("aktif");
+    sayfaAc("phrasalTest"); yeniTest();
+  };
 })();
 
 // --- Sık Yaptığımız Hatalar: kategorili ❌/✅ kartları ve "Doğru mu, yanlış mı?" oyunu ---
