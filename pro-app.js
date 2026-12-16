@@ -842,7 +842,7 @@
     $("kyAlan").innerHTML = `<div class="ky-giris"><div style="font-size:2.6rem">🎯</div><h2>Kelime Yakala</h2>
       <ul><li>Üstte bir <b>Türkçe anlam</b> görünür.</li><li>Yukarıdan İngilizce kelimeler düşer. <b>Doğru kelimeye dokun</b>, yere düşmeden yakala.</li>
       <li>Yanlış kelimeye dokunursan ya da doğrusunu kaçırırsan bir ❤️ gider. 3 canın var.</li><li>Her 5 doğruda kelimeler hızlanır. Hızlandıkça puan artar.</li></ul>
-      <div class="ky-sv">${["hepsi", "B1", "B2", "C1"].map(s => `<button data-kysv="${s}" class="${s === seviye ? "aktif" : ""}">${s === "hepsi" ? "Tümü" : s}</button>`).join("")}</div>
+      <div class="ky-sv">${["hepsi", "A1", "A2", "B1", "B2", "C1"].map(s => `<button data-kysv="${s}" class="${s === seviye ? "aktif" : ""}">${s === "hepsi" ? "Tümü" : s}</button>`).join("")}</div>
       <button class="ky-basla" id="kyBasla">▶ Başla</button><div><button class="ky-basla ky-lbtn" id="kyLider">🏅 Liderlik tablosu</button></div>${rekor.rekor ? `<div style="margin-top:.8rem">Rekorun: <b>${rekor.rekor}</b> puan</div>` : ""}</div>`;
     $("kyAlan").querySelectorAll("[data-kysv]").forEach(b => b.onclick = () => { seviye = b.dataset.kysv; giris(); });
     $("kyBasla").onclick = basla;

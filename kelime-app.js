@@ -1,4 +1,4 @@
-// --- Kelime alıştırması (B1-B2-C1) ---
+// --- Kelime alıştırması (A1-A2-B1-B2-C1) ---
 // Kayıt: gm_kelime = { "ingilizce": { d: doğru sayısı (0-3), q: tekrar sırası (soru numarası), w: 1 = son cevap yanlış, y: toplam yanlış } }
 // gm_kelimeSay = şimdiye kadar cevaplanan kelime sorusu sayısı.
 // Öğrenildi sayılmak için 3 kez, ARALIKLI doğru bilinmeli: her doğrudan sonra kelime rastgele 5-600 soru sonra tekrar gelir.
@@ -57,8 +57,8 @@
     // yolda: en az bir kez doğru bilinmiş ama henüz 3/3 olmamış kelimeler (öğrenci emeğinin boşa gitmediğini görsün)
     $("kYolda").textContent = p.filter(k => { const s = kayit[k.en]; return s && !s.w && s.d > 0 && s.d < HEDEF; }).length;
     $("kYanlisSay").textContent = yanlisListesi().length;
-    const renk = { B1: "#2a9d5c", B2: "#e09f1f", C1: "var(--kirmizi)" };
-    $("kSvIlerleme").innerHTML = ["B1","B2","C1"].map(sv => {
+    const renk = { A1: "#3f93bb", A2: "#7c3aed", B1: "#2a9d5c", B2: "#e09f1f", C1: "var(--kirmizi)" };
+    $("kSvIlerleme").innerHTML = ["A1","A2","B1","B2","C1"].map(sv => {
       const liste = KELIMELER.filter(x => x.sv === sv), b = liste.filter(x => ogrenildi(x.en)).length;
       return `<div><b>${sv}</b> ${b} / ${liste.length}<i><span style="width:${b / liste.length * 100}%;background:${renk[sv]}"></span></i></div>`;
     }).join("");
@@ -71,7 +71,7 @@
     if (!k && kmod !== "yanlis" && window.UCRETSIZ) {
       kSoru = null; $("kUyari").classList.add("gizli"); $("kSeviye").textContent = ""; $("kIlerleme").textContent = "";
       $("kMetin").textContent = "🔒 Ücretsiz kelime pratiğin bu seviyede tamamlandı";
-      $("kSec").innerHTML = `<div class="bos">Diğer seviyeleri deneyebilir ya da tam sürüme geçip 2.505 kelimenin hepsiyle çalışabilirsin.<br><br><button class="btn ana" id="kYukselt">⭐ Tam sürüme geç</button></div>`;
+      $("kSec").innerHTML = `<div class="bos">Diğer seviyeleri deneyebilir ya da tam sürüme geçip 3.000+ kelimenin hepsiyle çalışabilirsin.<br><br><button class="btn ana" id="kYukselt">⭐ Tam sürüme geç</button></div>`;
       $("kYukselt").onclick = () => window.yukseltAc && yukseltAc("Kelime Ezberle'nin tamamı tam sürümde açılır.");
       return;
     }
