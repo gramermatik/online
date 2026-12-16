@@ -15,7 +15,10 @@
   const EKLE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="Ekle"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
   const MENU = '<b style="font-size:1.2em;line-height:1">⋮</b>';
 
-  function icerik(){
+  const GIRIS = `<div class="ek-bas">📲 İndirmene gerek yok!</div>
+      <p class="ek-alt">Gramermatik bir web uygulaması. Ana ekranına ekle, normal bir uygulama gibi tek dokunuşla açılsın.</p>`;
+  function icerik(){ return GIRIS + adimlar(); }
+  function adimlar(){
     if (ios && !safari) return `
       <h3>Önce Safari'de aç</h3>
       <ol><li>Bu sayfanın adresini kopyala: <b>${location.host}</b></li>
@@ -39,8 +42,12 @@
 
   const stil = document.createElement("style");
   stil.textContent = `
-  .ek-kutu{position:fixed;left:50%;bottom:calc(5.2rem + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;width:min(26rem,calc(100% - 1.5rem));background:var(--kart,#fff);color:var(--yazi,#1d1d1f);border:2px solid var(--cizgi,#ddd);border-radius:18px;padding:1rem 1.1rem;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:ekGel .35s ease-out}
-  .ek-kutu.ust{bottom:auto;top:.75rem}
+  .ek-perde{position:fixed;inset:0;z-index:59;background:rgba(20,20,24,.45);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:ekSol .3s}
+  .ek-kutu{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;width:min(24rem,calc(100% - 1.5rem));background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#1d1d1f;border-radius:20px;padding:1.2rem 1.2rem 1rem;box-shadow:0 14px 40px rgba(0,0,0,.3);animation:ekSol .35s ease-out}
+  .ek-bas{font-size:1.3rem;font-weight:900;margin:0 2rem .3rem 0}
+  .ek-alt{font-size:.92rem}
+  .ek-tamam{margin-top:.9rem;width:100%}
+  @keyframes ekSol{from{opacity:0}}
   .ek-kutu h3{margin:0 2rem .5rem 0;font-size:1.05rem}
   .ek-kutu ol{margin:0;padding-left:1.3rem;line-height:1.7}
   .ek-kutu p{margin:0 0 .7rem;color:var(--soluk,#666)}
@@ -52,9 +59,9 @@
   @keyframes ekZipla{50%{transform:translate(-50%,.4rem)}}`;
   document.head.appendChild(stil);
 
-  let kutu = null, ok = null;
+  let kutu = null, ok = null, perde = null;
   function kapat(kalici){
-    if (kutu) kutu.remove(); if (ok) ok.remove(); kutu = ok = null;
+    if (kutu) kutu.remove(); if (ok) ok.remove(); if (perde) perde.remove(); kutu = ok = perde = null;
     if (kalici) localStorage.setItem("gm_ekleKapandi", Date.now());
   }
   function goster(){
@@ -62,9 +69,11 @@
     if (Date.now() - son < 3 * 864e5) return; // kapatıldıysa 3 gün sorma
     kapat(false);
     kutu = document.createElement("div");
-    kutu.className = "ek-kutu" + (android ? " ust" : "");
+    perde = document.createElement("div"); perde.className = "ek-perde"; perde.onclick = () => kapat(true); document.body.appendChild(perde);
+    kutu.className = "ek-kutu";
     kutu.setAttribute("role", "dialog");
-    kutu.innerHTML = `<button class="ek-kapat" aria-label="Kapat">✕</button>` + icerik();
+    kutu.innerHTML = `<button class="ek-kapat" aria-label="Kapat">✕</button>` + icerik() + `<button class="btn ek-tamam" type="button">Tamam, anladım</button>`;
+    kutu.querySelector(".ek-tamam").onclick = () => kapat(true);
     document.body.appendChild(kutu);
     kutu.querySelector(".ek-kapat").onclick = () => kapat(true);
     const b = kutu.querySelector("#ekYukle");
@@ -75,5 +84,9 @@
   addEventListener("beforeinstallprompt", e => { e.preventDefault(); yukleOlayi = e; if (kutu) goster(); });
   addEventListener("appinstalled", () => kapat(true));
   window.ekleYardimci = () => { localStorage.removeItem("gm_ekleKapandi"); goster(); };
-  setTimeout(goster, 1500);
+  // Yalnızca giriş yapıldıktan sonra (Google ya da misafir) ve başka bir karşılama ekranı açık değilken göster
+  const engel = () => { const k = document.getElementById("kilit"), sv = document.getElementById("svSecim");
+    return !k || !k.classList.contains("gizli") || (sv && !sv.classList.contains("gizli")) || document.querySelector(".hosgeldin, .bilgi-not.acik, #tasTamam"); };
+  let sayac = 0, serbest = 0; // 2 saniye üst üste engel yoksa göster
+  const bekle = setInterval(() => { if (++sayac > 900) return clearInterval(bekle); serbest = engel() ? 0 : serbest + 1; if (serbest >= 2) { clearInterval(bekle); goster(); } }, 1000);
 })();
