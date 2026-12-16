@@ -914,7 +914,7 @@ body.yonetici #msjMenu,body.yonetici .msj-hr,body.yonetici .sor-btn,body.yonetic
       <button class="pro-kart" data-pro="konular"><i>🧮</i><b>Konular</b><small>Zamanlar ve karma pratikli konu anlatımları</small></button>
       <button class="pro-kart" data-pro="hata"><i>⚠️</i><b>Sık Yaptığımız Hatalar</b><small>Hatanı bul, doğrusunu öğren, oyunla pekiştir</small></button>
       <button class="pro-kart op-kart" data-pro="oyunlar"><i>🎮</i><b>Oyunlar</b><small>5 kelime oyunu, tek oyun puanı, haftalık liderlik tablosu</small></button>
-      <button class="pro-kart" data-pro="ozel"><i>👨‍🏫</i><b>Berkay Hoca Özel</b><small>Phrasal verbs ve hocanın özel başlıkları</small></button>
+      <button class="pro-kart" data-pro="ozel"><i>👨‍🏫</i><b>Berkay Hoca Özel</b><small>Phrasal verbs, en çok kullanılan fiiller, isimler, sıfatlar, bağlaçlar, zarflar, edatlar</small></button>
     </div>
   </section>
   <section id="cpratik" class="gizli">
@@ -1024,6 +1024,33 @@ body.yonetici #msjMenu,body.yonetici .msj-hr,body.yonetici .sor-btn,body.yonetic
     <div id="pdIcerik"></div>
     <div class="dugmeler k-gezin"><button class="btn" id="pdOnceki">◀ Önceki</button><button class="btn" id="pdHepsi">🔊 Hepsini dinle</button><button class="btn" id="pdSonraki">Sonraki ▶</button></div>
   </section>
+  <section id="temel" class="gizli">
+    <div class="ust-bar"><button class="btn" data-git="ozel">◀ Berkay Hoca</button><b id="tmBaslik"></b><span style="width:4.5rem"></span></div>
+    <p class="z-giris" id="tmGiris"></p>
+    <button class="btn ana z-karisik" id="tmBasla">🎮 Testini yap</button>
+    <input class="p-ara" id="tmAra" placeholder="🔎 Ara: İngilizce ya da Türkçe…" autocomplete="off">
+    <div class="p-ekler" id="tmGruplar"></div>
+    <div class="p-ekbilgi" id="tmGrupBilgi"></div>
+    <div class="p-izgara" id="tmListe"></div>
+  </section>
+  <section id="temelTest" class="gizli">
+    <div class="ust-bar"><button class="btn" data-git="temel">◀ Geri</button><b id="ttBaslik">🎮 Test</b><span style="width:4.5rem"></span></div>
+    <button class="btn tekrar-btn" id="ttYanlisBtn">🔁 Yanlış yaptıklarım <span id="ttYanlisSay">0</span></button>
+    <div class="puan"><div><b id="ttOgren">0</b>öğrenildi</div><div><b id="ttYolda">0</b>öğreniliyor</div><div><b id="ttVade">0</b>sırası gelen</div></div>
+    <div class="soru-kart">
+      <div class="kelime-uyari gizli" id="ttUyari">⚠️ Bunu daha önce yanlış yapmıştın</div>
+      <div class="etiket">Bunun İngilizcesi hangisi? <span class="nokta" id="ttNokta"></span></div>
+      <div class="metin" id="ttMetin"></div>
+    </div>
+    <div class="secenekler" id="ttSec"></div>
+    <div id="ttSonuc"></div>
+    <div class="dugmeler"><button class="btn" id="ttDinle">🔊 Dinle</button><button class="btn ana gizli" id="ttSonraki" style="flex:1">Sonraki ▶</button></div>
+  </section>
+  <section id="temelDetay" class="gizli">
+    <div class="ust-bar"><button class="btn" data-git="temel">◀ Geri</button><b id="tdSira"></b><span style="width:4.5rem"></span></div>
+    <div id="tdIcerik"></div>
+    <div class="dugmeler k-gezin"><button class="btn" id="tdOnceki">◀ Önceki</button><button class="btn" id="tdHepsi">🔊 Hepsini dinle</button><button class="btn" id="tdSonraki">Sonraki ▶</button></div>
+  </section>
   <section id="hata" class="gizli">
     <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>⚠️ Sık Yaptığımız Hatalar</b><span style="width:4.5rem"></span></div>
     <p class="z-giris">Türkçe düşünerek İngilizce konuşurken en sık yaptığımız hatalar. Bir karta dokun, nedenini ve doğru örnekleri gör.</p>
@@ -1057,7 +1084,13 @@ body.yonetici #msjMenu,body.yonetici .msj-hr,body.yonetici .sor-btn,body.yonetic
   <section id="ozel" class="gizli">
     <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>👨‍🏫 Berkay Hoca Özel</b><span style="width:4.5rem"></span></div>
     <div class="pro-izgara">
-      <button class="pro-kart" data-pro="phrasal"><i>🔗</i><b>Phrasal Verbs</b><small>En çok kullanılan öbek fiiller, görsellerle</small></button>
+      <button class="pro-kart" data-pro="phrasal"><i>🧲</i><b>Phrasal Verbs</b><small>En çok kullanılan öbek fiiller, görsellerle</small></button>
+      <button class="pro-kart" data-tm="fiil"><i>🏃</i><b>En Çok Kullanılan Fiiller</b><small></small></button>
+      <button class="pro-kart" data-tm="isim"><i>📦</i><b>En Çok Kullanılan İsimler</b><small></small></button>
+      <button class="pro-kart" data-tm="sifat"><i>🎨</i><b>En Çok Kullanılan Sıfatlar</b><small></small></button>
+      <button class="pro-kart" data-tm="baglac"><i>🔗</i><b>En Çok Kullanılan Bağlaçlar</b><small></small></button>
+      <button class="pro-kart" data-tm="zarf"><i>⏩</i><b>En Çok Kullanılan Zarflar</b><small></small></button>
+      <button class="pro-kart" data-tm="edat"><i>📍</i><b>En Çok Kullanılan Edatlar</b><small></small></button>
     </div>
   </section>
   <section id="oyunlar" class="gizli">
