@@ -752,6 +752,7 @@
     if (ad) gonder(); else adFormu(kutu, gonder);
   }
   async function liderlik(){
+    if (window.oyunlarAc) { if (typeof saat !== "undefined") clearInterval(saat); oyun = null; return sayfaAc("oyunlar"), oyunlarAc(true); } // tek liderlik tablosu: Oyunlar
     clearInterval(saat); oyun = null;
     $("kvAlan").innerHTML = `<div class="kv-lider"><div class="kv-lbas"><div style="font-size:2.4rem">🏅</div><h2>Liderlik Tablosu</h2><p>Kelime Avı'nın en iyileri</p></div>
       <div class="kv-sekme"><button class="${liderSekme ? "" : "aktif"}" data-kvs="0">📅 Bu hafta</button><button class="${liderSekme ? "aktif" : ""}" data-kvs="1">🏆 Tüm zamanlar</button></div>
@@ -868,7 +869,7 @@
     if (yeniRekor && oyun.puan > 0) { if (typeof window.konfetiYagdir === "function") window.konfetiYagdir(); }
     $("kvTekrar").onclick = basla;
     $("kvSLider").onclick = liderlik;
-    puaniLidereGonder(oyun.puan, $("kvGonder"));
+    oyunPuani.ekle("kavi", oyun.puan, null, $("kvGonder"));
     oyun = null;
   }
   $("kvAlan").addEventListener("click", e => { const s = e.target.closest("[data-kvoku]"); if (s) soyle(s.dataset.kvoku, "en-US"); });
@@ -900,6 +901,7 @@
     if (await L().adGetir()) gonder(); else L().adFormu(kutu, gonder);
   }
   async function liderlik(){
+    if (window.oyunlarAc) { if (typeof saat !== "undefined") clearInterval(saat); oyun = null; return sayfaAc("oyunlar"), oyunlarAc(true); } // tek liderlik tablosu: Oyunlar
     if (oyun) { cancelAnimationFrame(kare); oyun = null; }
     $("kyAlan").innerHTML = `<div class="kv-lider"><div class="kv-lbas ky-lbas"><div style="font-size:2.4rem">🏅</div><h2>Liderlik Tablosu</h2><p>Kelime Yakala'nın en iyileri</p></div>
       <div class="kv-sekme"><button class="${liderSekme ? "" : "aktif"}" data-kys="0">📅 Bu hafta</button><button class="${liderSekme ? "aktif" : ""}" data-kys="1">🏆 Tüm zamanlar</button></div>
@@ -1019,7 +1021,7 @@
     if (yeni && oyun.puan > 0 && typeof window.konfetiYagdir === "function") window.konfetiYagdir();
     $("kyTekrar").onclick = basla;
     $("kySLider").onclick = liderlik;
-    puanGonder(oyun.puan, $("kyGonder"));
+    oyunPuani.ekle("yakala", oyun.puan, seviye, $("kyGonder"));
     oyun = null;
   }
   $("kyAlan").addEventListener("click", e => { const s = e.target.closest("[data-kyoku]"); if (s) soyle(s.dataset.kyoku, "en-US"); });
@@ -1170,7 +1172,7 @@
       <div class="ky-liste">${o.sorular.map(s => `<div class="ky-satir" data-hcoku="${kac(s.k.en)}"><span>${ikon[s.durum]}</span><span><b>${s.harf.toUpperCase()} · ${kac(s.k.en)}</b><small>${kac(s.k.tr)}</small></span><span>🔊</span></div>`).join("")}</div>`;
     if (yeni && o.puan > 0 && typeof window.konfetiYagdir === "function") window.konfetiYagdir();
     $("hcTekrar").onclick = basla; $("hcSLider").onclick = () => { liderSekme = false; liderlik(); };
-    puanGonder(o.puan, o.seviye, $("hcGonder"));
+    oyunPuani.ekle("harf", o.puan, o.seviye, $("hcGonder"));
     oyun = null;
   }
   $("hcAlan").addEventListener("click", e => { const s = e.target.closest("[data-hcoku]"); if (s) soyle(s.dataset.hcoku, "en-US"); });
@@ -1187,6 +1189,7 @@
     if (await L().adGetir()) gonder(); else L().adFormu(kutu, gonder);
   }
   async function liderlik(){
+    if (window.oyunlarAc) { if (typeof saat !== "undefined") clearInterval(saat); oyun = null; return sayfaAc("oyunlar"), oyunlarAc(true); } // tek liderlik tablosu: Oyunlar
     clearInterval(saat); oyun = null;
     $("hcAlan").innerHTML = `<div class="kv-lider"><div class="kv-lbas hc-lbas"><div style="font-size:2.4rem">🏅</div><h2>Liderlik Tablosu</h2><p>Harf Çemberi · ${seviye === "kolay" ? "🟢 Kolay" : "🟡 Orta"}</p></div>
       <div class="kv-sekme"><button class="${seviye === "kolay" ? "aktif" : ""}" data-hcls="kolay">🟢 Kolay</button><button class="${seviye === "orta" ? "aktif" : ""}" data-hcls="orta">🟡 Orta</button></div>
@@ -1365,7 +1368,7 @@
         <div class="kv-dugmeler" style="margin-top:.9rem"><button class="ky-basla" id="kmTekrar">🔁 Yeniden oyna</button><button class="ky-basla ky-lbtn" id="kmSLider" style="margin-top:0">🏅 Liderlik</button></div><div id="kmGonder"></div></div>`;
     if (yeni && puan > 0 && typeof window.konfetiYagdir === "function") window.konfetiYagdir();
     $("kmTekrar").onclick = basla; $("kmSLider").onclick = liderlik;
-    puanGonder(puan, $("kmGonder"));
+    oyunPuani.ekle("merdiven", puan, null, $("kmGonder"));
     oyun = null;
   }
 
@@ -1381,6 +1384,7 @@
     if (await L().adGetir()) gonder(); else L().adFormu(kutu, gonder);
   }
   async function liderlik(){
+    if (window.oyunlarAc) { if (typeof saat !== "undefined") clearInterval(saat); oyun = null; return sayfaAc("oyunlar"), oyunlarAc(true); } // tek liderlik tablosu: Oyunlar
     clearInterval(saat); oyun = null;
     $("kmAlan").innerHTML = `<div class="kv-lider"><div class="kv-lbas km-lbas"><div style="font-size:2.4rem">🏅</div><h2>Liderlik Tablosu</h2><p>Kelime Merdiveni'nin en iyileri</p></div>
       <div class="kv-sekme"><button class="${liderSekme ? "" : "aktif"}" data-kms="0">📅 Bu hafta</button><button class="${liderSekme ? "aktif" : ""}" data-kms="1">🏆 Tüm zamanlar</button></div>

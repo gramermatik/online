@@ -17,6 +17,7 @@
     harf: "🔠 Kelimeyi harf harf hatırlamak, yazarken de konuşurken de işine yarar.",
     merdiven: "🪜 Her basamak bir tekrar. Tekrar eden kazanır.",
     cengel: "🧩 Bulmacada kendin yazdığın kelimeyi kolay kolay unutmazsın.",
+    oyunlar: "🎮 Oynarken tekrar eden, fark etmeden öğrenir. Her oyun puanın kelime hazinene yatırım.",
     hata: "⚠️ Hatanı bilmek yarısı. Doğrusunu birkaç kez kurmak öbür yarısı.",
     ilerleme: "📈 Küçük ama her gün yapılan pratik, haftada bir yapılan uzun dersten daha etkilidir.",
     cocuk: "🧒 Çocuklar tekrar ederek öğrenir. Her gün biraz, eğlenerek."

@@ -661,6 +661,23 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 @keyframes hgDans{from{transform:translateY(0) scaleY(1)}to{transform:translateY(-22px) scaleY(1.12)}}
 @keyframes hgYazi{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#pratikYap::after,.seri-ates .alev,.hg-logo i,.hosgeldin p{animation:none}.btn:active,nav.alt button:active,#qSec button:active,.svKart:active{transform:none}}
+/* --- Oyunlar --- */
+.op-kart{background:linear-gradient(135deg,#fff7d6,#ffe1f0)}
+.op-ust{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;background:linear-gradient(135deg,#4c1d95,#7c3aed);color:#fff;border-radius:18px;padding:.9rem 1rem;margin-bottom:.8rem;text-align:center}
+.op-ust small{display:block;font-weight:700;opacity:.85}.op-ust b{font-size:1.6rem;font-weight:900}
+.op-ust span{grid-column:1/-1;font-weight:800;font-size:.85rem;opacity:.9}
+.op-izgara{margin-bottom:.8rem}
+.op-nasil{background:var(--kart);border:2px solid var(--cizgi);border-radius:14px;padding:.6rem .9rem;margin-bottom:.8rem}
+.op-nasil summary{font-weight:900;cursor:pointer}
+.op-nasil p{color:var(--soluk);font-size:.9rem}
+.op-nasil table{width:100%;border-collapse:collapse;font-size:.88rem}
+.op-nasil td,.op-nasil th{padding:.35rem .2rem;border-bottom:1px solid var(--cizgi);text-align:left}
+.op-nasil td:last-child,.op-nasil th:last-child{text-align:right;font-weight:900;white-space:nowrap}
+.op-nasil td small{display:block;color:var(--soluk);font-size:.75rem}
+.op-nasil .op-top td{border:0;font-weight:900}
+.op-lbas{margin:.4rem 0 .5rem}
+.op-kazanc b{font-size:1.15rem;color:#b7791f}
+#oyunlar .kv-sekme button{color:var(--yazi)}
 /* --- Bilgi yazıları --- */
 .bilgi-not{position:fixed;left:50%;top:4.2rem;transform:translate(-50%,-12px);width:min(92vw,26rem);padding:.75rem 1rem;border-radius:14px;background:rgba(29,29,31,.72);color:#fff;font-weight:800;font-size:.95rem;line-height:1.35;text-align:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;z-index:70}
 .bilgi-not.acik{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -899,11 +916,7 @@ body.yonetici #msjMenu,body.yonetici .msj-hr,body.yonetici .sor-btn,body.yonetic
       <button class="pro-kart" data-pro="kalip"><i>🗣️</i><b>İngilizce Konuşturan Kalıplar</b><small>Günlük konuşmanın kalıpları, gerçek hayattan örneklerle</small></button>
       <button class="pro-kart" data-pro="gunluk"><i>🏙️</i><b>Konu Konu Günlük Cümleler</b><small>Restoran, alışveriş, havaalanı, otel…</small></button>
       <button class="pro-kart" data-pro="phrasal"><i>🔗</i><b>Phrasal Verbs</b><small>En çok kullanılan öbek fiiller, görsellerle</small></button>
-      <button class="pro-kart" data-pro="kavi"><i>🔤</i><b>Kelime Avı</b><small>Anlamlardan kelimeyi bul, harf al, rekor kır</small></button>
-      <button class="pro-kart" data-pro="yakala"><i>🎯</i><b>Kelime Yakala</b><small>Düşen kelimelerden doğrusunu yakala, hızlan, rekor kır</small></button>
-      <button class="pro-kart" data-pro="harf"><i>🔠</i><b>Harf Çemberi</b><small>A'dan Z'ye her harf bir kelime, pas geç, süreyi yen</small></button>
-      <button class="pro-kart" data-pro="merdiven"><i>🪜</i><b>Kelime Merdiveni</b><small>12 basamak, 3 joker, 2 baraj: zirveye çık</small></button>
-      <button class="pro-kart" data-pro="cengel"><i>🧩</i><b>Çengel Bulmaca</b><small>Gazete bulmacası gibi: Türkçesi kutuda, İngilizcesini sen yaz</small></button>
+      <button class="pro-kart op-kart" data-pro="oyunlar"><i>🎮</i><b>Oyunlar</b><small>5 kelime oyunu, tek oyun puanı, haftalık liderlik tablosu</small></button>
       <button class="pro-kart" data-pro="hata"><i>⚠️</i><b>Sık Yaptığımız Hatalar</b><small>Hatanı bul, doğrusunu öğren, oyunla pekiştir</small></button>
     </div>
   </section>
@@ -1029,24 +1042,38 @@ body.yonetici #msjMenu,body.yonetici .msj-hr,body.yonetici .sor-btn,body.yonetic
     <div id="hoSonuc"></div>
     <div class="dugmeler"><button class="btn ana gizli" id="hoSonraki" style="flex:1">Sonraki ▶</button></div>
   </section>
+  <section id="oyunlar" class="gizli">
+    <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>🎮 Oyunlar</b><span style="width:4.5rem"></span></div>
+    <div class="op-ust" id="opUst"><div><small>Bu hafta</small><b id="opHafta">0</b></div><div><small>Tüm zamanlar</small><b id="opTum">0</b></div><span>⭐ oyun puanın</span></div>
+    <div class="pro-izgara op-izgara">
+      <button class="pro-kart" data-pro="kavi"><i>🔤</i><b>Kelime Avı</b><small>Anlamlardan kelimeyi bul, harf al, rekor kır</small></button>
+      <button class="pro-kart" data-pro="yakala"><i>🎯</i><b>Kelime Yakala</b><small>Düşen kelimelerden doğrusunu yakala, hızlan, rekor kır</small></button>
+      <button class="pro-kart" data-pro="harf"><i>🔠</i><b>Harf Çemberi</b><small>A'dan Z'ye her harf bir kelime, pas geç, süreyi yen</small></button>
+      <button class="pro-kart" data-pro="merdiven"><i>🪜</i><b>Kelime Merdiveni</b><small>12 basamak, 3 joker, 2 baraj: zirveye çık</small></button>
+      <button class="pro-kart" data-pro="cengel"><i>🧩</i><b>Çengel Bulmaca</b><small>Gazete bulmacası gibi: Türkçesi kutuda, İngilizcesini sen yaz</small></button>
+    </div>
+    <div id="opNasil"></div>
+    <h3 class="op-lbas" id="opLiderBas">🏅 Oyunlar Liderlik Tablosu</h3>
+    <div id="opLider"></div>
+  </section>
   <section id="kavi" class="gizli">
-    <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>🔤 Kelime Avı</b><span class="kv-rekor" id="kvRekor"></span></div>
+    <div class="ust-bar"><button class="btn" data-git="oyunlar">◀ Oyunlar</button><b>🔤 Kelime Avı</b><span class="kv-rekor" id="kvRekor"></span></div>
     <div id="kvAlan"></div>
   </section>
   <section id="yakala" class="gizli">
-    <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>🎯 Kelime Yakala</b><span class="kv-rekor" id="kyRekor"></span></div>
+    <div class="ust-bar"><button class="btn" data-git="oyunlar">◀ Oyunlar</button><b>🎯 Kelime Yakala</b><span class="kv-rekor" id="kyRekor"></span></div>
     <div id="kyAlan"></div>
   </section>
   <section id="harf" class="gizli">
-    <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>🔠 Harf Çemberi</b><span class="kv-rekor" id="hcRekor"></span></div>
+    <div class="ust-bar"><button class="btn" data-git="oyunlar">◀ Oyunlar</button><b>🔠 Harf Çemberi</b><span class="kv-rekor" id="hcRekor"></span></div>
     <div id="hcAlan"></div>
   </section>
   <section id="cengel" class="gizli">
-    <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b id="cgBaslik">🧩 Çengel Bulmaca</b><span style="width:4.5rem"></span></div>
+    <div class="ust-bar"><button class="btn" data-git="oyunlar">◀ Oyunlar</button><b id="cgBaslik">🧩 Çengel Bulmaca</b><span style="width:4.5rem"></span></div>
     <div id="cgAlan"></div>
   </section>
   <section id="merdiven" class="gizli">
-    <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>🪜 Kelime Merdiveni</b><span class="kv-rekor" id="kmRekor"></span></div>
+    <div class="ust-bar"><button class="btn" data-git="oyunlar">◀ Oyunlar</button><b>🪜 Kelime Merdiveni</b><span class="kv-rekor" id="kmRekor"></span></div>
     <div id="kmAlan"></div>
   </section>
   <section id="kelime" class="gizli">

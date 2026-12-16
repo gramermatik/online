@@ -151,6 +151,8 @@
     window.etkinlikSoru && etkinlikSoru(true);
     bulmacaCiz();
     $("cgSonuc").innerHTML = `<div class="cg-tebrik">🎉 Bulmacayı çözdün!${bul.acilan ? ` <small>(${bul.acilan} harf açtın)</small>` : ""}<button class="btn ana" id="cgYeni2">Yeni bulmaca ▶</button></div>`;
+    const harfSay = bul.h.flat().filter(h => h && h.t === "L").length;
+    if (window.oyunPuani) { $("cgSonuc").insertAdjacentHTML("beforeend", '<div id="cgGonder"></div>'); oyunPuani.ekle("cengel", Math.max(0, harfSay - bul.acilan) / harfSay, sv, $("cgGonder")); }
     $("cgYeni2").onclick = () => { $("cgSonuc").innerHTML = ""; yeniBulmaca(sv); };
     if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
   }

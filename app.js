@@ -511,7 +511,7 @@ function sayfaGoster(s){
   if(s !== etkSayfa) etkinlikBasla(s);
   const sekme = s === "kelime" ? "kelime" : "kutu";
   document.querySelectorAll("nav.alt button").forEach(x=>x.classList.toggle("aktif", x.dataset.sayfa===sekme));
-  ["kutu","alistirma","kelime","ilerleme","cocuk","pro","cpratik","ileri","zaman","zamanDetay","zpratik","kalip","kalipDetay","gunluk","gunlukDetay","phrasal","phrasalDetay","phrasalTest","cengel","hata","hataOyun","cocukTema","kavi","yakala","harf","merdiven","mesajlar"].forEach(id=>$(id).classList.toggle("gizli", id!==s));
+  ["kutu","alistirma","kelime","ilerleme","cocuk","pro","cpratik","ileri","zaman","zamanDetay","zpratik","kalip","kalipDetay","gunluk","gunlukDetay","phrasal","phrasalDetay","phrasalTest","cengel","oyunlar","hata","hataOyun","cocukTema","kavi","yakala","harf","merdiven","mesajlar"].forEach(id=>$(id).classList.toggle("gizli", id!==s));
   if(s==="alistirma" && !soruV) yeniSoru();
   if(s==="ilerleme"){ ilerlemeCiz(); }
   seritCiz();
@@ -530,6 +530,7 @@ function sayfaGoster(s){
   if(s==="zpratik" && window.zamanPratik) zamanPratik(window.zamanSecili || null);
   if(s==="mesajlar" && window.mesajSayfasi) mesajSayfasi();
   if(s==="cengel" && window.cengelAc) cengelAc();
+  if(s==="oyunlar" && window.oyunlarAc) oyunlarAc();
   if(s==="kutu") sigdir();
   window.scrollTo(0,0);
 }
