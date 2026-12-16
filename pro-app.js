@@ -416,6 +416,10 @@
   ekCiz(); listeCiz();
 
   // --- Test: Türkçe anlam verilir, doğru phrasal verb seçilir. Öğrenildi = 3 kez, aralıklı doğru (Kelime Ezberle ile aynı kural) ---
+  // Sorulan anlama uymayan örnekler (başka anlamı anlatan cümleler) test sonucunda gösterilmez
+  const UYMAZ = { "look up": [4], "come up": [3], "shut up": [2], "go out": [3], "give out": [4], "come out": [1, 4], "put on": [4], "get on": [4],
+    "take off": [4], "get off": [4], "drop off": [4], "go off": [2, 3], "fill in": [4], "break in": [3], "run into": [4], "get into": [4],
+    "get over": [4], "put away": [4], "get away": [4], "ask for": [3], "come across": [3] };
   const HEDEF = 3, ARA_AZ = 5, ARA_COK = 80;
   let havuz = liste, kayit = depo.al("phrasal", {}), say = depo.al("phrasalSay", 0), soru = null, tmod = "normal";
   const ara2 = () => ARA_AZ + rastgele(ARA_COK - ARA_AZ + 1);
@@ -479,7 +483,7 @@
     }
     depo.koy("phrasal", kayit); window.etkinlikSoru && etkinlikSoru(ok);
     $("ptNokta").textContent = noktalar(s.d);
-    const [en, tr] = x.o[rastgele(x.o.length)];
+    const uyan = x.o.filter((_, j) => !(UYMAZ[x.pv] || []).includes(j)), [en, tr] = uyan[rastgele(uyan.length)];
     $("ptSonuc").innerHTML = `<div class="ipucu kelime-ornek"><b>${kac(x.pv)}</b> = ${kac(x.tr)}<div class="orn">“${vurgula(en, x.pv)}”</div><small>${kac(tr)}</small><div class="kn">${ok ? "✅" : "❌"} ${not}</div></div>`;
     soyle(en, "en-US");
     $("ptSonraki").classList.remove("gizli");
