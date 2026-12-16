@@ -57,7 +57,7 @@
 
   // --- menü ---
   // Ücretsiz sürümde Pro Plus'ın yalnız bu bölümleri açık; diğerleri Yükselt penceresini açar
-  const ACIK_PRO = ["kelime", "cpratik", "kalip"];
+  const ACIK_PRO = ["kelime", "cumle", "cpratik", "kalip"];
   if (window.UCRETSIZ) document.querySelectorAll("[data-pro]").forEach(b => {
     const acik = ACIK_PRO.includes(b.dataset.pro);
     b.classList.toggle("pro-kilitli", !acik);

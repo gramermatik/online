@@ -910,18 +910,15 @@ body.yonetici #msjMenu,body.yonetici .msj-hr,body.yonetici .sor-btn,body.yonetic
     <div class="pro-bas"><h2>🚀 Gramermatik Pro Plus</h2><p>Bir bölüm seç ve çalışmaya başla.</p></div>
     <div class="pro-izgara">
       <button class="pro-kart" data-pro="kelime"><i>📚</i><b>Kelime Ezberle</b><small>A1'den C1'e 3.000+ kelime</small></button>
-      <button class="pro-kart" data-pro="cpratik"><i>💬</i><b>Cümle Pratiği</b><small>Bağlaç ve zarflarla günlük cümleler kur</small></button>
-      <button class="pro-kart" data-pro="ileri"><i>🔥</i><b>İleri Seviye Cümle Pratiği</b><small>Bağlaçlarla birbirine bağlanan uzun cümleler</small></button>
-      <button class="pro-kart" data-pro="zaman"><i>🧮</i><b>Formüllerle Zamanları Hallet</b><small>12 zaman, formül kartları ve yazarak test</small></button>
-      <button class="pro-kart" data-pro="kalip"><i>🗣️</i><b>İngilizce Konuşturan Kalıplar</b><small>Günlük konuşmanın kalıpları, gerçek hayattan örneklerle</small></button>
-      <button class="pro-kart" data-pro="gunluk"><i>🏙️</i><b>Konu Konu Günlük Cümleler</b><small>Restoran, alışveriş, havaalanı, otel…</small></button>
-      <button class="pro-kart" data-pro="phrasal"><i>🔗</i><b>Phrasal Verbs</b><small>En çok kullanılan öbek fiiller, görsellerle</small></button>
-      <button class="pro-kart op-kart" data-pro="oyunlar"><i>🎮</i><b>Oyunlar</b><small>5 kelime oyunu, tek oyun puanı, haftalık liderlik tablosu</small></button>
+      <button class="pro-kart" data-pro="cumle"><i>💬</i><b>Cümle Kur</b><small>Cümle pratiği, ileri seviye, konuşturan kalıplar, günlük cümleler</small></button>
+      <button class="pro-kart" data-pro="konular"><i>🧮</i><b>Konular</b><small>Zamanlar ve karma pratikli konu anlatımları</small></button>
       <button class="pro-kart" data-pro="hata"><i>⚠️</i><b>Sık Yaptığımız Hatalar</b><small>Hatanı bul, doğrusunu öğren, oyunla pekiştir</small></button>
+      <button class="pro-kart op-kart" data-pro="oyunlar"><i>🎮</i><b>Oyunlar</b><small>5 kelime oyunu, tek oyun puanı, haftalık liderlik tablosu</small></button>
+      <button class="pro-kart" data-pro="ozel"><i>👨‍🏫</i><b>Berkay Hoca Özel</b><small>Phrasal verbs ve hocanın özel başlıkları</small></button>
     </div>
   </section>
   <section id="cpratik" class="gizli">
-    <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>💬 Cümle Pratiği</b><span style="width:4.5rem"></span></div>
+    <div class="ust-bar"><button class="btn" data-git="cumle">◀ Cümle Kur</button><b>💬 Cümle Pratiği</b><span style="width:4.5rem"></span></div>
     <button class="btn tekrar-btn" id="cYanlisBtn">🔁 Yanlış yaptığım cümleler <span id="cYanlisSay">0</span></button>
     <div class="puan"><div><b id="cVade">0</b>tekrar zamanı gelen cümle<small class="puan-not">Doğru yazdığın cümleler 1 gün ve 3 gün sonra tekrar sorulur.</small></div></div>
     <div class="soru-kart">
@@ -937,7 +934,7 @@ body.yonetici #msjMenu,body.yonetici .msj-hr,body.yonetici .sor-btn,body.yonetic
     <button class="sor-btn" type="button" id="cSor">💬 Bu cümleyi hocama sor</button>
   </section>
   <section id="ileri" class="gizli">
-    <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>🔥 İleri Seviye</b><span style="width:4.5rem"></span></div>
+    <div class="ust-bar"><button class="btn" data-git="cumle">◀ Cümle Kur</button><b>🔥 İleri Seviye</b><span style="width:4.5rem"></span></div>
     <button class="btn tekrar-btn" id="iYanlisBtn">🔁 Yanlış yaptığım cümleler <span id="iYanlisSay">0</span></button>
     <div class="puan"><div><b id="iVade">0</b>tekrar zamanı gelen cümle<small class="puan-not">Doğru yazdığın cümleler 1 gün ve 3 gün sonra tekrar sorulur.</small></div></div>
     <div class="soru-kart">
@@ -953,7 +950,7 @@ body.yonetici #msjMenu,body.yonetici .msj-hr,body.yonetici .sor-btn,body.yonetic
     <button class="sor-btn" type="button" id="iSor">💬 Bu cümleyi hocama sor</button>
   </section>
   <section id="zaman" class="gizli">
-    <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>🧮 Zamanlar</b><span style="width:4.5rem"></span></div>
+    <div class="ust-bar"><button class="btn" data-git="konular">◀ Konular</button><b>🧮 Zamanlar</b><span style="width:4.5rem"></span></div>
     <p class="z-giris">İngilizcedeki 12 zamanı formülleriyle öğren. Bir zamana dokun, formülünü ve örneklerini gör, sonra yazarak çalış.</p>
     <button class="btn ana z-karisik" id="zKarisik">🔀 Karışık Test: bütün zamanlar</button>
     <div class="z-izgara" id="zListe"></div>
@@ -980,7 +977,7 @@ body.yonetici #msjMenu,body.yonetici .msj-hr,body.yonetici .sor-btn,body.yonetic
     <button class="sor-btn" type="button" id="zSor">💬 Bu cümleyi hocama sor</button>
   </section>
   <section id="kalip" class="gizli">
-    <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>🗣️ Kalıplar</b><span style="width:4.5rem"></span></div>
+    <div class="ust-bar"><button class="btn" data-git="cumle">◀ Cümle Kur</button><b>🗣️ Kalıplar</b><span style="width:4.5rem"></span></div>
     <p class="z-giris">Günlük konuşmada en çok kullanılan kalıplar. Bir kalıba dokun, anlamını ve gerçek hayattan 5 örneği gör.</p>
     <div class="mod k-bolum" id="kBolum"><button class="btn aktif" data-kb="1">Bölüm 1</button><button class="btn" data-kb="2">Bölüm 2</button><button class="btn" data-kb="3">Bölüm 3</button></div>
     <div class="k-izgara" id="kListe"></div>
@@ -991,7 +988,7 @@ body.yonetici #msjMenu,body.yonetici .msj-hr,body.yonetici .sor-btn,body.yonetic
     <div class="dugmeler k-gezin"><button class="btn" id="kdOnceki">◀ Önceki</button><button class="btn" id="kdHepsi">🔊 Hepsini dinle</button><button class="btn" id="kdSonraki">Sonraki ▶</button></div>
   </section>
   <section id="gunluk" class="gizli">
-    <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>🏙️ Günlük Cümleler</b><span style="width:4.5rem"></span></div>
+    <div class="ust-bar"><button class="btn" data-git="cumle">◀ Cümle Kur</button><b>🏙️ Günlük Cümleler</b><span style="width:4.5rem"></span></div>
     <p class="z-giris">Her gün duyacağın kalıplaşmış cümleler, konu konu. Bir konuya dokun, kısa diyaloğu dinle, cümleleri öğren.</p>
     <div class="g-izgara" id="gListe"></div>
   </section>
@@ -1001,7 +998,7 @@ body.yonetici #msjMenu,body.yonetici .msj-hr,body.yonetici .sor-btn,body.yonetic
     <div class="dugmeler k-gezin"><button class="btn" id="gdOnceki">◀ Önceki konu</button><button class="btn" id="gdSonraki">Sonraki konu ▶</button></div>
   </section>
   <section id="phrasal" class="gizli">
-    <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>🔗 Phrasal Verbs</b><span style="width:4.5rem"></span></div>
+    <div class="ust-bar"><button class="btn" data-git="ozel">◀ Berkay Hoca</button><b>🔗 Phrasal Verbs</b><span style="width:4.5rem"></span></div>
     <p class="z-giris">Günlük İngilizcede en sık kullanılan öbek fiiller. Edatın rengi ve oku sana anlamı hakkında ipucu verir.</p>
     <button class="btn ana z-karisik" id="ptBasla">🎮 Bu phrasal verb'lerin testini yap</button>
     <input class="p-ara" id="pAra" placeholder="🔎 Ara: get, up, kalkmak…" autocomplete="off">
@@ -1041,6 +1038,27 @@ body.yonetici #msjMenu,body.yonetici .msj-hr,body.yonetici .sor-btn,body.yonetic
     <div class="ho-dugmeler" id="hoDugmeler"><button class="btn ho-d" data-ho="1">✅ Doğru</button><button class="btn ho-y" data-ho="0">❌ Yanlış</button></div>
     <div id="hoSonuc"></div>
     <div class="dugmeler"><button class="btn ana gizli" id="hoSonraki" style="flex:1">Sonraki ▶</button></div>
+  </section>
+  <section id="cumle" class="gizli">
+    <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>💬 Cümle Kur</b><span style="width:4.5rem"></span></div>
+    <div class="pro-izgara">
+      <button class="pro-kart" data-pro="cpratik"><i>💬</i><b>Cümle Pratiği</b><small>Bağlaç ve zarflarla günlük cümleler kur</small></button>
+      <button class="pro-kart" data-pro="ileri"><i>🔥</i><b>İleri Seviye Cümle Pratiği</b><small>Bağlaçlarla birbirine bağlanan uzun cümleler</small></button>
+      <button class="pro-kart" data-pro="kalip"><i>🗣️</i><b>İngilizce Konuşturan Kalıplar</b><small>Günlük konuşmanın kalıpları, gerçek hayattan örneklerle</small></button>
+      <button class="pro-kart" data-pro="gunluk"><i>🏙️</i><b>Konu Konu Günlük Cümleler</b><small>Restoran, alışveriş, havaalanı, otel…</small></button>
+    </div>
+  </section>
+  <section id="konular" class="gizli">
+    <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>🧮 Konular</b><span style="width:4.5rem"></span></div>
+    <div class="pro-izgara">
+      <button class="pro-kart" data-pro="zaman"><i>🧮</i><b>Formüllerle Zamanları Hallet</b><small>12 zaman, formül kartları ve yazarak test</small></button>
+    </div>
+  </section>
+  <section id="ozel" class="gizli">
+    <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>👨‍🏫 Berkay Hoca Özel</b><span style="width:4.5rem"></span></div>
+    <div class="pro-izgara">
+      <button class="pro-kart" data-pro="phrasal"><i>🔗</i><b>Phrasal Verbs</b><small>En çok kullanılan öbek fiiller, görsellerle</small></button>
+    </div>
   </section>
   <section id="oyunlar" class="gizli">
     <div class="ust-bar"><button class="btn" data-git="pro">◀ Pro Plus</button><b>🎮 Oyunlar</b><span style="width:4.5rem"></span></div>
