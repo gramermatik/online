@@ -641,6 +641,26 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 /* erişim kodu ekranı */
 .kilit{position:fixed;inset:0;z-index:50;background:var(--zemin);display:flex;align-items:center;justify-content:center;padding:var(--bosluk);overflow:auto}
 .kilit-kart{width:100%;max-width:24rem;text-align:center}
+/* --- hareket.js animasyonları --- */
+#cEn .ucan{display:inline-block}
+.btn,nav.alt button,#qSec button,.svKart{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.btn:active,nav.alt button:active,#qSec button:active,.svKart:active{transform:scale(.92,.88);transition-duration:.08s}
+#pratikYap{position:relative;overflow:hidden}
+#pratikYap::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:parilti 4.5s ease-in-out infinite 1.5s;pointer-events:none}
+@keyframes parilti{0%,70%{left:-60%}100%{left:130%}}
+.seri-ates{position:fixed;bottom:calc(5.2rem + env(safe-area-inset-bottom));right:.8rem;z-index:22;display:flex;align-items:center;gap:.25rem;background:#fff;border:2px solid #f4a72a;border-radius:999px;padding:.25rem .7rem .25rem .45rem;font-weight:900;color:#e8590c;box-shadow:0 4px 12px rgba(0,0,0,.15);opacity:0;pointer-events:none;transition:opacity .3s}
+.seri-ates.var{opacity:1}
+.seri-ates .alev{display:inline-block;font-size:1.1rem;animation:alev .6s ease-in-out infinite alternate;transform-origin:50% 90%}
+.seri-ates.buyuk .alev{font-size:1.7rem}
+@keyframes alev{from{transform:scale(1) rotate(-6deg)}to{transform:scale(1.15,1.25) rotate(6deg)}}
+.hosgeldin{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;background:rgba(246,241,231,.94);cursor:pointer}
+.hosgeldin p{font-size:1.6rem;font-weight:900;color:var(--yazi);margin:0;animation:hgYazi .5s .55s both cubic-bezier(.34,1.56,.64,1)}
+.hg-logo{display:flex;gap:.45rem}
+.hg-logo i{width:1.3rem;height:4.8rem;border-radius:.45rem;box-shadow:0 4px 0 rgba(0,0,0,.25);animation:hgDans .55s ease-in-out 3 alternate both}
+.hg-logo i:nth-child(2){animation-delay:.12s}.hg-logo i:nth-child(3){animation-delay:.24s}
+@keyframes hgDans{from{transform:translateY(0) scaleY(1)}to{transform:translateY(-22px) scaleY(1.12)}}
+@keyframes hgYazi{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#pratikYap::after,.seri-ates .alev,.hg-logo i,.hosgeldin p{animation:none}.btn:active,nav.alt button:active,#qSec button:active,.svKart:active{transform:none}}
 .kilit-logo{display:flex;justify-content:center;gap:.4rem;margin-bottom:1rem}
 .kilit-logo i{width:1.1rem;height:4.2rem;border-radius:.4rem;box-shadow:0 4px 0 rgba(0,0,0,.25)}
 .kilit h1{margin:0;font-size:2rem;font-weight:900}
