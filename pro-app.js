@@ -1219,7 +1219,7 @@
 (function(){
   if (typeof KELIMELER === "undefined" || !$("kmAlan")) return;
   const kac = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const ODUL = [100, 200, 300, 500, 1000, 2000, 3000, 5000, 7500, 10000, 15000, 25000];
+  const ODUL = [100, 250, 500, 1000, 2500, 5000, 7500, 10000, 20000, 35000, 50000, 100000];
   const BARAJ = [3, 7]; // 4. ve 8. basamak (0'dan sayılır)
   const SORU_SURE = 30;
   const ras = n => Math.floor(Math.random() * n), sec = d => d[ras(d.length)];
