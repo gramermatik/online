@@ -8,8 +8,8 @@ window.AYAR = {
   SATIN_AL_URL: "https://www.shopier.com/kurgusalingilizce/54208781",
   // Yükselt penceresindeki paketler. Fiyatı ve satış (Shopier) bağlantısı dolu olanlar görünür; hepsi boşken eski tek "Satın al" düğmesi kalır.
   PLANLAR: [
-    { ad: "Aylık",    fiyat: "249 ₺", not: "1 ay erişim",   url: "https://www.shopier.com/kurgusalingilizce/54209177" },
-    { ad: "3 Aylık",  fiyat: "499 ₺", not: "3 ay erişim",   url: "https://www.shopier.com/kurgusalingilizce/54209221" },
+    { ad: "Aylık",    fiyat: "149 ₺", not: "1 ay · yıl sonu fiyatı",   url: "https://www.shopier.com/kurgusalingilizce/54209177" },
+    { ad: "3 Aylık",  fiyat: "399 ₺", not: "3 ay · yıl sonu fiyatı",   url: "https://www.shopier.com/kurgusalingilizce/54209221" },
     { ad: "Yıllık",   fiyat: "899 ₺", not: "12 ay erişim",  url: "https://www.shopier.com/kurgusalingilizce/54209283" },
     { ad: "Ömür Boyu", fiyat: "1.900 ₺", not: "Bir kez öde, hep senin", url: "https://www.shopier.com/kurgusalingilizce/54208781", one: true }
   ]
