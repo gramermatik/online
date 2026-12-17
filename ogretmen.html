@@ -229,7 +229,7 @@ nav .sayi.y{background:var(--yesil)}.nokta{flex:none;width:11px;height:11px;bord
   }
   const harf = ad => `<span class="harf" aria-hidden="true">${kacis([...ad][0] || "?").toLocaleUpperCase("tr")}</span>`;
   const renk = g => g === null ? "" : g <= 1 ? "yesil" : g < 7 ? "sari" : "kirmizi";
-  const kisiKart = (o, bugun) => `<button class="kisi" data-id="${o.id}">${harf(o.ad)}<span class="orta"><b>${kacis(o.ad)}</b><p>${TUR[o.tur]}${o.bildirim ? " 🔔" : ""}</p></span><span class="sag"><b class="${renk(o.gun)}">${ne(o.gun)}</b>${bugun ? (o.bugunSure ? sure(o.bugunSure) : "") : o.sure ? "bu hafta " + sure(o.sure) : ""}</span></button>`;
+  const kisiKart = (o, bugun) => `<button class="kisi" data-id="${o.id}">${harf(o.ad)}<span class="orta"><b>${kacis(o.ad)}${o.giris_sayisi ? ` <em class="gsay">${o.giris_sayisi} giriş</em>` : ""}</b><p>${TUR[o.tur]}${o.bildirim ? " 🔔" : ""}</p></span><span class="sag"><b class="${renk(o.gun)}">${ne(o.gun)}</b>${bugun ? (o.bugunSure ? sure(o.bugunSure) : "") : o.sure ? "bu hafta " + sure(o.sure) : ""}</span></button>`;
 
   // --- sekmeler ---
   function sayfa(s){
@@ -342,7 +342,7 @@ nav .sayi.y{background:var(--yesil)}.nokta{flex:none;width:11px;height:11px;bord
     if (yeni && yeni !== canliDenenen) { canliDenenen = yeni; return yukle(); } // panel açıkken ilk kez kaydolan öğrenci
     const once = sn => sn < 60 ? "az önce" : sn < 3600 ? Math.floor(sn / 60) + " dk önce" : Math.floor(sn / 3600) + " sa önce";
     const sa = sn => new Date(Date.now() - sn * 1000).toLocaleTimeString("tr", { hour: "2-digit", minute: "2-digit" });
-    const kart = c => { const o = ogr.find(x => x.id === c.ogrenci); return !o ? "" : `<button class="kisi" data-id="${o.id}">${harf(o.ad)}<span class="orta"><b>${kacis(o.ad)}${c.giris_sayisi ? ` <em class="gsay">${c.giris_sayisi}. giriş</em>` : ""}</b><p>${c.acik ? kacis(bolumAd(c.sayfa)) : TUR[o.tur]}</p></span><span class="sag">${c.acik ? `<b class="yesil">${c.giris_sn < 60 ? "Yeni girdi" : sure(c.giris_sn)}</b>${sa(c.giris_sn)} girişi` : `<b>${once(c.son_sn)}</b>${sa(c.giris_sn)} – ${sa(c.son_sn)}`}</span>${c.acik ? '<span class="nokta"></span>' : ""}</button>`; };
+    const kart = c => { const o = ogr.find(x => x.id === c.ogrenci); return !o ? "" : `<button class="kisi" data-id="${o.id}">${harf(o.ad)}<span class="orta"><b>${kacis(o.ad)}${o.giris_sayisi ? ` <em class="gsay">${o.giris_sayisi} giriş</em>` : ""}</b><p>${c.acik ? kacis(bolumAd(c.sayfa)) : TUR[o.tur]}</p></span><span class="sag">${c.acik ? `<b class="yesil">${c.giris_sn < 60 ? "Yeni girdi" : sure(c.giris_sn)}</b>${sa(c.giris_sn)} girişi` : `<b>${once(c.son_sn)}</b>${sa(c.giris_sn)} – ${sa(c.son_sn)}`}</span>${c.acik ? '<span class="nokta"></span>' : ""}</button>`; };
     const ac = data.filter(c => c.acik).sort((a, b) => a.giris_sn - b.giris_sn), cik = data.filter(c => !c.acik);
     $("canliSayi").textContent = ac.length; $("canliSayi").classList.toggle("gizli", !ac.length);
     $("canliBaslik").textContent = `Şu an uygulamada: ${ac.length} öğrenci`;
