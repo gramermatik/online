@@ -260,10 +260,10 @@ nav .sayi.y{background:var(--yesil)}.nokta{flex:none;width:11px;height:11px;bord
   }
   document.querySelectorAll("[data-sayfa]").forEach(b => b.onclick = () => { sayfa(b.dataset.sayfa); if (b.dataset.sayfa === "sKod") kodlariYukle(); if (b.dataset.sayfa === "sCanli") canliYukle(); });
 
-  const FILTRE = { hepsi: ["Hepsi", () => true], kodlu: ["Kodlu", o => o.kod], ucretsiz: ["Ücretsiz", o => !o.kod], hafta: ["Bu hafta çalışan", o => o.gun !== null && o.gun < 7], kayip: ["7+ gün yok", o => o.gun === null || o.gun >= 7] };
+  const FILTRE = { hepsi: ["Hepsi", () => true], kodlu: ["Kodlu", o => o.kod], ucretsiz: ["Ücretsiz", o => !o.kod], hafta: ["Bu hafta çalışan", o => o.gun !== null && o.gun < 7], kayip: ["7+ gün yok", o => o.gun === null || o.gun >= 7], bildirim: ["🔔 Bildirimi açık", o => o.bildirim] };
   function ozetCiz(){
     const bugun = ogr.filter(o => o.gun === 0), kayip = ogr.filter(o => o.kod && o.gun !== null && o.gun >= 7).sort((a, b) => a.gun - b.gun);
-    $("sayilar").innerHTML = [["Toplam öğrenci", ogr.length, "hepsi"], ["Kodlu öğrenci", ogr.filter(FILTRE.kodlu[1]).length, "kodlu"], ["Bu hafta çalışan", ogr.filter(FILTRE.hafta[1]).length, "hafta"], ["7+ gündür yok", ogr.filter(FILTRE.kayip[1]).length, "kayip"]]
+    $("sayilar").innerHTML = [["Toplam öğrenci", ogr.length, "hepsi"], ["Kodlu öğrenci", ogr.filter(FILTRE.kodlu[1]).length, "kodlu"], ["Bu hafta çalışan", ogr.filter(FILTRE.hafta[1]).length, "hafta"], ["7+ gündür yok", ogr.filter(FILTRE.kayip[1]).length, "kayip"], ["🔔 Bildirimi açık", ogr.filter(FILTRE.bildirim[1]).length, "bildirim"]]
       .map(([a, n, f]) => `<button class="kart" data-git="${f}"><small>${a}</small><b>${n}</b></button>`).join("");
     $("bugunListe").innerHTML = bugun.map(o => kisiKart(o, true)).join("") || '<p class="not">Bugün henüz çalışan yok.</p>';
     $("kayipListe").innerHTML = kayip.slice(0, 10).map(o => kisiKart(o)).join("") || '<p class="not">Hepsi son 7 gün içinde çalışmış. 🎉</p>';
