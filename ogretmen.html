@@ -144,6 +144,8 @@ nav .sayi.y{background:var(--yesil)}.nokta{flex:none;width:11px;height:11px;bord
 
   <section id="sOzet" class="gizli">
     <div class="kartlar" id="sayilar"></div>
+    <h2>Satış</h2><div class="haplar" id="satisGun"><button class="hap aktif" data-g="1">Bugün</button><button class="hap" data-g="7">7 gün</button><button class="hap" data-g="30">30 gün</button><button class="hap" data-g="">Tümü</button></div>
+    <div class="kutu" id="satis"><p class="not">Yükleniyor…</p></div>
     <h2>Bugün çalışanlar</h2><div class="liste" id="bugunListe"></div>
     <h2>Uzun süredir girmeyen kodlu öğrenciler</h2><div class="liste" id="kayipListe"></div>
   </section>
@@ -230,6 +232,25 @@ nav .sayi.y{background:var(--yesil)}.nokta{flex:none;width:11px;height:11px;bord
   const harf = ad => `<span class="harf" aria-hidden="true">${kacis([...ad][0] || "?").toLocaleUpperCase("tr")}</span>`;
   const renk = g => g === null ? "" : g <= 1 ? "yesil" : g < 7 ? "sari" : "kirmizi";
   const kisiKart = (o, bugun) => `<button class="kisi" data-id="${o.id}">${harf(o.ad)}<span class="orta"><b>${kacis(o.ad)}${o.giris_sayisi ? ` <em class="gsay">${o.giris_sayisi} giriş</em>` : ""}</b><p>${TUR[o.tur]}${o.bildirim ? " 🔔" : ""}</p></span><span class="sag"><b class="${renk(o.gun)}">${ne(o.gun)}</b>${bugun ? (o.bugunSure ? sure(o.bugunSure) : "") : o.sure ? "bu hafta " + sure(o.sure) : ""}</span></button>`;
+
+  // --- satış: Yükselt penceresini açan, pakete tıklayan, kod girip yükselten (supabase/yukselt_olay.sql) ---
+  let satisGun = "1";
+  async function satisYukle(){
+    const { data, error } = await sb.rpc("ogretmen_yukselt", { p_gun: satisGun ? +satisGun : null });
+    if (error) { $("satis").innerHTML = '<p class="not">Satış sayıları için supabase/yukselt_olay.sql dosyasını Supabase\'de çalıştırın.</p>'; return; }
+    const m = Object.fromEntries((data || []).map(r => [r.tur, r]));
+    const pencere = m.pencere || { kisi: 0, sayi: 0 }, alan = m.satin_alan || { kisi: 0 };
+    const paket = (data || []).filter(r => r.tur !== "pencere" && r.tur !== "satin_alan").sort((a, b) => b.kisi - a.kisi);
+    const yuzde = (a, b) => b ? ` <small>(%${Math.round(a / b * 100)})</small>` : "";
+    const tiklayan = paket.reduce((t, r) => t + r.kisi, 0);
+    $("satis").innerHTML = `<div class="kartlar" style="margin:0">
+      <div class="kart"><small>⭐ Yükselt'i açan</small><b>${pencere.kisi}</b><small>${pencere.sayi} kez açıldı</small></div>
+      <div class="kart"><small>🛒 Pakete tıklayan</small><b>${tiklayan}${yuzde(tiklayan, pencere.kisi)}</b></div>
+      <div class="kart"><small>🎉 Kod girip yükselten</small><b>${alan.kisi}</b></div></div>
+      ${paket.length ? `<p class="not" style="margin:10px 0 0">${paket.map(r => `${kacis(r.tur)}: <b>${r.kisi}</b> kişi`).join(" · ")}</p>` : ""}
+      <p class="not" style="margin:8px 0 0">Pakete tıklayan Shopier'e gider; ödeme yapıp yapmadığı Shopier panelinde görünür.</p>`;
+  }
+  $("satisGun").onclick = e => { const b = e.target.closest("[data-g]"); if (!b) return; satisGun = b.dataset.g; $("satisGun").querySelectorAll(".hap").forEach(x => x.classList.toggle("aktif", x === b)); satisYukle(); };
 
   // --- sekmeler ---
   function sayfa(s){
@@ -404,7 +425,7 @@ nav .sayi.y{background:var(--yesil)}.nokta{flex:none;width:11px;height:11px;bord
     const bilgi = !navigator.onLine || error ? "Veriler alınamadı. İnternet bağlantınızı kontrol edip ☰ → Yenile'ye basın." : !yon ? "Bu hesap (" + session.user.email + ") öğretmen hesabı değil." : "";
     if (bilgi) { if (ilk) $("mesaj").textContent = bilgi; else alert(bilgi); return; }
     ogr = data.filter(r => r.id !== session.user.id).map(hazirla); // öğretmenin kendisi öğrenci sayılmaz
-    ozetCiz(); listeCiz(); bildirimCiz();
+    ozetCiz(); listeCiz(); bildirimCiz(); satisYukle();
     $("mesaj").classList.add("gizli"); $("nav").classList.remove("gizli");
     if (ilk) sayfa("sOzet");
     mesajlariYukle(); duyurulariYukle(); canliYukle();

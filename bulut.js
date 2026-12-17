@@ -186,7 +186,11 @@
     $("ykPlanlar").innerHTML = planlar.map(p => `<a class="yk-plan ${p.one ? "one" : ""}" href="${p.url}" target="_blank" rel="noopener"><b>${p.ad}</b><strong>${p.fiyat}</strong><small>${p.not}</small><span>Satın al</span></a>`).join("");
     $("ykPlanNot").classList.remove("gizli");
   }
+  const isaret = tur => { try { sb.rpc("yukselt_isaret", { p_tur: tur }).then(() => {}, () => {}); } catch (e) {} }; // satış sayımı (öğretmen paneli)
+  $("ykPlanlar").addEventListener("click", e => { const a = e.target.closest(".yk-plan"); if (a) isaret(a.querySelector("b").textContent); });
+  satin.addEventListener("click", () => { if (AYAR.SATIN_AL_URL) isaret("Satın al"); });
   window.yukseltAc = sebep => {
+    isaret("pencere");
     $("yukseltBaslik").textContent = window.UCRETSIZ ? "⭐ Gramermatik'in tamamını aç" : "⭐ Paketini yenile";
     $("yukseltSebep").textContent = sebep || "";
     $("yukseltSebep").classList.toggle("gizli", !sebep);
