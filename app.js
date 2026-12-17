@@ -606,3 +606,35 @@ if(localStorage.getItem("gm_tasindi")){
   $("tasTamam").onclick = () => { k.remove(); if(window.ekleYardimci) ekleYardimci(); };
   if(bildirimVardi) $("tasBildirim").onclick = async () => { const b = $("tasBildirim"); b.disabled = true; const d = await (window.bildirimAc ? bildirimAc() : Promise.resolve("yok")).catch(() => "hata"); b.textContent = d === "acik" ? "✅ Hatırlatmalar açık" : "Bildirimleri ☰ menüden açabilirsin"; bildirimCiz(d); };
 }
+
+// --- bildirim açtırma penceresi: bildirimi kapalı/izinsiz öğrenciye girişte ve sonra her 5 dakikada bir ---
+(function(){
+  const ACILIS_GECIKME = 8000, ARALIK = 5 * 60 * 1000;
+  const engelVar = () => [".kilit", ".svSecim", ".hosgeldin", ".tasindi-arka"].some(s => { const e = document.querySelector(s); return e && !e.classList.contains("gizli") && getComputedStyle(e).display !== "none"; });
+  async function goster(){
+    if(!window.bildirimDurum || document.hidden || document.getElementById("bpPencere")) return;
+    const hal = await bildirimDurum().catch(() => "yok");
+    if(hal !== "kapali" && hal !== "engelli") return;
+    if(engelVar()) return;
+    const p = document.createElement("div");
+    p.id = "bpPencere"; p.className = "bp-arka";
+    p.innerHTML = `<div class="bp-kutu" role="dialog" aria-modal="true">
+      <div class="bp-ikon">🔔</div>
+      <b>Bildirimleri aç</b>
+      <p>${hal === "kapali" ? "Hatırlatmalar ve hocanın mesajları telefonuna gelsin, hiçbirini kaçırma." : "Bildirimlere izin verilmemiş. Telefon ayarlarından bu siteye bildirim izni ver, sonra ☰ menüden Bildirimler'i aç."}</p>
+      ${hal === "kapali" ? `<button class="btn ana" id="bpAc" type="button">Bildirimleri aç</button>` : ""}
+      <button class="btn" id="bpSonra" type="button">${hal === "kapali" ? "Şimdi değil" : "Tamam"}</button>
+      <small id="bpYazi"></small></div>`;
+    document.body.appendChild(p);
+    $("bpSonra").onclick = () => p.remove();
+    if($("bpAc")) $("bpAc").onclick = async () => {
+      $("bpAc").disabled = true;
+      const s = await bildirimAc().catch(() => "hata");
+      await bildirimCiz(s);
+      if(s === "acik") { $("bpYazi").textContent = "✅ Bildirimler açık"; setTimeout(() => p.remove(), 1200); }
+      else { $("bpYazi").textContent = BILDIRIM_YAZI[s] || BILDIRIM_YAZI.yok; $("bpAc").remove(); }
+    };
+  }
+  setTimeout(goster, ACILIS_GECIKME);
+  setInterval(goster, ARALIK);
+})();
