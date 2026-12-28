@@ -19,6 +19,14 @@
   function havuz(){ return KELIMELER.filter(k => (seviye === "hepsi" || k.sv === seviye) && !seviyeDoldu(k.sv)); }
   const yanlisListesi = () => havuz().filter(k => kayit[k.en] && kayit[k.en].w);
 
+  // Yeni, vadesi gelen ve yanlış kelime kalmadıysa: tekrarı en yakın olan öne alınır ve sırası gelmiş sayılır.
+  // (Yoksa doğru cevap sayaca işlenmez, kelime "öğrenildi"ye geçmeden sorulup durur.) Az önce sorulan mümkünse atlanır.
+  function oneAl(kalan){
+    const once = kSoru && kSoru.k, aday = kalan.length > 1 ? kalan.filter(x => x !== once) : kalan;
+    const x = aday.reduce((a, b) => (kayit[b.en].q || 0) < (kayit[a.en].q || 0) ? b : a);
+    kayit[x.en].q = say;
+    return x;
+  }
   function sec(){
     const p = havuz();
     if (kmod === "yanlis") { const y = yanlisListesi(); return y.length ? y[rastgele(y.length)] : null; }
@@ -32,8 +40,7 @@
     if (vadesi.length) return vadesi[rastgele(vadesi.length)];
     if (yanlis.length) return yanlis[rastgele(yanlis.length)];
     const kalan = p.filter(k => !ogrenildi(k.en));
-    const liste = kalan.length ? kalan : p;
-    return liste[rastgele(liste.length)];
+    return kalan.length ? oneAl(kalan) : p[rastgele(p.length)];
   }
 
   // anlamı çakışan şık olmasın ("ikna etmek" gibi)

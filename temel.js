@@ -456,6 +456,14 @@ const TEMEL = {
   const yanlislar = () => havuz.filter(x => kayit[x.w] && kayit[x.w].w);
   const vadeli = () => havuz.filter(x => { const s = kayit[x.w]; return s && !s.w && s.d > 0 && s.d < HEDEF && sirasi(s); });
   const noktalar = d => "●".repeat(Math.min(d, HEDEF)) + "○".repeat(Math.max(0, HEDEF - d));
+  // Yeni, vadesi gelen ve yanlış kelime kalmadıysa: tekrarı en yakın olan öne alınır ve sırası gelmiş sayılır.
+  // (Yoksa doğru cevap sayaca işlenmez, kelime "öğrenildi"ye geçmeden sorulup durur.) Az önce sorulan mümkünse atlanır.
+  function oneAl(kalan){
+    const once = soru && soru.x, aday = kalan.length > 1 ? kalan.filter(x => x !== once) : kalan;
+    const x = aday.reduce((a, b) => (kayit[b.w].q || 0) < (kayit[a.w].q || 0) ? b : a);
+    kayit[x.w].q = say;
+    return x;
+  }
   function testSec(){
     if (tmod === "yanlis") { const y = yanlislar(); return y.length ? y[rastgele(y.length)] : null; }
     const v = vadeli(), y = yanlislar(), yeni = havuz.filter(x => !kayit[x.w]), r = Math.random();
@@ -464,7 +472,7 @@ const TEMEL = {
     if (yeni.length) return yeni[rastgele(yeni.length)];
     if (v.length) return v[rastgele(v.length)];
     if (y.length) return y[rastgele(y.length)];
-    const k = havuz.filter(x => !ogrenildi(x.w)); const l = k.length ? k : havuz; return l[rastgele(l.length)];
+    const k = havuz.filter(x => !ogrenildi(x.w)); return k.length ? oneAl(k) : havuz[rastgele(havuz.length)];
   }
   const anlamlar = tr => new Set(kucuk(tr).replace(/\(.*?\)/g, "").split(/[,;]/).map(s => s.trim()).filter(Boolean));
   function celdirici(x){
