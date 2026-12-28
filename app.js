@@ -300,6 +300,27 @@ function yeniSoru(){
   $("qSonraki").classList.add("gizli");
   if(mod==="en") soyle(dogru.en,"en-US");
 }
+// Her 10 doğruda bir motivasyon cümlesi: 3,5 sn görünür, dokunmayı engellemez. Hepsi bitmeden aynı cümle tekrar gelmez.
+const MOTIVASYON = [
+  "Berkay Hoca seni takdir ediyor!", "Berkay Hoca seninle gurur duyuyor!", "Berkay Hoca bunu görse ayakta alkışlardı!",
+  "Berkay Hoca “İşte bu!” diyor!", "Berkay Hoca tahtaya kocaman bir yıldız çizdi!", "Berkay Hoca senden çok umutlu!",
+  "Berkay Hoca “Aynen böyle devam!” diyor!", "Harika gidiyorsun, sakın durma!", "Emeklerin karşılığını veriyor!",
+  "Cümleler artık senden korksun!", "Bu tempoyla İngilizce konuşman an meselesi!", "Dünkü hâlinden bir adım öndesin!"
+];
+let motivasyonTorba = [];
+function motivasyon(){
+  if(skor.dogru % 10) return;
+  if(!motivasyonTorba.length) motivasyonTorba = MOTIVASYON.map((_, i) => i).sort(() => Math.random() - .5);
+  document.querySelectorAll(".motive").forEach(x => x.remove());
+  const m = document.createElement("div");
+  m.className = "motive"; m.setAttribute("role", "status");
+  m.innerHTML = `<i>👏</i><span><b>${MOTIVASYON[motivasyonTorba.pop()]}</b><small>Toplam ${skor.dogru} doğru cevap</small></span>`;
+  document.body.appendChild(m);
+  if(window.konfetiYagdir) konfetiYagdir();
+  setTimeout(() => m.classList.add("in"), 30);
+  setTimeout(() => m.classList.remove("in"), 3500);
+  setTimeout(() => m.remove(), 3900);
+}
 function puanCiz(){ $("pDogru").textContent=skor.dogru; $("pSeri").textContent=skor.seri; $("pRekor").textContent=skor.rekor; }
 $("qSec").onclick = e => {
   if(!soruV || soruV.yaz) return;
@@ -310,7 +331,7 @@ $("qSec").onclick = e => {
   pratikSay();
   if(ok){ skor.dogru++; skor.seri++; skor.rekor=Math.max(skor.rekor,skor.seri); ogrenilen.add(key); yanlislar = yanlislar.filter(x=>x!==key); }
   else { b.classList.add("yanlis"); skor.seri=0; ogrenilen.delete(key); if(!yanlislar.includes(key)) yanlislar.push(key); if(navigator.vibrate) navigator.vibrate(120); }
-  depo.koy("skor",skor); istatEkle(ok, soruV.a); puanCiz(); kaydet();
+  depo.koy("skor",skor); istatEkle(ok, soruV.a); puanCiz(); kaydet(); if(ok) motivasyon();
   $("qIpucu").textContent = "💡 " + IPUCU[soruV.a.k][soruV.a.s];
   $("qIpucu").classList.remove("gizli");
   gunlukGoster();
@@ -361,7 +382,7 @@ function yazKontrol(){
   pratikSay();
   if(ok){ skor.dogru++; skor.seri++; skor.rekor=Math.max(skor.rekor,skor.seri); ogrenilen.add(key); yanlislar = yanlislar.filter(x=>x!==key); }
   else { skor.seri=0; ogrenilen.delete(key); if(!yanlislar.includes(key)) yanlislar.push(key); if(navigator.vibrate) navigator.vibrate(120); }
-  depo.koy("skor",skor); istatEkle(ok, soruV.a); puanCiz(); kaydet();
+  depo.koy("skor",skor); istatEkle(ok, soruV.a); puanCiz(); kaydet(); if(ok) motivasyon();
   $("qIpucu").textContent = "💡 " + IPUCU[soruV.a.k][soruV.a.s];
   $("qIpucu").classList.remove("gizli");
   gunlukGoster();
@@ -436,7 +457,7 @@ function okuSonucGoster(v, en){
   if(v.deneme===1){
     pratikSay();
     if(ok){ skor.dogru++; skor.seri++; skor.rekor=Math.max(skor.rekor,skor.seri); } else skor.seri=0;
-    depo.koy("skor",skor); istatEkle(ok, v.a); puanCiz();
+    depo.koy("skor",skor); istatEkle(ok, v.a); puanCiz(); if(ok) motivasyon();
   }
   if(ok || v.deneme>=2){
     $("qIpucu").textContent = "💡 " + IPUCU[v.a.k][v.a.s] + " · Türkçesi: " + v.dogru.tr;

@@ -222,6 +222,8 @@ nav.alt button i{display:block;font-style:normal;font-size:1.4rem}
 #ilerleme h3{margin:1.2rem 0 .5rem;font-size:1.05rem;font-weight:900}
 #ilerleme h3 small{color:var(--soluk);font-weight:600;font-size:.82rem}
 .ozet{display:flex;align-items:center;gap:1rem;background:var(--kart);border:1px solid var(--cizgi);border-radius:var(--yuvarlak);padding:1rem;margin-top:.4rem}
+.motive{position:fixed;left:50%;top:calc(.6rem + env(safe-area-inset-top));transform:translate(-50%,-150%);width:max-content;max-width:94vw;z-index:57;display:flex;align-items:center;gap:.7rem;background:linear-gradient(135deg,#f4a72a,#e8590c);color:#fff;border-radius:18px;padding:.75rem 1.1rem;box-shadow:0 10px 28px rgba(0,0,0,.3);pointer-events:none;transition:transform .35s cubic-bezier(.3,1.5,.6,1)}
+.motive.in{transform:translate(-50%,0)}.motive i{font-style:normal;font-size:1.8rem}.motive b{display:block;font-size:1.05rem;line-height:1.25}.motive small{font-size:.82rem;font-weight:700}
 .msj-bant{position:fixed;left:50%;top:calc(.6rem + env(safe-area-inset-top));transform:translate(-50%,-150%);width:min(94vw,27rem);z-index:58;display:flex;align-items:center;background:var(--kart);color:var(--yazi);border:2px solid var(--sari);border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.25);transition:transform .35s}
 .msj-bant.in{transform:translate(-50%,0)}.msj-bant button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
 .msj-bant-ac{flex:1;min-width:0;display:flex;align-items:center;gap:.6rem;text-align:left;padding:.65rem 0 .65rem .8rem}.msj-bant-ac i{font-style:normal;font-size:1.5rem}.msj-bant-ac span{min-width:0}.msj-bant-ac b{display:block;font-size:.92rem}
