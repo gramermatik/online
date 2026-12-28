@@ -88,6 +88,20 @@
   if (location.hash === "#mesajlar") { history.replaceState(history.state, "", location.pathname + location.search); sayfaAc("mesajlar"); }
   if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.gmGit === "mesajlar") { if (acik()) yukle(); else sayfaAc("mesajlar"); } });
 
+  // Karşılama: uygulamada 1 dakika kalan öğrenciye Berkay Hoca'dan bir kez otomatik mesaj (supabase/karsilama.sql)
+  const hesap = localStorage.getItem("gm_sahip");
+  if (localStorage.getItem("gm_karsilandi") !== hesap) {
+    let sn = 0;
+    const saat = setInterval(async () => {
+      if (document.hidden || (sn += 5) < 60) return; // yalnız ekrandayken geçen süre sayılır
+      clearInterval(saat);
+      const { data, error } = await sb.rpc("karsila");
+      if (error || !data) return; // bir sonraki açılışta yeniden denenir
+      localStorage.setItem("gm_karsilandi", hesap);
+      if (data === "tamam") acik() ? yukle() : rozet();
+    }, 5000);
+  }
+
   rozet();
   setInterval(() => { if (!document.hidden && acik()) yukle(); }, 15000);
   setInterval(() => { if (!document.hidden && !acik()) rozet(); }, 30000);
