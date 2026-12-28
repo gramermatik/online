@@ -127,6 +127,7 @@
     soyle(k.en, "en-US");
     $("kSonraki").classList.remove("gizli");
     ustCiz();
+    if (ok) { const n = depo.al("kelimeDogru", 0) + 1; depo.koy("kelimeDogru", n); motivasyon(n, "10 kelimeyi daha doğru bildin"); } // her 10 doğruda (app.js)
   };
   $("kSonraki").onclick = yeniKelime;
   // Cevaplamadan önce Türkçe soruyu okur (cevabı söylemesin); cevaptan sonra İngilizce kelimeyi okur.

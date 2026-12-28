@@ -308,13 +308,13 @@ const MOTIVASYON = [
   "Cümleler artık senden korksun!", "Bu tempoyla İngilizce konuşman an meselesi!", "Dünkü hâlinden bir adım öndesin!"
 ];
 let motivasyonTorba = [];
-function motivasyon(){
-  if(skor.dogru % 10) return;
+function motivasyon(sayi = skor.dogru, alt = `Toplam ${sayi} doğru cevap`){
+  if(sayi % 10) return;
   if(!motivasyonTorba.length) motivasyonTorba = MOTIVASYON.map((_, i) => i).sort(() => Math.random() - .5);
   document.querySelectorAll(".motive").forEach(x => x.remove());
   const m = document.createElement("div");
   m.className = "motive"; m.setAttribute("role", "status");
-  m.innerHTML = `<i>👏</i><span><b>${MOTIVASYON[motivasyonTorba.pop()]}</b><small>Toplam ${skor.dogru} doğru cevap</small></span>`;
+  m.innerHTML = `<i>👏</i><span><b>${MOTIVASYON[motivasyonTorba.pop()]}</b><small>${alt}</small></span>`;
   document.body.appendChild(m);
   if(window.konfetiYagdir) konfetiYagdir();
   setTimeout(() => m.classList.add("in"), 30);
