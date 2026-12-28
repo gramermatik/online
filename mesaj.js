@@ -13,6 +13,27 @@
     if (error || data == null) return;
     document.body.classList.add("mesaj-var");
     document.querySelectorAll(".msj-sayi").forEach(x => { x.textContent = data > 9 ? "9+" : data; x.classList.toggle("gizli", !data); });
+    if (data && !acik()) bantBak(data);
+  }
+
+  // Uygulama açıkken yeni duyuru/mesaj ekranın üstünden iner (telefon bildirim izni gerekmez). Her mesaj bir kez gösterilir.
+  const mesgul = () => document.hidden || document.getElementById("bpPencere") || ["kilit", "svSecim", "yukselt"].some(i => { const e = $(i); return e && !e.classList.contains("kapan") && !e.classList.contains("gizli"); }) || document.querySelector(".hosgeldin,.tasindi-arka,.msj-bant");
+  async function bantBak(sayi){
+    if (mesgul()) return; // bir sonraki yoklamada tekrar denenir
+    const { data, error } = await sb.rpc("mesajlarim");
+    if (error || !data || acik() || mesgul()) return;
+    const m = data.filter(x => x.tur !== "ben").pop();
+    if (!m || new Date(m.zaman) <= new Date(depo.al("mesajBant", 0))) return;
+    depo.koy("mesajBant", m.zaman);
+    const b = document.createElement("div");
+    b.className = "msj-bant"; b.setAttribute("role", "status");
+    b.innerHTML = `<button type="button" class="msj-bant-ac"><i>${m.tur === "duyuru" ? "📢" : "💬"}</i><span><b>Berkay Hoca${sayi > 1 ? ` · ${sayi} yeni mesaj` : ""}</b><small>${kac(m.metin)}</small></span></button><button type="button" class="msj-bant-kapat" aria-label="Kapat">✕</button>`;
+    document.body.appendChild(b);
+    const kapat = () => { b.classList.remove("in"); setTimeout(() => b.remove(), 350); };
+    b.querySelector(".msj-bant-ac").onclick = () => { kapat(); sayfaAc("mesajlar"); };
+    b.querySelector(".msj-bant-kapat").onclick = kapat;
+    setTimeout(() => b.classList.add("in"), 30);
+    setTimeout(kapat, 15000);
   }
 
   const gunAd = d => { const f = Math.round((new Date().setHours(0,0,0,0) - new Date(d).setHours(0,0,0,0)) / 864e5); return f === 0 ? "Bugün" : f === 1 ? "Dün" : d.toLocaleDateString("tr", { day: "numeric", month: "long" }); };
@@ -69,6 +90,6 @@
 
   rozet();
   setInterval(() => { if (!document.hidden && acik()) yukle(); }, 15000);
-  setInterval(() => { if (!document.hidden && !acik()) rozet(); }, 180000);
+  setInterval(() => { if (!document.hidden && !acik()) rozet(); }, 30000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) acik() ? yukle() : rozet(); });
 })();
